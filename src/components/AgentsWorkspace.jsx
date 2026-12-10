@@ -392,40 +392,61 @@ export default function AgentsWorkspace({
           </div>
         </motion.article>
 
-        {/* WIDGET A: macOS / iOS Live Campus Weather Widget */}
+        {/* WIDGET A: Enlarged macOS / iOS Live Campus Weather Widget */}
         <motion.article
           variants={STAGGER_CARD}
           whileHover={{ y: -4 }}
           whileTap={{ scale: 0.985 }}
           transition={BRIX_SPRING.snappy}
-          className="brix-agent-card brix-hcard brix-widget--weather"
+          className="brix-agent-card brix-hcard brix-hcard--tall brix-widget--weather brix-widget--weather-lg"
           onClick={() => onNavigate?.("weather-cal")}
           role="button"
           tabIndex={0}
         >
-          <WeatherSkyBackdrop sky="sun" compact />
-          <div style={{ position: "relative", zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <WeatherSkyBackdrop sky="sun" />
+          <div style={{ position: "relative", zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 14 }}>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 500 }}>Irving, TX · DFW</div>
-              <div className="tabular" style={{ fontSize: 44, fontWeight: 300, lineHeight: 1.04, letterSpacing: "-0.04em", marginTop: 2 }}>68°</div>
+              <div style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.015em" }}>Irving, TX</div>
+              <div style={{ fontSize: 13.5, opacity: 0.85, marginTop: 2 }}>DFW 11.034 Campus</div>
+              <div className="tabular" style={{ fontSize: 72, fontWeight: 300, lineHeight: 0.98, letterSpacing: "-0.045em", marginTop: 12 }}>68°</div>
             </div>
-            <div style={{ textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-              <IosWeatherIcon kind="sun" size={28} />
-              <span style={{ fontSize: 12, opacity: 0.92 }}>Mostly Clear</span>
-              <span className="tabular" style={{ fontSize: 11, opacity: 0.78 }}>H:74° L:52° · 11 mph</span>
+            <div style={{ textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+              <IosWeatherIcon kind="sun" size={48} />
+              <span style={{ fontSize: 16, fontWeight: 500, opacity: 0.96 }}>Mostly Clear</span>
+              <span className="tabular" style={{ fontSize: 14, opacity: 0.86 }}>H:74° &nbsp; L:52°</span>
             </div>
           </div>
+
+          <div className="brix-widget-weather__metrics" style={{ position: "relative", zIndex: 2 }}>
+            <div className="brix-widget-weather__metric">
+              <span>WIND / CRANE</span>
+              <strong className="tabular">11 mph</strong>
+              <small>OSHA Lift Clear</small>
+            </div>
+            <div className="brix-widget-weather__metric">
+              <span>HUMIDITY</span>
+              <strong className="tabular">44%</strong>
+              <small>Dew Point 45°</small>
+            </div>
+            <div className="brix-widget-weather__metric">
+              <span>PRECIP / POUR</span>
+              <strong className="tabular">10%</strong>
+              <small>Concrete Clear</small>
+            </div>
+          </div>
+
           <div className="brix-widget-weather__strip" style={{ position: "relative", zIndex: 2 }}>
             {[
               { t: "Now", icon: "sun", deg: "68°" },
               { t: "10AM", icon: "sun", deg: "70°" },
               { t: "12PM", icon: "partly-cloudy", deg: "73°" },
-              { t: "2PM", icon: "partly-cloudy", deg: "74°" }
+              { t: "2PM", icon: "partly-cloudy", deg: "74°" },
+              { t: "4PM", icon: "sun", deg: "71°" }
             ].map((h) => (
               <div key={h.t} className="brix-widget-weather__col">
-                <span>{h.t}</span>
-                <IosWeatherIcon kind={h.icon} size={18} />
-                <span className="tabular">{h.deg}</span>
+                <span style={{ fontSize: 12.5, opacity: 0.88 }}>{h.t}</span>
+                <IosWeatherIcon kind={h.icon} size={26} />
+                <span className="tabular" style={{ fontSize: 15, fontWeight: 500 }}>{h.deg}</span>
               </div>
             ))}
           </div>
