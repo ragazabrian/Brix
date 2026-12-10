@@ -53,6 +53,7 @@ import {
   VENDOR_LOG_CHANGES
 } from "./data/brixData.js";
 import BuildingTwin3D from "./components/BuildingTwin3D.jsx";
+import CampusMap from "./components/CampusMap.jsx";
 import ObsidianGraph from "./components/ObsidianGraph.jsx";
 import ExecutiveAnalytics from "./components/ExecutiveAnalytics.jsx";
 import EditableDatabase from "./components/EditableDatabase.jsx";
@@ -2020,43 +2021,16 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="brix-grid-2" style={{ alignItems: "center" }}>
-                  {/* Interactive US Portfolio Map SVG */}
-                  <div className="brix-site-plan" style={{ padding: 16 }}>
-                    <svg viewBox="0 0 520 260" width="100%" height="230" aria-label="US hyperscale campus portfolio map">
-                      <path
-                        d="M36,76 L118,54 L235,58 L340,48 L430,36 L474,64 L452,118 L430,152 L442,206 L418,224 L378,186 L310,192 L262,226 L216,196 L154,192 L92,166 L42,132 Z"
-                        fill="rgba(99, 102, 241, 0.06)"
-                        stroke="rgba(255, 255, 255, 0.22)"
-                        strokeWidth="1.5"
-                      />
-                      <path d="M120,164 Q240,120 356,112 T418,128" fill="none" stroke="rgba(99, 102, 241, 0.35)" strokeWidth="1.5" strokeDasharray="4 4" />
-                      {/* Dallas */}
-                      <g style={{ cursor: "pointer" }} onClick={() => { setProjectId("dfw-11"); setPage("supply-chain"); }}>
-                        <circle cx="244" cy="182" r="12" fill="rgba(34,197,94,0.22)" />
-                        <circle cx="244" cy="182" r="6" fill="#22c55e" />
-                        <text x="258" y="186" fill="#e5e7ec" fontSize="11.5" fontWeight="600">Dallas, TX · On track</text>
-                      </g>
-                      {/* Ashburn */}
-                      <g style={{ cursor: "pointer" }} onClick={() => { setProjectId("iad-08"); setPage("supply-chain"); }}>
-                        <circle cx="412" cy="126" r="12" fill="rgba(245,158,11,0.25)" />
-                        <circle cx="412" cy="126" r="6" fill="#f59e0b" />
-                        <text x="302" y="148" fill="#e5e7ec" fontSize="11.5" fontWeight="600">Ashburn, VA · 2 sites</text>
-                      </g>
-                      {/* Columbus */}
-                      <g style={{ cursor: "pointer" }} onClick={() => { setProjectId("cmh-05"); setPage("supply-chain"); }}>
-                        <circle cx="356" cy="108" r="12" fill="rgba(236,72,153,0.25)" />
-                        <circle cx="356" cy="108" r="6" fill="#ec4899" />
-                        <text x="234" y="90" fill="#e5e7ec" fontSize="11.5" fontWeight="600">Columbus, OH · Steel delayed</text>
-                      </g>
-                      {/* Mesa */}
-                      <g style={{ cursor: "pointer" }} onClick={() => { setProjectId("phx-03"); setPage("supply-chain"); }}>
-                        <circle cx="122" cy="166" r="11" fill="rgba(34,197,94,0.22)" />
-                        <circle cx="122" cy="166" r="5.5" fill="#22c55e" />
-                        <text x="64" y="190" fill="#e5e7ec" fontSize="11" fontWeight="600">Mesa, AZ · 97%</text>
-                      </g>
-                    </svg>
-                  </div>
+                <div className="brix-grid-2" style={{ alignItems: "start" }}>
+                  {/* Real Interactive Leaflet Map (Executive Dark/Light + Satellite + Street View) */}
+                  <CampusMap
+                    theme={theme}
+                    onSelectCampus={(campusId) => {
+                      setProjectId(campusId);
+                      setPdPage(1);
+                      setPage("supply-chain");
+                    }}
+                  />
 
                   {/* Portfolio Completion Bars */}
                   <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
