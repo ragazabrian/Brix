@@ -8956,3 +8956,24 @@ body,
   border-radius: 999px;
   background: rgba(41, 110, 241, 0.28);
 }
+
+
+/* 2-Row Span Bento Card (Live 3D Twin inside Horizontal Overview Deck) */
+.brix-hcard--span2 {
+  grid-row: span 2 !important;
+  min-width: 460px !important;
+  padding: 0 !important;
+}
+
+.brix-hcard--span2 .brix-3d-stage {
+  height: 100% !important;
+  min-height: 100% !important;
+  border-radius: 26px !important;
+}
+
+@media (max-width: 640px) {
+  .brix-hcard--span2 {
+    grid-row: span 1 !important;
+    min-width: 86vw !important;
+  }
+}

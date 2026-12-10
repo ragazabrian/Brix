@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { BRIX_SPRING, STAGGER_CARD, STAGGER_CONTAINER } from "../utils/brixMotion.js";
 import IosWeatherIcon from "./IosWeatherIcon.jsx";
+import BuildingTwin3D from "./BuildingTwin3D.jsx";
 import {
   Add01Icon,
   ArrowLeft01Icon,
@@ -147,7 +148,16 @@ const AGENT_TABS = [
   }
 ];
 
-export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify, onExportRta, pdItems = [] }) {
+export default function AgentsWorkspace({
+  onAskAi,
+  onNavigate,
+  onNotify,
+  onExportRta,
+  pdItems = [],
+  theme = "dark",
+  active3dCampusId = "dfw-11",
+  onCampusChange
+}) {
   const [activeTabId, setActiveTabId] = useState("for-you");
   const [prompt, setPrompt] = useState("");
   const railRef = useRef(null);
@@ -510,7 +520,84 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify, onExpor
           </div>
         </motion.article>
 
-        {/* 5. Recommendations Horizontal Card */}
+        {/* 5. LIVE 3D DIGITAL TWIN (2-ROW SPAN IN HORIZONTAL OVERVIEW DECK) */}
+        <motion.article variants={STAGGER_CARD} className="brix-agent-card brix-hcard brix-hcard--span2" style={{ padding: 0, overflow: "hidden" }}>
+          <BuildingTwin3D
+            theme={theme}
+            campusId={active3dCampusId}
+            onCampusChange={onCampusChange}
+            onInspectZone={(code) => {
+              onNotify?.(`Inspecting ${code} in Master P&D Log`);
+              onNavigate?.("supply-chain");
+            }}
+            onAskAi={onAskAi}
+            onOpenSites={() => onNavigate?.("sites")}
+            compact
+          />
+        </motion.article>
+
+        {/* 6. LIVE DATA INFOGRAPHICS CARD (CAPITAL & OEM LEAD TIMES) */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          className="brix-agent-card brix-hcard"
+          onClick={() => onNavigate?.("analytics")}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="brix-agent-side-card__head">
+            <span>Data Infographics · OEM Lead P50–P90</span>
+            <span className="brix-prov">Analytics →</span>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {[
+              { name: "Helios Switchgear", range: "26–31w", pct: 48, color: "#22c55e" },
+              { name: "CryoCore Systems", range: "34–40w", pct: 64, color: "#296ef1" },
+              { name: "Aether Thermal", range: "38–46w", pct: 74, color: "#f59e0b" },
+              { name: "VoltaGrid Power", range: "42–54w", pct: 88, color: "#ef4444" }
+            ].map((bar) => (
+              <div key={bar.name} style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                  <span>{bar.name}</span>
+                  <span className="tabular" style={{ color: "var(--brix-muted)" }}>{bar.range}</span>
+                </div>
+                <div style={{ height: 6, borderRadius: 999, background: "var(--brix-surface-2)", overflow: "hidden" }}>
+                  <div style={{ width: `${bar.pct}%`, height: "100%", borderRadius: 999, background: bar.color }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.article>
+
+        {/* 7. LIVE PORTFOLIO DATA HEALTH CARD */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          className="brix-agent-card brix-hcard"
+          onClick={() => onNavigate?.("supply-chain")}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="brix-agent-side-card__head">
+            <span>Live P&amp;D Portfolio Data</span>
+            <span className="brix-prov">Full Sheet →</span>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
+            {[
+              { label: "On Track", val: pdItems.filter((i) => i.status === "on-track").length, color: "#22c55e" },
+              { label: "At Risk", val: pdItems.filter((i) => i.status === "at-risk").length, color: "#f59e0b" },
+              { label: "Critical", val: pdItems.filter((i) => i.status === "critical").length, color: "#ef4444" },
+              { label: "Pending", val: pdItems.filter((i) => i.status === "pending").length, color: "#296ef1" }
+            ].map((s) => (
+              <div key={s.label} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 10px" }}>
+                <span style={{ fontSize: 11, color: "var(--brix-muted)" }}>{s.label}</span>
+                <span className="tabular" style={{ fontSize: 20, color: s.color }}>{s.val}</span>
+              </div>
+            ))}
+          </div>
+        </motion.article>
+
+        {/* 8. Recommendations Horizontal Card */}
         <motion.article variants={STAGGER_CARD} className="brix-agent-card brix-hcard brix-hcard--wide">
           <div className="brix-agent-side-card__head">
             <span>Recommendations</span>

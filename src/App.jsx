@@ -1623,6 +1623,9 @@ export default function App() {
                 onNotify={notify}
                 onExportRta={exportRtaReport}
                 pdItems={pdItems}
+                theme={theme}
+                active3dCampusId={active3dCampusId}
+                onCampusChange={setActive3dCampusId}
               />
             </div>
           )}
