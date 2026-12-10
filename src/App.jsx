@@ -77,6 +77,7 @@ import IndustryCommandSuite from "./components/IndustryCommandSuite.jsx";
 import WeatherCalendarHub from "./components/WeatherCalendarHub.jsx";
 import SqlDatabaseStudio from "./components/SqlDatabaseStudio.jsx";
 import IssueTracker from "./components/IssueTracker.jsx";
+import BrixCashFlowHub from "./components/BrixCashFlowHub.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -125,6 +126,7 @@ const NAV_GROUPS = [
     icon: Layers01Icon,
     items: [
       { id: "supply-chain", label: "Master P&D Log" },
+      { id: "cash-forecast", label: "Cash Flow & Ops", badge: "New" },
       { id: "vendor-logs", label: "Vendor Diffs", badge: "3" },
       { id: "last-mile", label: "Last-Mile Gates", badge: "3" },
       { id: "material-passes", label: "Material QR", badge: "3" },
@@ -3367,6 +3369,10 @@ export default function App() {
 
           {page === "issues" && (
             <IssueTracker onNotify={notify} onAskAi={handleSendAi} />
+          )}
+
+          {page === "cash-forecast" && (
+            <BrixCashFlowHub onNotify={notify} onAskAi={handleSendAi} onNavigate={setPage} />
           )}
 
           {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} onNavigate={setPage} />}
