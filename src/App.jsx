@@ -593,10 +593,58 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const [activityOpen, setActivityOpen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [activityFeed, setActivityFeed] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("brix_activity_feed_v1") || "null");
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch { }
+    return [
+      { id: "act-1", text: "Eaton Log v14 ingested (+15d busbar slip flagged)", time: "Just now", page: "vendor-logs", unread: true },
+      { id: "act-2", text: "Vertiv PKG-204 leveled at 94/100 ($210k under budget)", time: "6m ago", page: "bid-leveling", unread: true },
+      { id: "act-3", text: "DFW 11.034 Gate B concrete pour & crane conflict detected", time: "14m ago", page: "last-mile", unread: false }
+    ];
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("brix_activity_feed_v1", JSON.stringify(activityFeed.slice(0, 40)));
+    } catch { }
+  }, [activityFeed]);
+
+  const unreadActivityCount = activityFeed.filter((a) => a.unread).length;
+
   const notify = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(""), 2800);
+    if (msg) {
+      const timeLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      setActivityFeed((prev) => [
+        { id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, text: msg, time: timeLabel, page, unread: true },
+        ...prev
+      ].slice(0, 40));
+    }
   };
+
+  const globalSearchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return { modules: [], packages: [], campuses: [] };
+    return {
+      modules: NAV_ITEMS.filter((n) => n.label.toLowerCase().includes(q)).slice(0, 4),
+      campuses: PROJECTS.filter((p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.code.toLowerCase().includes(q) ||
+        (p.location || "").toLowerCase().includes(q)
+      ).slice(0, 3),
+      packages: pdItems.filter((it) =>
+        it.code.toLowerCase().includes(q) ||
+        it.name.toLowerCase().includes(q) ||
+        it.vendor.toLowerCase().includes(q) ||
+        it.spec.toLowerCase().includes(q)
+      ).slice(0, 5)
+    };
+  }, [searchQuery, pdItems]);
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
@@ -1268,26 +1316,204 @@ export default function App() {
           </div>
 
           <div className="brix-topbar__right">
-            <label className="brix-search">
-              <HugeiconsIcon icon={Search01Icon} size={15} strokeWidth={1.8} />
-              <input
-                type="search"
-                placeholder="Search packages, vendors, or specs..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPdPage(1);
-                }}
-              />
-              <button
+            <div style={{ position: "relative" }}>
+              <label className="brix-search">
+                <HugeiconsIcon icon={Search01Icon} size={15} strokeWidth={1.8} />
+                <input
+                  type="search"
+                  placeholder="Search packages, vendors, or modules..."
+                  value={searchQuery}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPdPage(1);
+                  }}
+                />
+                <button
+                  type="button"
+                  className="brix-kbd-pill"
+                  aria-label="Open Command Palette"
+                  onClick={() => setCmdOpen(true)}
+                >
+                  ⌘K
+                </button>
+              </label>
+
+              <AnimatePresence>
+              {searchFocused && searchQuery.trim().length > 0 && (
+                <motion.div
+                  key="brix-global-search-pop"
+                  className="brix-floating-pop"
+                  style={{ width: 380, right: 0 }}
+                  initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                  transition={BRIX_SPRING.snappy}
+                >
+                  {globalSearchResults.modules.length === 0 &&
+                    globalSearchResults.campuses.length === 0 &&
+                    globalSearchResults.packages.length === 0 ? (
+                    <div style={{ padding: "12px 10px", fontSize: 12.5, color: "var(--brix-muted)" }}>
+                      No matches for &ldquo;{searchQuery}&rdquo;. Press ⌘K for all commands.
+                    </div>
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 360, overflowY: "auto" }}>
+                      {globalSearchResults.modules.length > 0 && (
+                        <div>
+                          <div className="brix-floating-pop__head">Modules</div>
+                          {globalSearchResults.modules.map((m) => (
+                            <button
+                              key={m.id}
+                              type="button"
+                              className="brix-floating-pop__row"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                setPage(m.id);
+                                setSearchFocused(false);
+                              }}
+                            >
+                              <span>{m.label}</span>
+                              <span className="brix-prov">View</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {globalSearchResults.campuses.length > 0 && (
+                        <div>
+                          <div className="brix-floating-pop__head">Campuses</div>
+                          {globalSearchResults.campuses.map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              className="brix-floating-pop__row"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                setProjectId(c.id);
+                                setPage("sites");
+                                setSearchFocused(false);
+                                notify(`Filtered workspace to ${c.code}`);
+                              }}
+                            >
+                              <span><strong>{c.code}</strong> · {c.name}</span>
+                              <span className="brix-prov brix-prov--observed">{c.mw || "Campus"}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {globalSearchResults.packages.length > 0 && (
+                        <div>
+                          <div className="brix-floating-pop__head">OFCI Packages</div>
+                          {globalSearchResults.packages.map((it) => (
+                            <button
+                              key={it.id}
+                              type="button"
+                              className="brix-floating-pop__row"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                setPage("supply-chain");
+                                setPdPage(1);
+                                setSearchFocused(false);
+                              }}
+                            >
+                              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                <strong>{it.code}</strong> · {it.name}
+                              </span>
+                              <span className={`brix-status brix-status--${it.status}`}>{it.status}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </motion.div>
+              )}
+              </AnimatePresence>
+            </div>
+
+            {/* Live Activity & Notification Center */}
+            <div style={{ position: "relative" }}>
+              <motion.button
                 type="button"
-                className="brix-kbd-pill"
-                aria-label="Open Command Palette"
-                onClick={() => setCmdOpen(true)}
+                className="brix-btn brix-btn--ghost"
+                aria-label="Live Activity Feed"
+                whileTap={{ scale: 0.94 }}
+                onClick={() => {
+                  setActivityOpen((v) => !v);
+                  if (!activityOpen) {
+                    setActivityFeed((prev) => prev.map((a) => ({ ...a, unread: false })));
+                  }
+                }}
               >
-                ⌘K
-              </button>
-            </label>
+                <HugeiconsIcon icon={Alert02Icon} size={15} strokeWidth={1.9} />
+                <span>Activity</span>
+                {unreadActivityCount > 0 && (
+                  <span className="brix-notif-dot tabular">{unreadActivityCount}</span>
+                )}
+              </motion.button>
+
+              <AnimatePresence>
+              {activityOpen && (
+                <motion.div
+                  key="brix-activity-pop"
+                  className="brix-floating-pop"
+                  style={{ width: 350, right: 0 }}
+                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                  transition={BRIX_SPRING.snappy}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 8, borderBottom: "1px solid var(--brix-border)", marginBottom: 6 }}>
+                    <strong style={{ fontSize: 13 }}>Live Audit &amp; Activity</strong>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button
+                        type="button"
+                        className="brix-btn brix-btn--ghost brix-btn--sm"
+                        style={{ minHeight: 26, padding: "0 8px", fontSize: 11 }}
+                        onClick={() => {
+                          setActivityFeed([]);
+                          setActivityOpen(false);
+                        }}
+                      >
+                        Clear
+                      </button>
+                      <button
+                        type="button"
+                        className="brix-btn brix-btn--ghost brix-btn--sm"
+                        style={{ minHeight: 26, padding: "0 8px", fontSize: 11 }}
+                        onClick={() => setActivityOpen(false)}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 300, overflowY: "auto" }}>
+                    {activityFeed.length === 0 ? (
+                      <div style={{ padding: "14px 8px", fontSize: 12, color: "var(--brix-muted)", textAlign: "center" }}>
+                        No recent events recorded.
+                      </div>
+                    ) : (
+                      activityFeed.map((act) => (
+                        <button
+                          key={act.id}
+                          type="button"
+                          className="brix-floating-pop__row"
+                          onClick={() => {
+                            if (act.page) setPage(act.page);
+                            setActivityOpen(false);
+                          }}
+                        >
+                          <span style={{ textAlign: "left", lineHeight: 1.35 }}>{act.text}</span>
+                          <span style={{ fontSize: 10.5, color: "var(--brix-quiet)", flexShrink: 0 }}>{act.time}</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </motion.div>
+              )}
+              </AnimatePresence>
+            </div>
+
             <button
               type="button"
               className="brix-btn brix-btn--ghost"

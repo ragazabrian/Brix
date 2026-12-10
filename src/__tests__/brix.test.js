@@ -1,0 +1,172 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  createSeedDatabase,
+  executeSql,
+  exportFullSqlDump
+} from "../services/brixSqlEngine.js";
+import {
+  getSecurityPosture,
+  sanitizeText,
+  validateDateString,
+  validateNumber,
+  validatePackagePatch
+} from "../services/security.js";
+import {
+  BID_MATRIX,
+  INITIAL_CONNECTORS,
+  INITIAL_PD_ITEMS,
+  LAST_MILE_DELIVERIES,
+  PROJECTS
+} from "../data/brixData.js";
+
+describe("Brix Relational SQL Engine (CSP-Safe Zero-Eval)", () => {
+  it("lists seeded tables and queries campuses with WHERE and ORDER BY", () => {
+    const db = createSeedDatabase();
+    const tablesRes = executeSql(db, "SHOW TABLES");
+    expect(tablesRes.ok).toBe(true);
+    expect(tablesRes.rows.length).toBeGreaterThanOrEqual(5);
+
+    const sel = executeSql(
+      db,
+      "SELECT code, mw_capacity, status FROM campuses WHERE mw_capacity >= 180 ORDER BY mw_capacity DESC"
+    );
+    expect(sel.ok).toBe(true);
+    expect(sel.rows.length).toBeGreaterThanOrEqual(3);
+    expect(sel.rows[0].mw_capacity).toBeGreaterThanOrEqual(sel.rows[1].mw_capacity);
+  });
+
+  it("supports GROUP BY aggregation", () => {
+    const db = createSeedDatabase();
+    const agg = executeSql(
+      db,
+      "SELECT status, COUNT(*) AS pkg_count FROM ofci_packages GROUP BY status"
+    );
+    expect(agg.ok).toBe(true);
+    expect(agg.rows.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("supports full CRUD lifecycle (CREATE TABLE, INSERT, UPDATE, DELETE, DROP TABLE)", () => {
+    let db = createSeedDatabase();
+
+    const created = executeSql(db, "CREATE TABLE qa_checks (id, suite, passed)");
+    expect(created.ok).toBe(true);
+    db = created.db;
+
+    const inserted = executeSql(db, "INSERT INTO qa_checks (id, suite, passed) VALUES ('QA-1', 'Smoke', 1)");
+    expect(inserted.ok).toBe(true);
+    db = inserted.db;
+
+    const updated = executeSql(db, "UPDATE qa_checks SET passed = 2 WHERE id = 'QA-1'");
+    expect(updated.ok).toBe(true);
+    db = updated.db;
+
+    const readBack = executeSql(db, "SELECT * FROM qa_checks WHERE id = 'QA-1'");
+    expect(readBack.ok).toBe(true);
+    expect(readBack.rows[0].passed).toBe(2);
+
+    const deleted = executeSql(db, "DELETE FROM qa_checks WHERE id = 'QA-1'");
+    expect(deleted.ok).toBe(true);
+    db = deleted.db;
+
+    const empty = executeSql(db, "SELECT * FROM qa_checks");
+    expect(empty.rows.length).toBe(0);
+
+    const dropped = executeSql(db, "DROP TABLE qa_checks");
+    expect(dropped.ok).toBe(true);
+  });
+
+  it("exports valid full .SQL dump", () => {
+    const db = createSeedDatabase();
+    const dump = exportFullSqlDump(db);
+    expect(dump).toContain("CREATE TABLE");
+    expect(dump).toContain("INSERT INTO");
+    expect(dump).toContain("DFW 11.034");
+  });
+});
+
+describe("Brix Security & Data Validation Layer", () => {
+  it("strips XSS script payloads and event handlers", () => {
+    expect(sanitizeText("<script>alert(1)</script>OFCI-EL-0001")).toBe("OFCI-EL-0001");
+    expect(sanitizeText("javascript:alert(1)safe")).toBe("alert(1)safe");
+    expect(sanitizeText("  <b>hello</b>  ")).toBe("bhello/b");
+  });
+
+  it("validates package patches and clamps numeric bounds", () => {
+    const bad = validatePackagePatch({ name: "   " });
+    expect(bad.ok).toBe(false);
+
+    const good = validatePackagePatch({
+      name: "3.0 MW MV Switchgear",
+      floatDays: -999,
+      valueNum: 4250000,
+      status: "invalid-status"
+    });
+    expect(good.ok).toBe(true);
+    expect(good.data.floatDays).toBe(-365);
+    expect(good.data.value).toBe("$4,250,000");
+    expect(good.data.status).toBe("pending");
+  });
+
+  it("validates dates, numbers, and security posture", () => {
+    expect(validateDateString("2027-05-15")).toBe("2027-05-15");
+    expect(validateDateString("not-a-date", "2027-01-01")).toBe("2027-01-01");
+    expect(validateNumber("NaN", { fallback: 7 })).toBe(7);
+    const posture = getSecurityPosture();
+    expect(posture.xssGuard).toContain("Active");
+    expect(posture.csp).toContain("Content-Security-Policy");
+  });
+});
+
+describe("Brix Portfolio Data Integrity", () => {
+  it("contains 6 hyperscale campuses and valid OFCI catalog records", () => {
+    expect(PROJECTS.length).toBe(6);
+    expect(INITIAL_PD_ITEMS.length).toBeGreaterThanOrEqual(50);
+    const ids = new Set(INITIAL_PD_ITEMS.map((i) => i.id));
+    expect(ids.size).toBe(INITIAL_PD_ITEMS.length);
+    expect(BID_MATRIX).toBeTruthy();
+    expect(Object.keys(BID_MATRIX).length).toBeGreaterThanOrEqual(2);
+    expect(INITIAL_CONNECTORS.length).toBeGreaterThanOrEqual(4);
+    expect(LAST_MILE_DELIVERIES.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("Brix Production QA Gates", () => {
+  const srcRoot = path.resolve(process.cwd(), "src");
+
+  it("verifies 100% route parity between NAV_GROUPS and page render branches", () => {
+    const appSource = fs.readFileSync(path.join(srcRoot, "App.jsx"), "utf8");
+    const navBlockMatch = appSource.match(/const NAV_GROUPS = \[[\s\S]*?\n\];/);
+    expect(navBlockMatch).toBeTruthy();
+    const itemIds = [...navBlockMatch[0].matchAll(/\{\s*id:\s*"([^"]+)",\s*label:/g)]
+      .map((m) => m[1])
+      .filter((id) => !id.startsWith("grp-"));
+    expect(itemIds.length).toBeGreaterThanOrEqual(25);
+    const missing = itemIds.filter((id) => !appSource.includes(`page === "${id}"`));
+    expect(missing).toEqual([]);
+  });
+
+  it("enforces zero eval() or new Function() across src/ for strict CSP", () => {
+    const files = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== "__tests__") walk(full);
+        } else if (/\.(js|jsx)$/.test(entry.name)) {
+          files.push(full);
+        }
+      }
+    };
+    walk(srcRoot);
+    const violations = [];
+    for (const f of files) {
+      const text = fs.readFileSync(f, "utf8");
+      if (/\beval\s*\(|new\s+Function\s*\(/.test(text)) {
+        violations.push(path.relative(srcRoot, f));
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+});

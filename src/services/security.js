@@ -3,11 +3,13 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 
+const XSS_BLOCK_PATTERN = /<\s*(script|style|iframe|object)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi;
 const XSS_PATTERN = /<\s*\/?\s*(script|iframe|object|embed|svg|style|link|meta)[^>]*>|javascript:|on\w+\s*=/gi;
 
 export function sanitizeText(value, maxLen = 400) {
   if (value === null || value === undefined) return "";
   return String(value)
+    .replace(XSS_BLOCK_PATTERN, "")
     .replace(XSS_PATTERN, "")
     .replace(/[<>]/g, "")
     .trim()

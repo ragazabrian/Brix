@@ -18,6 +18,8 @@ import {
   Tick02Icon
 } from "@hugeicons/core-free-icons";
 import { BrixSwitch, PropertyList } from "./BrixPrimitives.jsx";
+import { loadSqlDatabase } from "../services/brixSqlEngine.js";
+import { sanitizeText } from "../services/security.js";
 
 const SECTIONS = [
   { id: "account", label: "Account", icon: SparklesIcon },
@@ -25,7 +27,8 @@ const SECTIONS = [
   { id: "team", label: "Team & Access", icon: Briefcase01Icon },
   { id: "billing", label: "Billing & Storage", icon: CloudIcon },
   { id: "voice", label: "AI Voice & API", icon: Mic01Icon },
-  { id: "security", label: "Security & Privacy", icon: SlidersHorizontalIcon }
+  { id: "security", label: "Security & Privacy", icon: SlidersHorizontalIcon },
+  { id: "diagnostics", label: "QA & Diagnostics", icon: Tick02Icon }
 ];
 
 export default function AppleSettingsModal({
@@ -53,6 +56,137 @@ export default function AppleSettingsModal({
     { name: "L. Chen", email: "l.chen@brix.build", role: "Power Systems Lead · IAD 08.112", active: true }
   ]);
   const [inviteEmail, setInviteEmail] = useState("");
+  const [diagResults, setDiagResults] = useState(null);
+
+  function runLiveDiagnostics() {
+    const t0 = performance.now();
+    const checks = [];
+    // 1. LocalStorage R/W + usage
+    try {
+      const probeKey = "__brix_diag_probe__";
+      localStorage.setItem(probeKey, "ok");
+      const readBack = localStorage.getItem(probeKey);
+      localStorage.removeItem(probeKey);
+      let bytes = 0;
+      let keyCount = 0;
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("brix_")) {
+          keyCount += 1;
+          bytes += (localStorage.getItem(k) || "").length * 2;
+        }
+      }
+      checks.push({
+        name: "Local Persistence & State Sync",
+        ok: readBack === "ok",
+        detail: `${keyCount} active Brix keys · ${(bytes / 1024).toFixed(1)} KB stored`
+      });
+    } catch {
+      checks.push({ name: "Local Persistence & State Sync", ok: false, detail: "Storage unavailable" });
+    }
+    // 2. Relational SQL Engine integrity
+    try {
+      const db = loadSqlDatabase();
+      const tables = Object.keys(db);
+      const totalRows = tables.reduce((acc, t) => acc + (db[t]?.rows?.length || 0), 0);
+      checks.push({
+        name: "Brix SQL Relational Engine",
+        ok: tables.length >= 5 && totalRows > 0,
+        detail: `${tables.length} tables · ${totalRows} verified rows (zero-eval CSP-safe)`
+      });
+    } catch {
+      checks.push({ name: "Brix SQL Relational Engine", ok: false, detail: "Failed to load schema" });
+    }
+    // 3. XSS Sanitizer active check
+    const sanitized = sanitizeText("<script>alert(1)</script>OFCI-EL-0001");
+    checks.push({
+      name: "XSS & Schema Security Guard",
+      ok: sanitized === "OFCI-EL-0001",
+      detail: sanitized === "OFCI-EL-0001" ? "Active · script payload stripped cleanly" : "Sanitizer mismatch"
+    });
+    // 4. WebGL / 3D Digital Twin capability
+    let hasWebGl = false;
+    try {
+      const c = document.createElement("canvas");
+      hasWebGl = Boolean(c.getContext("webgl2") || c.getContext("webgl"));
+    } catch { }
+    checks.push({
+      name: "3D Twin WebGL Hardware Context",
+      ok: hasWebGl,
+      detail: hasWebGl ? "WebGL hardware acceleration ready" : "Fallback canvas mode"
+    });
+    // 5. Voice & Notification APIs
+    const hasSpeech = typeof window !== "undefined" && "speechSynthesis" in window;
+    const hasNotif = typeof window !== "undefined" && "Notification" in window;
+    checks.push({
+      name: "Browser Voice & Native Alerts",
+      ok: hasSpeech || hasNotif,
+      detail: `Speech: ${hasSpeech ? "Ready" : "Unavailable"} · Notifications: ${hasNotif ? Notification.permission : "Unavailable"}`
+    });
+    // 6. Session & Theme Integrity
+    checks.push({
+      name: "Auth Session & Theme Lock",
+      ok: Boolean(authSession?.email) && (theme === "dark" || theme === "light"),
+      detail: `${authSession?.email || "Guest"} · Theme: ${theme}`
+    });
+    setDiagResults({
+      elapsedMs: Math.max(1, Math.round(performance.now() - t0)),
+      passed: checks.filter((c) => c.ok).length,
+      total: checks.length,
+      checks
+    });
+    onNotify?.(`QA self-check complete: ${checks.filter((c) => c.ok).length}/${checks.length} passed`);
+  }
+
+  function exportWorkspaceSnapshot() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      platform: "Brix Platform v2.0",
+      owner: authSession?.email || "ragazabrian@gmail.com",
+      storage: {}
+    };
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("brix_")) {
+        payload.storage[k] = localStorage.getItem(k);
+      }
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `brix-workspace-snapshot-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify?.("Exported full Brix workspace snapshot (.json)");
+  }
+
+  function importWorkspaceSnapshot(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        if (!parsed?.storage || typeof parsed.storage !== "object") {
+          onNotify?.("Invalid Brix snapshot file");
+          return;
+        }
+        let restored = 0;
+        Object.entries(parsed.storage).forEach(([k, v]) => {
+          if (k.startsWith("brix_") && typeof v === "string") {
+            localStorage.setItem(k, v);
+            restored += 1;
+          }
+        });
+        onNotify?.(`Restored ${restored} workspace modules. Reloading...`);
+        setTimeout(() => window.location.reload(), 650);
+      } catch {
+        onNotify?.("Could not parse snapshot JSON");
+      }
+    };
+    reader.readAsText(file);
+  }
 
   useEffect(() => {
     const onKey = (e) => {
@@ -392,6 +526,65 @@ export default function AppleSettingsModal({
                     copyable: true
                   }))}
                 />
+              </>
+            )}
+
+            {/* 7. QA & DIAGNOSTICS */}
+            {activeTab === "diagnostics" && (
+              <>
+                <div className="brix-apple-label">Client Readiness &amp; Live Self-Check</div>
+                <div className="brix-apple-group" style={{ padding: 14 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+                    <div>
+                      <div style={{ fontSize: 13.5, fontWeight: 600 }}>Runtime QA Verification</div>
+                      <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>
+                        Verify persistence, SQL DB schema, XSS sanitizer, WebGL 3D context, and browser APIs.
+                      </div>
+                    </div>
+                    <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={runLiveDiagnostics}>
+                      Run Self-Check
+                    </button>
+                  </div>
+
+                  {diagResults && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--brix-border)" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 600 }}>
+                        <span>Result: {diagResults.passed} / {diagResults.total} Passed</span>
+                        <span className="tabular" style={{ color: "var(--brix-muted)" }}>{diagResults.elapsedMs} ms</span>
+                      </div>
+                      {diagResults.checks.map((c) => (
+                        <div key={c.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 10, background: "var(--brix-surface-2)", border: "1px solid var(--brix-border)" }}>
+                          <div>
+                            <div style={{ fontSize: 12.5, fontWeight: 600 }}>{c.name}</div>
+                            <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{c.detail}</div>
+                          </div>
+                          <span className={`brix-status ${c.ok ? "brix-status--on-track" : "brix-status--critical"}`}>
+                            {c.ok ? "PASS" : "CHECK"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="brix-apple-label">Workspace Snapshot Backup &amp; Restore</div>
+                <div className="brix-apple-group" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>
+                    Export all local Brix state (SQL tables, tickets, custom dashboards, packages, vault files, and preferences) to share or restore exact client test environments.
+                  </div>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={exportWorkspaceSnapshot}>
+                      Export Snapshot (.json)
+                    </button>
+                    <label className="brix-btn brix-btn--ghost brix-btn--sm" style={{ cursor: "pointer" }}>
+                      Import Snapshot (.json)
+                      <input type="file" accept=".json,application/json" style={{ display: "none" }} onChange={importWorkspaceSnapshot} />
+                    </label>
+                    <button type="button" className="brix-btn brix-btn--danger brix-btn--sm" onClick={resetDemoData}>
+                      Reset Demo Data
+                    </button>
+                  </div>
+                </div>
               </>
             )}
           </div>
