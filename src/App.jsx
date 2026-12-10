@@ -59,6 +59,7 @@ import ExecutiveAnalytics from "./components/ExecutiveAnalytics.jsx";
 import EditableDatabase from "./components/EditableDatabase.jsx";
 import BrixLogin from "./components/BrixLogin.jsx";
 import RealQrCode from "./components/RealQrCode.jsx";
+import AgentsWorkspace from "./components/AgentsWorkspace.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -1279,6 +1280,9 @@ export default function App() {
                   </button>
                 </div>
               </div>
+
+              {/* AI-Native Agents Workspace (Adaptive Bento Cards + Electric-Lime Hero + Knowledge & Tasks) */}
+              <AgentsWorkspace onAskAi={handleSendAi} onNavigate={setPage} onNotify={notify} />
 
               {/* Recommendations Action Table (High-Density Monochrome Executive Style) */}
               <section className="brix-card">

@@ -1,0 +1,461 @@
+/* Brix Platform · AI-Native Agents Workspace (Adaptive Bento Cards, Agent Knowledge & Tasks)
+ * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
+ */
+import React, { useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Add01Icon,
+  ArrowUp01Icon,
+  Chart01Icon,
+  File01Icon,
+  Mic01Icon,
+  SparklesIcon,
+  Tick02Icon
+} from "@hugeicons/core-free-icons";
+
+const AGENT_TABS = [
+  {
+    id: "supply-chain",
+    label: "Supply Chain Agent",
+    placeholder: "Ask Supply Chain Agent anything...",
+    hero: {
+      kicker: "Suggested task",
+      title: "Resolve Eaton Log v14 slip based on DFW 11.034 sync",
+      actor: "Brian + Eaton OEM Sync",
+      meta: "OFCI-EL-0001 · +15d impact",
+      prompt: "Analyze Eaton Log v14 +15d busbar delay on OFCI-EL-0001 and propose mitigation."
+    },
+    meeting: {
+      kicker: "Recent meeting",
+      title: "Level Vertiv Critical Power PKG-204 bid matrix",
+      actor: "Brian + Procurement Team",
+      meta: "4 participants · 94/100 score",
+      prompt: "Summarize PKG-204 bid leveling between Vertiv, Eaton, and Schneider."
+    },
+    actionCard: {
+      kicker: "Suggested task",
+      title: "Review switchgear contract and buyout structure",
+      cta: "Inspect Contract Clauses",
+      targetPage: "contract-risk"
+    },
+    docCard: {
+      kicker: "Recently updated",
+      title: "Help me finalize Gate B crane & concrete guidelines",
+      docTitle: "DFW 11.034 Logistics Playbook",
+      docMeta: "Edited by you · 10:00 CST",
+      targetPage: "last-mile"
+    },
+    knowledge: [
+      { name: "Procore Submittals", color: "#3b82f6", count: "1,420 docs" },
+      { name: "Primavera P6", color: "#22c55e", count: "6 campuses" },
+      { name: "BIM / IFC Models", color: "#f97316", count: "Rev 14 live" }
+    ],
+    tasks: [
+      { id: "t1", label: "Approve Eaton v14 schedule mitigation", done: false },
+      { id: "t2", label: "Verify Hall 4 busway crate clearance", done: true },
+      { id: "t3", label: "Sync DFW 11.034 float with P6", done: false }
+    ]
+  },
+  {
+    id: "for-you",
+    label: "For you",
+    placeholder: "Ask Brix AI anything across your 6 campuses...",
+    hero: {
+      kicker: "Suggested task",
+      title: "Approve $210k Vertiv PKG-204 Recommendation to Award",
+      actor: "Brian + Executive Sponsor",
+      meta: "8 weeks faster than Eaton",
+      prompt: "Draft executive sign-off email for Vertiv PKG-204 award."
+    },
+    meeting: {
+      kicker: "Recent meeting",
+      title: "Weekly Hyperscale Delivery Review · DFW & IAD",
+      actor: "Brian + M. Reyes + L. Chen",
+      meta: "6 participants · Action items extracted",
+      prompt: "List all open action items from the weekly delivery review."
+    },
+    actionCard: {
+      kicker: "Suggested task",
+      title: "Audit ±15% bid outliers across Q4 mechanical RFPs",
+      cta: "Open Outlier Guard",
+      targetPage: "rfi-outliers"
+    },
+    docCard: {
+      kicker: "Recently updated",
+      title: "Q4 Hyperscale Board Deck & Capital Bridge",
+      docTitle: "Brix Board Presentation v2",
+      docMeta: "Updated 12m ago",
+      targetPage: "presentations"
+    },
+    knowledge: [
+      { name: "ERP Capital Ledger", color: "#3b82f6", count: "$5.35B live" },
+      { name: "OEM Factory Logs", color: "#22c55e", count: "18 vendors" },
+      { name: "Commissioning L1-L5", color: "#f97316", count: "DFW / IAD" }
+    ],
+    tasks: [
+      { id: "fy1", label: "Sign off PKG-204 Recommendation to Award", done: false },
+      { id: "fy2", label: "Review Gate B concrete pour window", done: false },
+      { id: "fy3", label: "Share Ashburn commissioning progress", done: true }
+    ]
+  },
+  {
+    id: "procurement",
+    label: "Procurement",
+    placeholder: "Ask Procurement Agent to compare bids, redlines, or RFPs...",
+    hero: {
+      kicker: "Suggested task",
+      title: "Redline Eaton Clause 11.2 warranty commencement risk",
+      actor: "Brian + Legal & Commercial",
+      meta: "Critical commercial exception",
+      prompt: "Generate redline language for Eaton Clause 11.2 warranty commencement."
+    },
+    meeting: {
+      kicker: "Recent meeting",
+      title: "Trane Chiller Acoustic & Tariff Escalation Sync",
+      actor: "Brian + D. Patel",
+      meta: "3 participants · Cap at 3% LME",
+      prompt: "Summarize Trane Mission Critical tariff escalation cap options."
+    },
+    actionCard: {
+      kicker: "Suggested task",
+      title: "Build new liquid cooling CDU RFP package for Hall 5",
+      cta: "Open RFP Builder",
+      targetPage: "rfp-builder"
+    },
+    docCard: {
+      kicker: "Recently updated",
+      title: "6-Stage Capital Budget vs. Quotes Cost Bridge",
+      docTitle: "DFW 11.034 Cost Ledger",
+      docMeta: "Synced with ERP",
+      targetPage: "budgets"
+    },
+    knowledge: [
+      { name: "Bid Leveling Matrix", color: "#3b82f6", count: "4 OEMs" },
+      { name: "Contract Clause Bank", color: "#22c55e", count: "42 templates" },
+      { name: "OEM Reliability Index", color: "#f97316", count: "Live OTD" }
+    ],
+    tasks: [
+      { id: "p1", label: "Export PKG-204 RTA report", done: false },
+      { id: "p2", label: "Send seismic Zone 4 RFI to Mitsubishi", done: false },
+      { id: "p3", label: "Lock copper escalation cap", done: true }
+    ]
+  },
+  {
+    id: "digital-twin",
+    label: "3D Twin & BIM",
+    placeholder: "Ask 3D Twin Agent about racks, thermal load, or busway...",
+    hero: {
+      kicker: "Suggested task",
+      title: "Inspect Hall 3-4 GPU Aisle 120 kW/Rack cold aisle readiness",
+      actor: "Brian + MEP Engineering",
+      meta: "OFCI-LC-0003 · 92% ready",
+      prompt: "Inspect 3D assembly Interior GPU Rack Aisles (OFCI-LC-0003) readiness and thermal load."
+    },
+    meeting: {
+      kicker: "Recent meeting",
+      title: "Roof Adiabatic Chiller Deck Explode Review",
+      actor: "Brian + Mechanical Lead",
+      meta: "5 participants · Clash-free",
+      prompt: "Check roof chiller deck readiness and open mechanical RFIs."
+    },
+    actionCard: {
+      kicker: "Suggested task",
+      title: "Launch interactive 3D walk-inside for Hall 3 GPU aisle",
+      cta: "Open 3D Sites Twin",
+      targetPage: "sites"
+    },
+    docCard: {
+      kicker: "Recently updated",
+      title: "345kV Substation & Overhead Busway Clearance Spec",
+      docTitle: "OCP Thermal & Busway Spec",
+      docMeta: "Verified against BIM",
+      targetPage: "knowledge"
+    },
+    knowledge: [
+      { name: "Three.js PBR Twin", color: "#3b82f6", count: "DFW 11.034" },
+      { name: "Thermal Telemetry", color: "#22c55e", count: "68°F aisle" },
+      { name: "GIS Campus Maps", color: "#f97316", count: "6 sites" }
+    ],
+    tasks: [
+      { id: "d1", label: "Verify 4000A copper busway clearances", done: false },
+      { id: "d2", label: "Inspect CUP generator yard pad", done: true },
+      { id: "d3", label: "Check Gate B crane swing radius", done: false }
+    ]
+  }
+];
+
+export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
+  const [activeTabId, setActiveTabId] = useState("supply-chain");
+  const [prompt, setPrompt] = useState("");
+  const [taskState, setTaskState] = useState(() => {
+    const map = {};
+    AGENT_TABS.forEach((tab) => {
+      map[tab.id] = tab.tasks;
+    });
+    return map;
+  });
+  const [newTaskText, setNewTaskText] = useState("");
+  const [addingTask, setAddingTask] = useState(false);
+
+  const tab = AGENT_TABS.find((t) => t.id === activeTabId) || AGENT_TABS[0];
+  const tasks = taskState[tab.id] || [];
+
+  function toggleTask(taskId) {
+    setTaskState((prev) => ({
+      ...prev,
+      [tab.id]: (prev[tab.id] || []).map((t) => (t.id === taskId ? { ...t, done: !t.done } : t))
+    }));
+  }
+
+  function handleAddTask(e) {
+    e.preventDefault();
+    const label = newTaskText.trim();
+    if (!label) return;
+    setTaskState((prev) => ({
+      ...prev,
+      [tab.id]: [{ id: `t-${Date.now()}`, label, done: false }, ...(prev[tab.id] || [])]
+    }));
+    setNewTaskText("");
+    setAddingTask(false);
+    onNotify?.(`Added task to ${tab.label}`);
+  }
+
+  function handleSubmitPrompt(e) {
+    e.preventDefault();
+    const text = prompt.trim();
+    if (!text) return;
+    setPrompt("");
+    onAskAi?.(text);
+  }
+
+  return (
+    <section className="brix-agents-hub">
+      {/* Top Minimal Persona Tabs */}
+      <div className="brix-agents-tabs" role="tablist" aria-label="Brix Agents">
+        {AGENT_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTabId === t.id}
+            className={`brix-agents-tab ${activeTabId === t.id ? "is-active" : ""}`}
+            onClick={() => setActiveTabId(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="brix-agents-tab"
+          onClick={() => onNavigate?.("runs")}
+        >
+          Browse agents
+        </button>
+      </div>
+
+      {/* Main Editorial Bento Grid + Right Knowledge & Tasks Column */}
+      <div className="brix-agents-layout">
+        <div className="brix-agents-bento">
+          {/* Electric-Lime Hero Suggested Task Card */}
+          <article
+            className="brix-agent-card brix-agent-card--lime"
+            onClick={() => onAskAi?.(tab.hero.prompt)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onAskAi?.(tab.hero.prompt);
+              }
+            }}
+          >
+            <div className="brix-agent-card__kicker">
+              <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2.2} />
+              <span>{tab.hero.kicker}</span>
+            </div>
+            <h3 className="brix-agent-card__title">{tab.hero.title}</h3>
+            <div className="brix-agent-card__foot">
+              <img src="./profile-brian.jpg" alt="" className="brix-agent-card__av" />
+              <div>
+                <strong>{tab.hero.actor}</strong>
+                <span>{tab.hero.meta}</span>
+              </div>
+            </div>
+          </article>
+
+          {/* Top-Right Dark Meeting / Review Card */}
+          <article
+            className="brix-agent-card"
+            onClick={() => onAskAi?.(tab.meeting.prompt)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onAskAi?.(tab.meeting.prompt);
+              }
+            }}
+          >
+            <div className="brix-agent-card__kicker">
+              <span className="brix-agent-dot brix-agent-dot--green" />
+              <span>{tab.meeting.kicker}</span>
+            </div>
+            <h3 className="brix-agent-card__title">{tab.meeting.title}</h3>
+            <div className="brix-agent-card__foot">
+              <img src="./profile-brian.jpg" alt="" className="brix-agent-card__av" />
+              <div>
+                <strong>{tab.meeting.actor}</strong>
+                <span>{tab.meeting.meta}</span>
+              </div>
+            </div>
+          </article>
+
+          {/* Bottom-Left Suggested Task Card with Action Pill */}
+          <article className="brix-agent-card">
+            <div className="brix-agent-card__kicker">
+              <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} />
+              <span>{tab.actionCard.kicker}</span>
+            </div>
+            <h3 className="brix-agent-card__title">{tab.actionCard.title}</h3>
+            <div>
+              <button
+                type="button"
+                className="brix-agent-pill"
+                onClick={() => onNavigate?.(tab.actionCard.targetPage)}
+              >
+                <HugeiconsIcon icon={File01Icon} size={13} strokeWidth={1.9} />
+                <span>{tab.actionCard.cta}</span>
+              </button>
+            </div>
+          </article>
+
+          {/* Bottom-Right Recently Updated Card with Embedded Doc Tile */}
+          <article
+            className="brix-agent-card"
+            onClick={() => onNavigate?.(tab.docCard.targetPage)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onNavigate?.(tab.docCard.targetPage);
+              }
+            }}
+          >
+            <div className="brix-agent-card__kicker">
+              <span className="brix-agent-dot brix-agent-dot--blue" />
+              <span>{tab.docCard.kicker}</span>
+            </div>
+            <h3 className="brix-agent-card__title">{tab.docCard.title}</h3>
+            <div className="brix-agent-doc-chip">
+              <span className="brix-agent-doc-chip__icon">
+                <HugeiconsIcon icon={Chart01Icon} size={14} strokeWidth={1.9} />
+              </span>
+              <div>
+                <strong>{tab.docCard.docTitle}</strong>
+                <span>{tab.docCard.docMeta}</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        {/* Right Column: Agent Knowledge + Interactive Tasks */}
+        <aside className="brix-agents-side">
+          <div className="brix-agent-side-card">
+            <div className="brix-agent-side-card__head">
+              <span>Agent knowledge</span>
+              <button type="button" className="brix-agent-link" onClick={() => onNavigate?.("integrations")}>
+                Manage
+              </button>
+            </div>
+            <div className="brix-agent-knowledge-list">
+              {tab.knowledge.map((k) => (
+                <button
+                  key={k.name}
+                  type="button"
+                  className="brix-agent-knowledge-row"
+                  onClick={() => onNotify?.(`Queried live connector: ${k.name} (${k.count})`)}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <span className="brix-agent-dot" style={{ background: k.color }} />
+                    <span>{k.name}</span>
+                  </span>
+                  <span className="brix-agent-knowledge-count">{k.count}</span>
+                </button>
+              ))}
+              <button type="button" className="brix-agent-more" onClick={() => onNavigate?.("integrations")}>
+                + 5 more integrations
+              </button>
+            </div>
+          </div>
+
+          <div className="brix-agent-side-card">
+            <div className="brix-agent-side-card__head">
+              <span>Tasks</span>
+              <button type="button" className="brix-agent-link" onClick={() => setAddingTask((v) => !v)}>
+                <HugeiconsIcon icon={Add01Icon} size={12} strokeWidth={2.2} /> Add
+              </button>
+            </div>
+            {addingTask && (
+              <form onSubmit={handleAddTask} style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+                <input
+                  type="text"
+                  placeholder="New agent task..."
+                  value={newTaskText}
+                  onChange={(e) => setNewTaskText(e.target.value)}
+                  style={{ flex: 1, minHeight: 28, padding: "0 9px", borderRadius: 7, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
+                />
+                <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" style={{ minHeight: 28, padding: "0 10px" }}>
+                  Save
+                </button>
+              </form>
+            )}
+            <div className="brix-agent-task-list">
+              {tasks.map((tk) => (
+                <button
+                  key={tk.id}
+                  type="button"
+                  className={`brix-agent-task-row ${tk.done ? "is-done" : ""}`}
+                  onClick={() => toggleTask(tk.id)}
+                >
+                  <span className={`brix-agent-check ${tk.done ? "is-done" : ""}`}>
+                    {tk.done && <HugeiconsIcon icon={Tick02Icon} size={10} strokeWidth={2.6} />}
+                  </span>
+                  <span>{tk.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* Floating Bottom AI Composer with Electric-Lime Send Button */}
+      <form className="brix-agents-composer" onSubmit={handleSubmitPrompt}>
+        <input
+          type="text"
+          className="brix-agents-composer__input"
+          placeholder={tab.placeholder}
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          aria-label={tab.placeholder}
+        />
+        <div className="brix-agents-composer__bar">
+          <div className="brix-agents-composer__tools">
+            <button type="button" className="brix-agents-tool-btn" onClick={() => onNavigate?.("knowledge")} aria-label="Attach knowledge">
+              <HugeiconsIcon icon={File01Icon} size={14} strokeWidth={1.8} />
+            </button>
+            <button type="button" className="brix-agents-tool-btn" onClick={() => onAskAi?.("Give me a spoken executive briefing for DFW 11.034.")} aria-label="Voice prompt">
+              <HugeiconsIcon icon={Mic01Icon} size={14} strokeWidth={1.8} />
+            </button>
+            <button type="button" className="brix-agents-tool-btn" onClick={() => onAskAi?.(tab.hero.prompt)} aria-label="Run suggested prompt">
+              <HugeiconsIcon icon={SparklesIcon} size={14} strokeWidth={1.8} />
+            </button>
+          </div>
+          <button type="submit" className="brix-agents-send" aria-label="Send to agent">
+            <HugeiconsIcon icon={ArrowUp01Icon} size={14} strokeWidth={2.5} />
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
