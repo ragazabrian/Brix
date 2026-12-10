@@ -394,7 +394,7 @@ export function SupplierDirectoryView({ onNotify }) {
    4. EXECUTIVE PRESENTATIONS STUDIO (v2)
    ============================================================================ */
 const INITIAL_SLIDES = [
-  { id: "sl-1", tag: "EXECUTIVE SUMMARY", title: "Q4 Hyperscale Portfolio Readiness: 94.4% OTD", metric: "$4.48B Committed", body: "1,000 OFCI packages tracked across 6 campuses. Phase 1 Dallas Hall 4 is 94% ready to commission; UPS Switchgear (OFCI-EL-0001) recovery plan active." },
+  { id: "sl-1", tag: "EXECUTIVE SUMMARY", title: "Q4 Hyperscale Portfolio Readiness: 94.4% OTD", metric: "$4.48B Committed", body: "Active OFCI packages tracked across 6 hyperscale campuses. Phase 1 Dallas Hall 4 is 94% ready to commission; UPS Switchgear (OFCI-EL-0001) recovery plan active." },
   { id: "sl-2", tag: "BUDGET BRIDGE", title: "Original vs. Projected Cost Variance (+3.2%)", metric: "$14.55M Original", body: "Two approved scope revisions logged with full audit history. Vertiv Critical Power saves $210k and 8 weeks of lead time on PKG-204." },
   { id: "sl-3", tag: "CRITICAL PATH", title: "Gate B Conflict Resolution & Crane Lift Plan", metric: "0 Unresolved Conflicts", body: "Rerouting Eaton heavy haul from Gate B (10:00 CST concrete pour) to Gate A 09:00 window preserves 60t mobile crane lift schedule." },
   { id: "sl-4", tag: "COMMISSIONING", title: "Cx L1 to L5 Integrated Systems Milestones", metric: "78% L4 Complete", body: "Hall 4 liquid cooling manifolds pressurized and busway staged 5 days ahead of baseline at Irving logistics hub." }

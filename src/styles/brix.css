@@ -2135,3 +2135,42 @@ a {
   color: var(--brix-ink);
   border-color: var(--brix-accent);
 }
+
+
+/* ============================================================================
+   EXECUTIVE CARD, TYPOGRAPHY & LAYOUT POLISH (APPLE / SANA LABS DISCIPLINE)
+   ============================================================================ */
+.brix-card {
+  gap: 14px;
+}
+
+.brix-card__head {
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.brix-card__title {
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+}
+
+.brix-card__sub {
+  text-wrap: pretty;
+  line-height: 1.48;
+  max-width: 72ch;
+}
+
+.brix-hero-banner__title {
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+
+.brix-hero-banner__sub {
+  text-wrap: pretty;
+  max-width: 64ch;
+  line-height: 1.55;
+}
+
+.brix-inner-row {
+  gap: 12px;
+}

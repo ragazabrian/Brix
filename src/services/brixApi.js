@@ -168,7 +168,7 @@ export async function queryBrixKnowledgeAi(rawPrompt, ctx) {
   if (lower.includes("carbon") || lower.includes("epd")) {
     return {
       tag: "source-derived",
-      text: `Portfolio embodied carbon is 42,180 tCO2e (-14.2% vs baseline) with 784/1,000 verified EPDs and 84.6% circular waste diversion. See Analytics -> Embodied Carbon & EPD.`
+      text: `Portfolio embodied carbon is 42,180 tCO2e (-14.2% vs baseline) with 78.4% verified EPDs and 84.6% circular waste diversion. See Analytics -> Carbon & EPD.`
     };
   }
 
@@ -188,6 +188,6 @@ export async function queryBrixKnowledgeAi(rawPrompt, ctx) {
   // Deterministic grounded fallback if offline
   return {
     tag: "observed",
-    text: `[Brix Knowledge Engine · ${pageLabel}] Tracking ${totalPackages.toLocaleString()} packages (${onTrack} on track, ${atRisk} at risk, ${critical} critical), ${gateConflicts} gate conflict(s), ${openRedlines} open redline(s), and ${openSafety} safety alert(s).`
+    text: `[Brix Intelligence · ${pageLabel}] ${onTrack} on track, ${atRisk} at risk, ${critical} critical, ${gateConflicts} gate conflict(s), ${openRedlines} open redline(s), and ${openSafety} safety alert(s).`
   };
 }

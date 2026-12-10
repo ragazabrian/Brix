@@ -97,7 +97,7 @@ const NAV_GROUPS = [
     label: "Supply Chain",
     icon: Layers01Icon,
     items: [
-      { id: "supply-chain", label: "Master P&D Log", badge: "1,000" },
+      { id: "supply-chain", label: "Master P&D Log" },
       { id: "vendor-logs", label: "Vendor Diffs", badge: "3" },
       { id: "last-mile", label: "Last-Mile Gates", badge: "3" },
       { id: "material-passes", label: "Material QR", badge: "3" },
@@ -319,7 +319,7 @@ export default function App() {
     {
       role: "ai",
       tag: "observed",
-      text: "Indexed 1,000 OFCI packages across 6 hyperscale campuses. UPS Switchgear (OFCI-EL-0001) slipped 15 days in Eaton Log v14 and is driving critical path on DFW 11.034."
+      text: "UPS Switchgear (OFCI-EL-0001) slipped 15 days in Eaton Log v14 and is pacing DFW 11.034. Ask about float impact, vendor bids, or gate conflicts."
     }
   ]);
 
@@ -896,7 +896,6 @@ export default function App() {
   const liveBadges = {
     sites: String(sitesList.length),
     "safety-capture": safetyZones.filter((z) => z.alert && !z.ack).length > 0 ? `${safetyZones.filter((z) => z.alert && !z.ack).length} Alert` : "Clear",
-    "supply-chain": pdItems.length.toLocaleString(),
     "vendor-logs": String(pendingDiffs),
     "last-mile": String(deliveries.length),
     "material-passes": String(materialPasses.length),
@@ -1034,7 +1033,7 @@ export default function App() {
                   setPdPage(1);
                 }}
               >
-                <option value="all">All 6 Campuses (1,000 OFCI Packages)</option>
+                <option value="all">All Active Campuses</option>
                 {PROJECTS.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.code} · {p.name}
@@ -1052,7 +1051,7 @@ export default function App() {
               <HugeiconsIcon icon={Search01Icon} size={15} strokeWidth={1.8} />
               <input
                 type="search"
-                placeholder="Search 1,000 packages or press ⌘K..."
+                placeholder="Search packages, vendors, or specs..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -1096,8 +1095,8 @@ export default function App() {
                 <div>
                   <h2 className="brix-hero-banner__title">Good morning, Brian. Here is what needs your decision.</h2>
                   <p className="brix-hero-banner__sub">
-                    {criticalCount} critical packages across {pdItems.length.toLocaleString()} active records.
-                    UPS Switchgear (OFCI-EL-0001) slipped 15 days in Eaton Log v14 and is pacing DFW 11.034 energization.
+                    {criticalCount} critical packages require attention. UPS Switchgear (OFCI-EL-0001) slipped 15 days
+                    in Eaton Log v14 and is pacing DFW 11.034 energization.
                   </p>
                   {/* Zeigarnik & Goal-Gradient Daily Priority Strip */}
                   {(() => {
@@ -1186,7 +1185,7 @@ export default function App() {
                     <HugeiconsIcon icon={Layers01Icon} size={28} strokeWidth={1.7} />
                   </span>
                   <div>
-                    <div className="tabular" style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{pdItems.length.toLocaleString()} active</div>
+                    <div className="tabular" style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>Active catalog</div>
                     <strong style={{ fontSize: 15 }}>OFCI Packages</strong>
                   </div>
                 </button>
@@ -1325,7 +1324,7 @@ export default function App() {
                 <section className="brix-card">
                   <div className="brix-card__head">
                     <h3 className="brix-card__title">Committed</h3>
-                    <span className="brix-prov brix-prov--confirmed">1,000 POs</span>
+                    <span className="brix-prov brix-prov--confirmed">Active POs</span>
                   </div>
                   <div className="brix-kpi-val tabular" style={{ fontSize: 44 }}>$4.48B</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 4 }}>
@@ -1562,7 +1561,7 @@ export default function App() {
                     <div className="brix-card__head">
                       <div>
                         <h3 className="brix-card__title">OFCI Portfolio Readiness</h3>
-                        <p className="brix-card__sub">1,000 packages · 9 CSI Divisions</p>
+                        <p className="brix-card__sub">9 CSI Divisions · Live portfolio telemetry</p>
                       </div>
                       <span className="brix-prov brix-prov--confirmed">75% ready</span>
                     </div>
@@ -1647,7 +1646,7 @@ export default function App() {
                     >
                       <input
                         type="text"
-                        placeholder="Ask Brix AI across all 1,000 packages..."
+                        placeholder="Ask Brix AI about schedule, bids, or gates..."
                         value={quickPrompt}
                         onChange={(e) => setQuickPrompt(e.target.value)}
                         style={{
@@ -2267,7 +2266,7 @@ export default function App() {
               <div className="brix-grid-4">
                 {[
                   { title: "Portfolio Embodied Carbon", val: "42,180 tCO2e", sub: "-14.2% vs baseline", status: "on-track" },
-                  { title: "Verified EPDs Linked", val: "784 / 1,000", sub: "78.4% package coverage", status: "on-track" },
+                  { title: "Verified EPDs Linked", val: "78.4%", sub: "Cradle-to-gate verified", status: "on-track" },
                   { title: "Low-Carbon Concrete Mix", val: "68%", sub: "Graphene & SCM blended", status: "on-track" },
                   { title: "Circular Waste Diverted", val: "84.6%", sub: "Steel, copper & packaging", status: "on-track" }
                 ].map((m) => (
@@ -2728,7 +2727,7 @@ export default function App() {
                   </span>
                 </div>
                 <div style={{ fontSize: 11, color: "var(--brix-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {currentPageTitle} · {filteredPdItems.length.toLocaleString()} pkgs
+                  Context · {currentPageTitle}
                 </div>
               </div>
             </div>

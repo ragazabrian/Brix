@@ -132,7 +132,7 @@ export default function ExecutiveAnalytics({ onExportReport, onAskAi }) {
       <div className="brix-card__head" style={{ marginBottom: -4 }}>
         <div>
           <h2 className="brix-card__title" style={{ fontSize: 18 }}>Executive Telemetry &amp; Portfolio Analytics</h2>
-          <p className="brix-card__sub">Single-query-engine metrics across 1,000 OFCI packages · {series.label}</p>
+          <p className="brix-card__sub">Unified portfolio telemetry across active campuses · {series.label}</p>
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
           <div className="brix-seg">
