@@ -158,6 +158,7 @@ const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 const PAGE_SIZE = 25;
 const STORAGE_KEY = "brix_workspace_v1";
 const AUTH_STORAGE_KEY = "brix_auth_session_v1";
+const HIG_STORAGE_KEY = "brix_hig_prefs_v1";
 
 const INITIAL_SITES = [
   { id: "dfw-11", name: "Dallas Hyperscale Campus", loc: "Irving, TX · Phase 2 of 3", stage: "Electrical rough-in", pct: 71, deliv: "6 deliveries today", gates: "Gates A, B, C open", pm: "Brian Ragaza", status: "on-track" },
@@ -239,6 +240,24 @@ export default function App() {
       return null;
     }
   });
+  const [higPrefs, setHigPrefs] = useState(() => {
+    try {
+      const raw = localStorage.getItem(HIG_STORAGE_KEY);
+      if (raw) return { textScale: "default", highContrast: false, reduceMotion: false, liquidGlass: true, ...JSON.parse(raw) };
+    } catch { }
+    return { textScale: "default", highContrast: false, reduceMotion: false, liquidGlass: true };
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-hig-text", higPrefs.textScale || "default");
+    root.setAttribute("data-hig-contrast", higPrefs.highContrast ? "high" : "standard");
+    root.setAttribute("data-hig-motion", higPrefs.reduceMotion ? "reduced" : "spring");
+    root.setAttribute("data-hig-glass", higPrefs.liquidGlass ? "on" : "off");
+    try {
+      localStorage.setItem(HIG_STORAGE_KEY, JSON.stringify(higPrefs));
+    } catch { }
+  }, [higPrefs]);
 
   function handleSignIn(session) {
     setAuthSession(session);
@@ -2952,7 +2971,7 @@ export default function App() {
           {page === "presentations" && <PresentationsView onDownload={downloadFile} onNotify={notify} />}
           {page === "commissioning" && <CommissioningView onNotify={notify} />}
           {page === "evals" && <AiEvalsView onNotify={notify} />}
-          {page === "qa-uat" && <QaUatView onNotify={notify} />}
+          {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} />}
 
           {/* ======================== 10. CONNECTORS ======================== */}
           {page === "integrations" && (
@@ -3394,6 +3413,49 @@ export default function App() {
                 <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={toggleTheme}>
                   Switch to {theme === "dark" ? "Light" : "Dark"}
                 </button>
+              </div>
+              <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>Human Interface Accessibility (HIG)</div>
+                  <span className="brix-prov brix-prov--confirmed">Live</span>
+                </div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {[
+                    { id: "default", label: "Type: Default" },
+                    { id: "large", label: "Type: Large" },
+                    { id: "ax", label: "Type: AX" }
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`brix-btn brix-btn--sm ${higPrefs.textScale === opt.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                      onClick={() => setHigPrefs((p) => ({ ...p, textScale: opt.id }))}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={`brix-btn brix-btn--sm ${higPrefs.highContrast ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                    onClick={() => setHigPrefs((p) => ({ ...p, highContrast: !p.highContrast }))}
+                  >
+                    Contrast: {higPrefs.highContrast ? "High" : "Std"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`brix-btn brix-btn--sm ${higPrefs.reduceMotion ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                    onClick={() => setHigPrefs((p) => ({ ...p, reduceMotion: !p.reduceMotion }))}
+                  >
+                    Motion: {higPrefs.reduceMotion ? "Reduced" : "Spring"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`brix-btn brix-btn--sm ${higPrefs.liquidGlass ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                    onClick={() => setHigPrefs((p) => ({ ...p, liquidGlass: !p.liquidGlass }))}
+                  >
+                    Liquid Glass: {higPrefs.liquidGlass ? "On" : "Off"}
+                  </button>
+                </div>
               </div>
               <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

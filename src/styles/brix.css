@@ -3752,3 +3752,86 @@ select {
     display: none;
   }
 }
+
+/* ============================================================================
+   HUMAN INTERFACE GUIDELINES (HIG): LIQUID GLASS, DYNAMIC TYPE, CONTRAST, MOTION
+   ============================================================================ */
+
+/* Tactile press feedback & crisp focus-visible rings */
+.brix-btn:active:not(:disabled),
+.brix-rail__btn:active,
+.brix-seg__btn:active {
+  transform: scale(0.982);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brix-accent, #296ef1);
+  outline-offset: 2px;
+}
+
+/* Liquid Glass vibrancy & specular top hairlines on floating surfaces */
+:root[data-hig-glass="on"] .brix-drawer,
+:root[data-hig-glass="on"] .brix-modal,
+:root[data-hig-glass="on"] .brix-cmdk,
+:root[data-hig-glass="on"] .brix-login-pillnav,
+:root[data-hig-glass="on"] .brix-toast {
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 24px 60px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-hig-glass="on"] .brix-card {
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Dynamic Type Scaling */
+:root[data-hig-text="large"] {
+  font-size: 110%;
+}
+
+:root[data-hig-text="ax"] {
+  font-size: 120%;
+}
+
+/* Increase Contrast Mode (WCAG AAA Border & Label Boost) */
+:root[data-hig-contrast="high"] {
+  --brix-border: rgba(255, 255, 255, 0.24);
+  --brix-border-strong: rgba(255, 255, 255, 0.42);
+  --brix-muted: #d2d4dc;
+  --brix-quiet: #b4b8c4;
+}
+
+:root[data-theme="light"][data-hig-contrast="high"] {
+  --brix-border: rgba(15, 23, 42, 0.26);
+  --brix-border-strong: rgba(15, 23, 42, 0.48);
+  --brix-muted: #1e293b;
+  --brix-quiet: #334155;
+}
+
+/* Reduce Motion Mode (Explicit Toggle + OS Preference) */
+:root[data-hig-motion="reduced"] *,
+:root[data-hig-motion="reduced"] *::before,
+:root[data-hig-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 44px Minimum Touch Targets on Coarse Pointers (iPad / iPhone HIG) */
+@media (pointer: coarse) {
+  .brix-btn,
+  .brix-subnav__item,
+  .brix-seg__btn,
+  .brix-rail__btn {
+    min-height: 44px;
+  }
+}

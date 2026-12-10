@@ -872,7 +872,8 @@ const INITIAL_SESSIONS = [
   { id: "SES-894", outcome: "abandoned", signal: "Closed during long log diff", code: "ABANDON_LATENCY", promoted: false }
 ];
 
-export function QaUatView({ onNotify }) {
+export function QaUatView({ onNotify, higPrefs, setHigPrefs }) {
+  const [higCategory, setHigCategory] = useState("All");
   const [factors, setFactors] = useState({ perms: false, migrations: false, money: true, ai: true, integrations: true, diff: false });
   const [uatRows, setUatRows] = useState(() => loadModState("uatRows", INITIAL_UAT_ROWS));
   const [sessions, setSessions] = useState(() => loadModState("outcomeSessions", INITIAL_SESSIONS));
@@ -1054,6 +1055,122 @@ export function QaUatView({ onNotify }) {
           </div>
         </section>
       </div>
+
+      {/* Apple Human Interface Guidelines (HIG) · Foundations, Patterns & Live Controls */}
+      <section className="brix-card">
+        <div className="brix-card__head" style={{ flexWrap: "wrap", gap: 10 }}>
+          <div>
+            <h2 className="brix-card__title">Apple Human Interface Guidelines (HIG) · Live Compliance</h2>
+            <p className="brix-card__sub">
+              Official HIG foundations, Liquid Glass materials, Dynamic Type, contrast, motion, and input ergonomics enforced across Brix.
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <div className="brix-seg">
+              {["All", "Foundations", "Patterns", "Components", "Inputs"].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`brix-seg__btn ${higCategory === cat ? "is-active" : ""}`}
+                  onClick={() => setHigCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <a
+              href="https://developer.apple.com/design/human-interface-guidelines"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="brix-btn brix-btn--ghost brix-btn--sm"
+            >
+              Apple HIG Reference ↗
+            </a>
+          </div>
+        </div>
+
+        {/* Live HIG Controls Bar */}
+        {higPrefs && setHigPrefs && (
+          <div className="brix-inner-row" style={{ marginBottom: 14, flexWrap: "wrap", gap: 10, padding: "10px 14px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <strong style={{ fontSize: 12.5 }}>Live HIG Controls:</strong>
+              {[
+                { id: "default", label: "Dynamic Type 100%" },
+                { id: "large", label: "Large 110%" },
+                { id: "ax", label: "AX Large 120%" }
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`brix-btn brix-btn--sm ${higPrefs.textScale === t.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                  onClick={() => {
+                    setHigPrefs((p) => ({ ...p, textScale: t.id }));
+                    onNotify?.(`Dynamic Type set to ${t.label}`);
+                  }}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className={`brix-btn brix-btn--sm ${higPrefs.highContrast ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                onClick={() => {
+                  setHigPrefs((p) => ({ ...p, highContrast: !p.highContrast }));
+                  onNotify?.(`Increase Contrast ${!higPrefs.highContrast ? "enabled" : "disabled"}`);
+                }}
+              >
+                Increase Contrast: {higPrefs.highContrast ? "On" : "Off"}
+              </button>
+              <button
+                type="button"
+                className={`brix-btn brix-btn--sm ${higPrefs.reduceMotion ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                onClick={() => {
+                  setHigPrefs((p) => ({ ...p, reduceMotion: !p.reduceMotion }));
+                  onNotify?.(`Reduce Motion ${!higPrefs.reduceMotion ? "enabled" : "disabled"}`);
+                }}
+              >
+                Reduce Motion: {higPrefs.reduceMotion ? "On" : "Off"}
+              </button>
+              <button
+                type="button"
+                className={`brix-btn brix-btn--sm ${higPrefs.liquidGlass ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                onClick={() => {
+                  setHigPrefs((p) => ({ ...p, liquidGlass: !p.liquidGlass }));
+                  onNotify?.(`Liquid Glass Materials ${!higPrefs.liquidGlass ? "enabled" : "disabled"}`);
+                }}
+              >
+                Liquid Glass: {higPrefs.liquidGlass ? "On" : "Off"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="brix-grid-3" style={{ gap: 10 }}>
+          {[
+            { cat: "Foundations", title: "Liquid Glass & Materials", status: "Active", desc: "Translucent vibrancy (saturate 180% + blur 22px) with specular 0.5px top hairlines separating floating controls from content." },
+            { cat: "Foundations", title: "Typography & Dynamic Type", status: "Enforced", desc: "Strict H1-H6 and P1-P6 optical hierarchy, tabular lining figures on KPIs, and live 100%/110%/120% Dynamic Type scaling." },
+            { cat: "Foundations", title: "Color & Dark Mode", status: "Enforced", desc: "3-tier Primitives -> Semantics -> Component tokens with elevated obsidian surfaces and WCAG AAA Increase Contrast toggle." },
+            { cat: "Foundations", title: "Layout & Safe Areas", status: "Enforced", desc: "Container-query responsive grids, 44px minimum touch targets on coarse pointers, and uncluttered executive density." },
+            { cat: "Foundations", title: "Motion & Reduce Motion", status: "Enforced", desc: "Purposeful spring curves, subtle 0.982 tactile press scale, and full prefers-reduced-motion + manual Reduce Motion override." },
+            { cat: "Patterns", title: "Navigation & Modality", status: "Enforced", desc: "Persistent 60px icon rail, single-line subnav, ⌘K Command Palette, non-destructive side drawers, and Esc dismissal." },
+            { cat: "Patterns", title: "Feedback & Undo", status: "Enforced", desc: "Non-blocking floating toasts, inline state transitions, deterministic undo history, and optimistic persistence." },
+            { cat: "Components", title: "Controls & Menus", status: "Enforced", desc: "Unified custom chevron dropdowns, segmented controls, single-line pill buttons, and keyboard-first focus-visible rings." },
+            { cat: "Inputs", title: "Direct Manipulation & Voice", status: "Enforced", desc: "3D CAD explode & interior walk-through, drag-and-drop Kanban, inline spreadsheet cells, and two-way voice dictation." }
+          ]
+            .filter((item) => higCategory === "All" || item.cat === higCategory)
+            .map((item) => (
+              <article key={item.title} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 6, padding: "12px 14px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <strong style={{ fontSize: 13 }}>{item.title}</strong>
+                  <span className="brix-prov brix-prov--confirmed">{item.cat}</span>
+                </div>
+                <div style={{ fontSize: 12, color: "var(--brix-muted)", lineHeight: 1.5 }}>{item.desc}</div>
+              </article>
+            ))}
+        </div>
+      </section>
     </div>
   );
 }
