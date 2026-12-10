@@ -1133,10 +1133,10 @@ export default function App() {
                 type="button"
                 className={`brix-rail__btn ${isActive ? "is-active" : ""}`}
                 aria-label={grp.label}
-                data-tooltip={grp.label}
+                title={grp.label}
                 aria-current={isActive ? "page" : undefined}
-                whileHover={{ scale: 1.07 }}
-                whileTap={{ scale: 0.92 }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.94 }}
                 transition={BRIX_SPRING.snappy}
                 onClick={() => {
                   if (grp.isMascot) {
@@ -1173,9 +1173,9 @@ export default function App() {
             className="brix-rail__btn"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            data-tooltip={theme === "dark" ? "Light Mode" : "Dark Mode"}
-            whileHover={{ scale: 1.08, rotate: theme === "dark" ? 18 : -18 }}
-            whileTap={{ scale: 0.9 }}
+            title={theme === "dark" ? "Light Mode" : "Dark Mode"}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.94 }}
             transition={BRIX_SPRING.snappy}
           >
             <HugeiconsIcon icon={theme === "dark" ? Sun01Icon : Moon02Icon} size={19} strokeWidth={1.75} />
@@ -1184,9 +1184,9 @@ export default function App() {
             type="button"
             className="brix-rail__btn brix-rail__avatar-btn"
             aria-label="Brian Jess Ragaza · Team & Settings"
-            data-tooltip="Brian Jess Ragaza"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
+            title="Brian Jess Ragaza"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.94 }}
             transition={BRIX_SPRING.snappy}
             onClick={() => setProfileOpen(true)}
           >
