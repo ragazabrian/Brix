@@ -10,16 +10,17 @@ import {
   ArrowRight01Icon
 } from "@hugeicons/core-free-icons";
 import { BRIX_SPRING } from "../utils/brixMotion.js";
+import IosWeatherIcon from "./IosWeatherIcon.jsx";
 
 const CAL_KEY = "brix_ops_calendar_v1";
 
 const CAMPUSES = [
-  { id: "dfw-11", code: "DFW 11.034", city: "Irving, TX", lat: 32.8998, lon: -97.0403, sky: "dusk", fallback: { tempF: 68, highF: 74, lowF: 52, windMph: 11, precip: 10, humidity: 44, cond: "Mostly Clear", icon: "☀️" } },
-  { id: "iad-08", code: "IAD 08.112", city: "Ashburn, VA", lat: 39.0438, lon: -77.4874, sky: "night", fallback: { tempF: 48, highF: 54, lowF: 36, windMph: 14, precip: 20, humidity: 58, cond: "Clear Crisp", icon: "🌙" } },
-  { id: "cmh-05", code: "CMH 05.019", city: "New Albany, OH", lat: 40.0812, lon: -82.8088, sky: "storm", fallback: { tempF: 39, highF: 44, lowF: 31, windMph: 22, precip: 35, humidity: 72, cond: "Gusty Overcast", icon: "⛅" } },
-  { id: "phx-03", code: "PHX 03.008", city: "Mesa, AZ", lat: 33.3652, lon: -111.6713, sky: "sun", fallback: { tempF: 76, highF: 82, lowF: 55, windMph: 6, precip: 0, humidity: 18, cond: "Sunny Dry", icon: "☀️" } },
-  { id: "pdx-02", code: "PDX 02.041", city: "Hillsboro, OR", lat: 45.5428, lon: -122.9195, sky: "rain", fallback: { tempF: 46, highF: 51, lowF: 39, windMph: 12, precip: 60, humidity: 84, cond: "Light Rain", icon: "🌧️" } },
-  { id: "slc-04", code: "SLC 04.012", city: "West Jordan, UT", lat: 40.6097, lon: -111.9391, sky: "alpine", fallback: { tempF: 41, highF: 47, lowF: 28, windMph: 15, precip: 15, humidity: 36, cond: "Alpine Clear", icon: "❄️" } }
+  { id: "dfw-11", code: "DFW 11.034", city: "Irving, TX", lat: 32.8998, lon: -97.0403, sky: "dusk", fallback: { tempF: 68, highF: 74, lowF: 52, windMph: 11, precip: 10, humidity: 44, cond: "Mostly Clear", icon: "sun" } },
+  { id: "iad-08", code: "IAD 08.112", city: "Ashburn, VA", lat: 39.0438, lon: -77.4874, sky: "night", fallback: { tempF: 48, highF: 54, lowF: 36, windMph: 14, precip: 20, humidity: 58, cond: "Clear Crisp", icon: "night" } },
+  { id: "cmh-05", code: "CMH 05.019", city: "New Albany, OH", lat: 40.0812, lon: -82.8088, sky: "storm", fallback: { tempF: 39, highF: 44, lowF: 31, windMph: 22, precip: 35, humidity: 72, cond: "Gusty Overcast", icon: "partly-cloudy" } },
+  { id: "phx-03", code: "PHX 03.008", city: "Mesa, AZ", lat: 33.3652, lon: -111.6713, sky: "sun", fallback: { tempF: 76, highF: 82, lowF: 55, windMph: 6, precip: 0, humidity: 18, cond: "Sunny Dry", icon: "sun" } },
+  { id: "pdx-02", code: "PDX 02.041", city: "Hillsboro, OR", lat: 45.5428, lon: -122.9195, sky: "rain", fallback: { tempF: 46, highF: 51, lowF: 39, windMph: 12, precip: 60, humidity: 84, cond: "Light Rain", icon: "rain" } },
+  { id: "slc-04", code: "SLC 04.012", city: "West Jordan, UT", lat: 40.6097, lon: -111.9391, sky: "alpine", fallback: { tempF: 41, highF: 47, lowF: 28, windMph: 15, precip: 15, humidity: 36, cond: "Alpine Clear", icon: "snow" } }
 ];
 
 const HOLIDAYS = [
@@ -44,12 +45,12 @@ const INITIAL_EVENTS = [
 ];
 
 function wmoInfo(code) {
-  if (code === 0) return { label: "Clear Sky", icon: "☀️" };
-  if (code <= 3) return { label: "Partly Cloudy", icon: "⛅" };
-  if (code <= 48) return { label: "Fog / Haze", icon: "🌫️" };
-  if (code <= 67) return { label: "Rain / Drizzle", icon: "🌧️" };
-  if (code <= 77) return { label: "Snow / Sleet", icon: "❄️" };
-  return { label: "Storm Advisory", icon: "⛈️" };
+  if (code === 0) return { label: "Clear Sky", icon: "sun" };
+  if (code <= 3) return { label: "Partly Cloudy", icon: "partly-cloudy" };
+  if (code <= 48) return { label: "Fog / Haze", icon: "fog" };
+  if (code <= 67) return { label: "Rain / Drizzle", icon: "rain" };
+  if (code <= 77) return { label: "Snow / Sleet", icon: "snow" };
+  return { label: "Storm Advisory", icon: "storm" };
 }
 
 export default function WeatherCalendarHub({ onNotify }) {
@@ -142,7 +143,7 @@ export default function WeatherCalendarHub({ onNotify }) {
       day: d,
       low: activeW.lowF - (i % 2) * 2,
       high: activeW.highF + ((i + 1) % 3) * 2,
-      icon: i === 2 && activeW.precip > 30 ? "🌧️" : activeW.icon,
+      icon: i === 2 && activeW.precip > 30 ? "rain" : activeW.icon,
       precip: Math.max(0, activeW.precip + (i === 2 ? 15 : -5 * i))
     }));
   }, [activeW]);
@@ -247,7 +248,7 @@ export default function WeatherCalendarHub({ onNotify }) {
             {hourlyForecast.map((h) => (
               <div key={h.label} className="brix-ios27-hourly__item">
                 <span>{h.label}</span>
-                <span style={{ fontSize: 18 }}>{h.icon}</span>
+                <IosWeatherIcon kind={h.icon} size={24} />
                 <span className="tabular">{h.temp}°</span>
               </div>
             ))}
@@ -262,7 +263,7 @@ export default function WeatherCalendarHub({ onNotify }) {
               {fiveDay.map((d) => (
                 <div key={d.day} className="brix-ios27-daily__row">
                   <span style={{ width: 46 }}>{d.day}</span>
-                  <span>{d.icon}</span>
+                  <IosWeatherIcon kind={d.icon} size={22} />
                   <span className="tabular" style={{ opacity: 0.72, width: 32, textAlign: "right" }}>{d.low}°</span>
                   <div className="brix-ios27-temp-bar">
                     <div className="brix-ios27-temp-bar__fill" />
