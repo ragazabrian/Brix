@@ -2505,3 +2505,63 @@ select option {
     flex: 1 1 180px;
   }
 }
+
+
+/* ============================================================================
+   EXECUTIVE DENSITY PASS (TIGHT, PURPOSEFUL CARD PADDING & ZERO DEAD SPACE)
+   ============================================================================ */
+.brix-content {
+  padding: 16px 18px 24px;
+  gap: 14px;
+}
+
+.brix-view-stage {
+  gap: 14px;
+}
+
+.brix-hero-banner {
+  padding: 20px 22px;
+}
+
+.brix-card {
+  padding: 16px 18px;
+  gap: 11px;
+}
+
+.brix-insights-card {
+  padding: 16px 18px;
+  min-height: 0;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.brix-stat-tile {
+  padding: 13px 15px;
+  gap: 12px;
+}
+
+.brix-inner-row {
+  padding: 9px 12px;
+  gap: 10px;
+}
+
+.brix-site-card {
+  padding: 14px;
+  gap: 10px;
+}
+
+.brix-site-card__thumb {
+  height: 76px;
+}
+
+.brix-grid-2,
+.brix-grid-3,
+.brix-grid-4,
+.brix-sites-grid {
+  gap: 12px;
+}
+
+.brix-sim-panel {
+  padding: 14px 16px;
+  gap: 10px;
+}
