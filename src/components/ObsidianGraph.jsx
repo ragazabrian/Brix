@@ -502,10 +502,24 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
             onPointerUp={handlePointerUp}
             onPointerLeave={handlePointerUp}
           />
-          <div className="brix-3d-hint">Drag nodes to pull physics · Drag background to pan · Hover to isolate links</div>
+          <div className="brix-3d-hint">Click any dot to expand connected nodes · Drag to reposition · Drag background to pan</div>
           <div className="brix-graph-zoom">
-            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))}>+</button>
-            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setZoom((z) => Math.max(0.65, +(z - 0.15).toFixed(2)))}>-</button>
+            <button
+              type="button"
+              className="brix-canvas-zoom-btn"
+              aria-label="Zoom in knowledge graph"
+              onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="brix-canvas-zoom-btn"
+              aria-label="Zoom out knowledge graph"
+              onClick={() => setZoom((z) => Math.max(0.65, +(z - 0.15).toFixed(2)))}
+            >
+              −
+            </button>
           </div>
         </div>
 
