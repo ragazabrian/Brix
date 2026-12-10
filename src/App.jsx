@@ -2,7 +2,7 @@
  * Obsidian Studio UI · BetterGov.PH Design System · Hugeicons · 1,000-Package Catalog
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Add01Icon,
@@ -280,6 +280,9 @@ export default function App() {
   const [aiInput, setAiInput] = useState("");
   const [aiBotState, setAiBotState] = useState("idle");
   const [micListening, setMicListening] = useState(false);
+  const [voiceLevel, setVoiceLevel] = useState(0.45);
+  const [streamingIdx, setStreamingIdx] = useState(-1);
+  const chatEndRef = useRef(null);
   const [aiTodos, setAiTodos] = useState([
     { id: "t-1", label: "Approve Eaton Log v14 diff", badge: "Due 09:00", done: false },
     { id: "t-2", label: "Reroute Gate B pour conflict", badge: "Today", done: false },
@@ -326,6 +329,21 @@ export default function App() {
   };
 
   const activeProject = PROJECTS.find((p) => p.id === projectId) || PROJECTS[0];
+
+  useEffect(() => {
+    if (!micListening) {
+      setVoiceLevel(0.2);
+      return undefined;
+    }
+    const id = setInterval(() => {
+      setVoiceLevel(+(0.3 + Math.random() * 0.68).toFixed(2));
+    }, 120);
+    return () => clearInterval(id);
+  }, [micListening]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [aiMessages, aiBotState, micListening]);
 
   useEffect(() => {
     try {
@@ -768,10 +786,28 @@ export default function App() {
     }
 
     setTimeout(() => {
-      setAiMessages((prev) => [...prev, { role: "ai", tag: "source-derived", text: answer }]);
-      setAiBotState("done");
-      setTimeout(() => setAiBotState("idle"), 2200);
-    }, 500);
+      const words = answer.split(" ");
+      let curIdx = 0;
+      let msgIndex = -1;
+      setAiMessages((prev) => {
+        msgIndex = prev.length;
+        return [...prev, { role: "ai", tag: "source-derived", text: "" }];
+      });
+      setStreamingIdx(msgIndex);
+      const streamId = setInterval(() => {
+        curIdx += 2;
+        const partial = words.slice(0, curIdx).join(" ");
+        setAiMessages((prev) =>
+          prev.map((m, i) => (i === prev.length - 1 ? { ...m, text: partial } : m))
+        );
+        if (curIdx >= words.length) {
+          clearInterval(streamId);
+          setStreamingIdx(-1);
+          setAiBotState("done");
+          setTimeout(() => setAiBotState("idle"), 2200);
+        }
+      }, 38);
+    }, 520);
   };
 
   const approveRunStep = (runId) => {
@@ -908,7 +944,10 @@ export default function App() {
 
       {/* Docked BetterGov AI Chat Subnav Panel (Full BetterGov Chat UI: Composer Bloom, 3-State Bot, Voice Wave, Beam Card, Checklist, Chips) */}
       {aiOpen ? (
-        <aside className="brix-subnav brix-subnav--chat bg-composer" aria-label="Brix AI Chat">
+        <aside
+          className={`brix-subnav brix-subnav--chat bg-composer ${aiBotState === "thinking" || micListening ? "is-bloom-active" : ""}`}
+          aria-label="Brix AI Chat"
+        >
           <div className="brix-subnav__head" style={{ paddingBottom: 10, borderBottom: "1px solid var(--brix-border)", position: "relative", zIndex: 2 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
               <img
@@ -979,7 +1018,7 @@ export default function App() {
 
           {/* BetterGov Voice Glow & Waveform when Mic Listening */}
           {micListening && (
-            <div className="bg-voice-glow-card" style={{ padding: 12, position: "relative", zIndex: 2 }}>
+            <div className="bg-voice-glow-card" style={{ padding: 12, position: "relative", zIndex: 2, "--vg-level": voiceLevel }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
                 <span style={{ fontSize: 12, fontWeight: 600 }}>Listening to voice command...</span>
                 <div className="bg-voice-wave is-active" aria-label="Voice waveform">
@@ -1013,12 +1052,17 @@ export default function App() {
                     </button>
                   </div>
                 )}
-                <div>{m.text}</div>
+                <div>
+                  {m.text}
+                  {m.role === "ai" && i === aiMessages.length - 1 && streamingIdx !== -1 && (
+                    <span className="brix-stream-cursor" aria-hidden="true" />
+                  )}
+                </div>
               </div>
             ))}
 
             {/* BetterGov Processing Beam Card while Thinking */}
-            {aiBotState === "thinking" && (
+            {aiBotState === "thinking" && streamingIdx === -1 && (
               <div className="bg-beam-card" style={{ padding: 12, borderRadius: 14 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -1058,6 +1102,7 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <div ref={chatEndRef} />
           </div>
 
           {/* BetterGov Suggested Prompt Chips */}
