@@ -255,11 +255,44 @@ function StatusBadge({ status }) {
 }
 
 export default function App() {
-  const [page, setPage] = useState("home");
+  const [page, setPageState] = useState("home");
+  const [navHistory, setNavHistory] = useState({ stack: ["home"], idx: 0 });
+  const [crumbMenu, setCrumbMenu] = useState(null); // "group" | "campus" | null
   const [contentScrolled, setContentScrolled] = useState(false);
+
+  const setPage = (nextPage) => {
+    setPageState(nextPage);
+    setCrumbMenu(null);
+    setNavHistory((prev) => {
+      if (prev.stack[prev.idx] === nextPage) return prev;
+      const sliced = prev.stack.slice(0, prev.idx + 1);
+      const nextStack = [...sliced, nextPage].slice(-24);
+      return { stack: nextStack, idx: nextStack.length - 1 };
+    });
+  };
+
+  const canGoBack = navHistory.idx > 0;
+  const canGoForward = navHistory.idx < navHistory.stack.length - 1;
+
+  const goBack = () => {
+    if (!canGoBack) return;
+    const nextIdx = navHistory.idx - 1;
+    setNavHistory((prev) => ({ ...prev, idx: nextIdx }));
+    setPageState(navHistory.stack[nextIdx]);
+    setCrumbMenu(null);
+  };
+
+  const goForward = () => {
+    if (!canGoForward) return;
+    const nextIdx = navHistory.idx + 1;
+    setNavHistory((prev) => ({ ...prev, idx: nextIdx }));
+    setPageState(navHistory.stack[nextIdx]);
+    setCrumbMenu(null);
+  };
 
   useEffect(() => {
     setContentScrolled(false);
+    setCrumbMenu(null);
     const onWinScroll = () => setContentScrolled(window.scrollY > 6);
     window.addEventListener("scroll", onWinScroll, { passive: true });
     return () => window.removeEventListener("scroll", onWinScroll);
@@ -1591,20 +1624,100 @@ export default function App() {
           <AnimatePresence mode="wait" initial={false}>
           <motion.div key={page} className={`brix-view-stage ${page === "home" ? "is-home-overview-stage" : ""}`} {...PAGE_TRANSITION}>
           {page !== "home" && (
-            <nav className="brix-breadcrumb" aria-label="Breadcrumb">
-              <button type="button" className="brix-breadcrumb__btn" onClick={() => setPage("home")}>
-                Brix OS
-              </button>
-              <span aria-hidden="true">›</span>
-              <button
-                type="button"
-                className="brix-breadcrumb__btn"
-                onClick={() => setPage(activeGroup.items[0].id)}
-              >
-                {activeGroup.label}
-              </button>
-              <span aria-hidden="true">›</span>
-              <span className="brix-breadcrumb__cur">{NAV_ITEMS.find((n) => n.id === page)?.label || page}</span>
+            <nav className="brix-breadcrumb brix-breadcrumb--bar" aria-label="Breadcrumb">
+              <div className="brix-breadcrumb__trail">
+                <div className="brix-breadcrumb__navbtns">
+                  <button
+                    type="button"
+                    className="brix-breadcrumb__navbtn"
+                    onClick={goBack}
+                    disabled={!canGoBack}
+                    aria-label="Go back"
+                    title="Back"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    className="brix-breadcrumb__navbtn"
+                    onClick={goForward}
+                    disabled={!canGoForward}
+                    aria-label="Go forward"
+                    title="Forward"
+                  >
+                    →
+                  </button>
+                </div>
+
+                <button type="button" className="brix-breadcrumb__btn" onClick={() => setPage("home")}>
+                  Brix OS
+                </button>
+                <span className="brix-breadcrumb__sep" aria-hidden="true">›</span>
+
+                <div className="brix-breadcrumb__dropdown-wrap">
+                  <button
+                    type="button"
+                    className="brix-breadcrumb__btn"
+                    onClick={() => setCrumbMenu((m) => (m === "group" ? null : "group"))}
+                    aria-expanded={crumbMenu === "group"}
+                  >
+                    {activeGroup.label} ▾
+                  </button>
+                  {crumbMenu === "group" && (
+                    <div className="brix-breadcrumb__menu" role="menu">
+                      {activeGroup.items.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="menuitem"
+                          className={`brix-breadcrumb__menu-item ${item.id === page ? "is-active" : ""}`}
+                          onClick={() => setPage(item.id)}
+                        >
+                          <span>{item.label}</span>
+                          {item.id === page && <span className="brix-breadcrumb__dot" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <span className="brix-breadcrumb__sep" aria-hidden="true">›</span>
+                <span className="brix-breadcrumb__cur">{NAV_ITEMS.find((n) => n.id === page)?.label || page}</span>
+              </div>
+
+              <div className="brix-breadcrumb__dropdown-wrap">
+                <button
+                  type="button"
+                  className="brix-breadcrumb__scope"
+                  onClick={() => setCrumbMenu((m) => (m === "campus" ? null : "campus"))}
+                  aria-expanded={crumbMenu === "campus"}
+                >
+                  {projectId === "all" ? "All Campuses" : (PROJECTS.find((p) => p.id === projectId)?.code || projectId)} ▾
+                </button>
+                {crumbMenu === "campus" && (
+                  <div className="brix-breadcrumb__menu brix-breadcrumb__menu--right" role="menu">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`brix-breadcrumb__menu-item ${projectId === "all" ? "is-active" : ""}`}
+                      onClick={() => { setProjectId("all"); setPdPage(1); setCrumbMenu(null); }}
+                    >
+                      <span>All Active Campuses</span>
+                    </button>
+                    {PROJECTS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        role="menuitem"
+                        className={`brix-breadcrumb__menu-item ${projectId === p.id ? "is-active" : ""}`}
+                        onClick={() => { setProjectId(p.id); setPdPage(1); setCrumbMenu(null); }}
+                      >
+                        <span>{p.code} · {p.region}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </nav>
           )}
           {/* ======================== 1. HOME (ZERO-VERTICAL-SCROLL HORIZONTAL STUDIO DECK) ======================== */}
@@ -2277,6 +2390,23 @@ export default function App() {
                     <h2 className="brix-card__title">Scope 3 Material EPD Ledger (A1–A3 Cradle-to-Gate)</h2>
                     <p className="brix-card__sub">Automated Life Cycle Assessment tracking across high-impact structural and electrical OFCI packages.</p>
                   </div>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--primary brix-btn--sm"
+                    onClick={() => {
+                      const csv = [
+                        "Material_Package,Supplier,Embodied_Carbon,Vs_Baseline,Status",
+                        "Graphene-Enhanced Structural Concrete (Hall 4),Universal Mix Supply,8420 tCO2e,-24%,on-track",
+                        "Medium-Voltage Copper Busway & Switchgear,VoltaGrid Power,6190 tCO2e,-8%,on-track",
+                        "Tier-4F Diesel Standby Generators (4x),IronPeak Critical Power,11340 tCO2e,+3%,at-risk",
+                        "Recycled EAF Structural Steel Framing,ForgeSpan Data Infra,9810 tCO2e,-19%,on-track"
+                      ].join("\n");
+                      downloadFile("brix-scope3-epd-ledger.csv", csv, "text/csv;charset=utf-8");
+                      notify("Exported Scope 3 EPD Ledger CSV");
+                    }}
+                  >
+                    Export EPD CSV
+                  </button>
                 </div>
                 <div className="brix-table-wrap">
                   <table className="brix-table">
@@ -2427,7 +2557,23 @@ export default function App() {
                     <h2 className="brix-card__title">Live Equipment Lead Time Index (Q4 2026)</h2>
                     <p className="brix-card__sub">Market OEM lead-time benchmarks across hyperscale electrical, generation, and liquid cooling hardware.</p>
                   </div>
-                  <span className="brix-prov brix-prov--observed">Updated Dec 2026</span>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <span className="brix-prov brix-prov--observed">Updated Dec 2026</span>
+                    <button
+                      type="button"
+                      className="brix-btn brix-btn--ghost brix-btn--sm"
+                      onClick={() => {
+                        const rows = [
+                          "Equipment,Median_Weeks,QoQ_Trend,P90_Tail_Risk,Market_Risk",
+                          ...LEAD_TIME_INDEX.map((r) => `"${r.equipment}",${r.currentWks},"${r.delta}","${r.p90}",${r.risk}`)
+                        ];
+                        downloadFile("brix-lead-time-index-q4-2026.csv", rows.join("\n"), "text/csv;charset=utf-8");
+                        notify("Exported Q4 2026 Lead Time Index CSV");
+                      }}
+                    >
+                      Export CSV
+                    </button>
+                  </div>
                 </div>
                 <div className="brix-table-wrap">
                   <table className="brix-table">
@@ -2471,9 +2617,18 @@ export default function App() {
                       </div>
                       <strong style={{ fontSize: 14.5 }}>{s.spec}</strong>
                       <p style={{ margin: 0, fontSize: 13, color: "var(--brix-muted)" }}>{s.diff}</p>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-accent)" }}>
-                        {s.vendors} certified suppliers indexed
-                      </span>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", gap: 8 }}>
+                        <span style={{ fontSize: 12, fontWeight: 500, color: "var(--brix-accent)" }}>
+                          {s.vendors} certified suppliers indexed
+                        </span>
+                        <button
+                          type="button"
+                          className="brix-btn brix-btn--ghost brix-btn--sm"
+                          onClick={() => handleSendAi(`Analyze compliance impact of ${s.spec} (${s.rev}) across our active OFCI packages.`)}
+                        >
+                          Ask AI
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -2484,6 +2639,36 @@ export default function App() {
           {/* ======================== 7. MEETINGS ======================== */}
           {page === "meetings" && (
             <section className="brix-card">
+              <div className="brix-card__head">
+                <div>
+                  <h2 className="brix-card__title">Executive Meetings &amp; Action Extraction</h2>
+                  <p className="brix-card__sub">Record OAC reviews, extract timestamped action items, and file them directly into the Master P&amp;D Log.</p>
+                </div>
+                <button
+                  type="button"
+                  className="brix-btn brix-btn--primary brix-btn--sm"
+                  onClick={() => {
+                    const num = meetings.length + 1;
+                    const newMtg = {
+                      id: `mtg-${Date.now()}`,
+                      date: "Dec 11, 2026",
+                      duration: "32 min",
+                      title: `DFW 11.034 Energization & OFCI Readiness Sync #${num}`,
+                      summary: "Reviewed VoltaGrid Irving Hub staging bay, Gate A concrete reroute, and CryoCore PKG-204 RTA sign-off.",
+                      actionItems: [
+                        { id: `act-${Date.now()}`, idx: `ACT-0${num}`, text: "Confirm Barnhart air-ride convoy arrival window at Gate A", owner: "M. Reyes", ts: "08:12", filed: false }
+                      ],
+                      transcript: [
+                        { ts: "08:12", speaker: "Brian Ragaza", line: "Lock Gate A window and sync the arrival pass directly to the P&D Log." }
+                      ]
+                    };
+                    setMeetings((prev) => [newMtg, ...prev]);
+                    notify(`Logged new meeting: ${newMtg.title}`);
+                  }}
+                >
+                  + Log New Meeting
+                </button>
+              </div>
               {meetings.map((m) => (
                 <div key={m.id} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                   <div className="brix-card__head">
@@ -2598,6 +2783,46 @@ export default function App() {
           {/* ======================== 9. BRIX AI RUNS ======================== */}
           {page === "runs" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">Autonomous Brix AI Runs</h2>
+                    <p className="brix-card__sub">Trigger auditable supply-chain, schedule, and commissioning runs with human-in-the-loop approval gates.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--primary brix-btn--sm"
+                    onClick={() => {
+                      const templates = [
+                        { name: "OFCI Critical Path Float Audit (6 Campuses)", effect: "PATCH /api/v1/pd-log?campus=DFW-11", outcome: "Flagged 2 packages requiring float mitigation" },
+                        { name: "Gate A/B Crane Lift Conflict Scan", effect: "POST /api/v1/gates/reroute", outcome: "Validated zero overlap across 10:00 CST window" },
+                        { name: "Hall 3-4 Liquid Cooling Thermal Load Check", effect: "RUN /kernel/fluid-cooling-120kw", outcome: "Confirmed 68°F cold aisle Delta-T within spec" }
+                      ];
+                      const tpl = templates[runs.length % templates.length];
+                      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                      setRuns((prev) => [
+                        {
+                          id: `run-${Date.now()}`,
+                          name: tpl.name,
+                          owner: "Brian Jess Ragaza",
+                          started: now,
+                          expected: "~12s",
+                          status: "waiting",
+                          steps: [
+                            { type: "READ", label: "Loaded live Master P&D Log & Campus telemetry", time: now },
+                            { type: "GATE", label: "Awaiting executive approval to commit changes", time: now }
+                          ],
+                          effects: [{ action: tpl.effect, ts: now, outcome: tpl.outcome }]
+                        },
+                        ...prev
+                      ]);
+                      notify(`Triggered AI Run: ${tpl.name}`);
+                    }}
+                  >
+                    + Trigger New AI Run
+                  </button>
+                </div>
+              </section>
               {runs.map((run) => (
                 <section key={run.id} className="brix-card">
                   <div className="brix-card__head">

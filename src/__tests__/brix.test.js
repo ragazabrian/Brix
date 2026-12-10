@@ -212,6 +212,19 @@ describe("Brix Production QA Gates", () => {
     expect(comms).toContain("brix-thread-pane");
     expect(comms).toContain("toggleHuddle");
   });
+
+  it("verifies interactive breadcrumbs, scroll-reactive topbar, animated weather sky, and multi-mode ticket peek", () => {
+    const app = fs.readFileSync(path.join(srcRoot, "App.jsx"), "utf8");
+    expect(app).toContain("goBack");
+    expect(app).toContain("goForward");
+    expect(app).toContain("brix-breadcrumb__menu");
+    expect(app).toContain("contentScrolled");
+    const weather = fs.readFileSync(path.join(srcRoot, "components", "WeatherCalendarHub.jsx"), "utf8");
+    expect(weather).toContain("WeatherSkyBackdrop");
+    const issues = fs.readFileSync(path.join(srcRoot, "components", "IssueTracker.jsx"), "utf8");
+    expect(issues).toContain("Side Peek");
+    expect(issues).toContain("Full Page");
+  });
 });
 
 describe("Brix 14-Book Engineering Computation Kernel", () => {

@@ -111,6 +111,28 @@ export default function EngineeringStudio({ onAskAi, onNotify }) {
     );
   }, [corpusQuery]);
 
+  const [savedCalcs, setSavedCalcs] = useState(() => {
+    try {
+      const raw = localStorage.getItem("brix_eng_saved_v1");
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  function logCalculation(moduleName, summary) {
+    const entry = {
+      id: `calc-${Date.now()}`,
+      module: moduleName,
+      summary,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+    const next = [entry, ...savedCalcs].slice(0, 20);
+    setSavedCalcs(next);
+    try { localStorage.setItem("brix_eng_saved_v1", JSON.stringify(next)); } catch { }
+    onNotify?.(`Logged ${moduleName}: ${summary}`);
+  }
+
   const totalMb = useMemo(() => ENGINEERING_CORPUS.reduce((acc, b) => acc + b.sizeMb, 0).toFixed(1), []);
 
   return (
@@ -154,7 +176,7 @@ export default function EngineeringStudio({ onAskAi, onNotify }) {
               <h2 className="brix-card__title">3-Phase AC Switchgear, Power Factor &amp; Voltage Drop</h2>
               <p className="brix-card__sub">{elecRes.citation}</p>
             </div>
-            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => onNotify?.(`Saved Electrical calc: ${elecRes.realKw} kW (${elecRes.vDropPct}% drop)`)}>
+            <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => logCalculation("3-Phase Electrical", `${elecRes.realKw} kW · ${elecRes.vDropPct}% drop · ${elecRes.capBankKvar} kVAR`)}>
               Log to Audit
             </button>
           </div>
@@ -390,6 +412,58 @@ export default function EngineeringStudio({ onAskAi, onNotify }) {
                   Ask Brix AI →
                 </button>
               </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {savedCalcs.length > 0 && (
+        <div className="brix-card">
+          <div className="brix-card__head">
+            <div>
+              <h2 className="brix-card__title">Saved Engineering Audit Log ({savedCalcs.length})</h2>
+              <p className="brix-card__sub">Persisted calculation snapshots ready for submittal review or CSV export.</p>
+            </div>
+            <button
+              type="button"
+              className="brix-btn brix-btn--ghost brix-btn--sm"
+              onClick={() => {
+                const csv = ["Time,Module,Summary", ...savedCalcs.map((c) => `"${c.time}","${c.module}","${c.summary}"`)].join("\n");
+                const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "brix-engineering-audit-log.csv";
+                a.click();
+                URL.revokeObjectURL(url);
+                onNotify?.("Exported Engineering Audit Log CSV");
+              }}
+            >
+              Export CSV
+            </button>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {savedCalcs.map((c) => (
+              <div key={c.id} className="brix-inner-row" style={{ justifyContent: "space-between", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                  <span className="brix-prov brix-prov--observed">{c.module}</span>
+                  <span style={{ fontSize: 13 }}>{c.summary}</span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span className="tabular" style={{ fontSize: 11.5, color: "var(--brix-quiet)" }}>{c.time}</span>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--ghost brix-btn--sm"
+                    onClick={() => {
+                      const next = savedCalcs.filter((x) => x.id !== c.id);
+                      setSavedCalcs(next);
+                      try { localStorage.setItem("brix_eng_saved_v1", JSON.stringify(next)); } catch { }
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
             ))}
           </div>
         </div>

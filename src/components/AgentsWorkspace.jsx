@@ -659,7 +659,7 @@ export default function AgentsWorkspace({
                 key={k.name}
                 type="button"
                 className="brix-agent-knowledge-row"
-                onClick={() => onNotify?.(`Queried live connector: ${k.name} (${k.count})`)}
+                onClick={() => onAskAi?.(`Summarize the latest status, exceptions, and action items from ${k.name} (${k.count}).`)}
               >
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                   <span className="brix-agent-dot" style={{ background: k.color }} />
