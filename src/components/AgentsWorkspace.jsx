@@ -251,10 +251,10 @@ export default function AgentsWorkspace({
 
         <div className="brix-hscroll-arrows" aria-label="Scroll cards horizontally">
           <button type="button" className="brix-hscroll-btn" onClick={() => scrollRail(-1)} aria-label="Scroll left">
-            <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={1.9} />
+            <HugeiconsIcon icon={ArrowLeft01Icon} size={22} strokeWidth={2} />
           </button>
           <button type="button" className="brix-hscroll-btn" onClick={() => scrollRail(1)} aria-label="Scroll right">
-            <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={1.9} />
+            <HugeiconsIcon icon={ArrowRight01Icon} size={22} strokeWidth={2} />
           </button>
         </div>
       </div>

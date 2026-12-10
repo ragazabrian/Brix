@@ -8977,3 +8977,22 @@ body,
     min-width: 86vw !important;
   }
 }
+
+
+/* Enlarged Apple Tactile Circular Scroll & Navigation Arrows (48x48px) */
+.brix-hscroll-arrows {
+  gap: 10px !important;
+}
+
+.brix-hscroll-btn {
+  width: 48px !important;
+  height: 48px !important;
+  border: 0 !important;
+  background: var(--brix-surface) !important;
+  color: var(--brix-ink) !important;
+}
+
+.brix-hscroll-btn:hover {
+  background: var(--brix-surface-2) !important;
+  transform: scale(1.06);
+}

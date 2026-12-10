@@ -312,10 +312,10 @@ export default function WeatherCalendarHub({ onNotify }) {
                 Today
               </button>
               <button type="button" className="brix-hscroll-btn" onClick={() => shiftMonth(-1)} aria-label="Previous month">
-                <HugeiconsIcon icon={ArrowLeft01Icon} size={15} />
+                <HugeiconsIcon icon={ArrowLeft01Icon} size={20} strokeWidth={2} />
               </button>
               <button type="button" className="brix-hscroll-btn" onClick={() => shiftMonth(1)} aria-label="Next month">
-                <HugeiconsIcon icon={ArrowRight01Icon} size={15} />
+                <HugeiconsIcon icon={ArrowRight01Icon} size={20} strokeWidth={2} />
               </button>
               <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={exportIcs}>
                 Export .ics
