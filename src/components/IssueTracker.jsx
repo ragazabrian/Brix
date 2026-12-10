@@ -1,8 +1,9 @@
-/* Brix Platform · Brix Sprints & Brix Issues-Style Engineering Issue & Ticket Tracker
- * Create Tickets · List & Drag-and-Drop Board Views · Cycles/Sprints · Subtasks · Comments · localStorage Sync
+/* Brix Platform · Sprint Groups Board, Drag-and-Drop Kanban & Side-Peek Record Workspace
+ * Zero Divider Lines · Inline Add Rows · Color Status Blocks · Subtasks · Comments · localStorage Sync
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Add01Icon,
@@ -10,15 +11,28 @@ import {
   SparklesIcon,
   Tick02Icon
 } from "@hugeicons/core-free-icons";
+import { BRIX_SPRING } from "../utils/brixMotion.js";
 
 const ISSUES_KEY = "brix_issues_v1";
 
-const STATUSES = ["Backlog", "In Progress", "In Review", "Blocked", "Done"];
+const STATUS_META = [
+  { id: "Backlog", label: "Not Started", color: "#64748b", bg: "#64748b" },
+  { id: "In Progress", label: "Working on it", color: "#f59e0b", bg: "#f59e0b" },
+  { id: "In Review", label: "In Review", color: "#8b5cf6", bg: "#8b5cf6" },
+  { id: "Blocked", label: "Stuck", color: "#ef4444", bg: "#ef4444" },
+  { id: "Done", label: "Done", color: "#22c55e", bg: "#22c55e" }
+];
+
 const PRIORITIES = [
   { id: "Urgent", color: "#ef4444" },
   { id: "High", color: "#f59e0b" },
   { id: "Medium", color: "#296ef1" },
   { id: "Low", color: "#64748b" }
+];
+
+const SPRINT_GROUPS = [
+  { id: "Cycle 14 · Q4 Energization", color: "#296ef1" },
+  { id: "Cycle 15 · L3 Testing", color: "#8b5cf6" }
 ];
 
 const INITIAL_ISSUES = [
@@ -30,6 +44,7 @@ const INITIAL_ISSUES = [
     priority: "Urgent",
     campus: "DFW 11.034",
     assignee: "M. Reyes",
+    points: 8,
     cycle: "Cycle 14 · Q4 Energization",
     labels: ["OFCI", "Electrical"],
     subtasks: [
@@ -48,6 +63,7 @@ const INITIAL_ISSUES = [
     priority: "High",
     campus: "IAD 08.112",
     assignee: "Brian Ragaza",
+    points: 5,
     cycle: "Cycle 14 · Q4 Energization",
     labels: ["Commercial", "OFCI"],
     subtasks: [
@@ -64,6 +80,7 @@ const INITIAL_ISSUES = [
     priority: "High",
     campus: "DFW 11.034",
     assignee: "D. Patel",
+    points: 3,
     cycle: "Cycle 14 · Q4 Energization",
     labels: ["Logistics", "Safety"],
     subtasks: [{ id: "s5", label: "Notify Gate A security & issue QR pass", done: true }],
@@ -77,6 +94,7 @@ const INITIAL_ISSUES = [
     priority: "Medium",
     campus: "DFW 11.034",
     assignee: "D. Patel",
+    points: 5,
     cycle: "Cycle 15 · L3 Testing",
     labels: ["MEP", "Commissioning"],
     subtasks: [{ id: "s6", label: "150 PSI manifold hydrostatic test", done: true }],
@@ -90,6 +108,7 @@ const INITIAL_ISSUES = [
     priority: "Medium",
     campus: "CMH 05.019",
     assignee: "L. Chen",
+    points: 5,
     cycle: "Cycle 15 · L3 Testing",
     labels: ["Structural", "BIM"],
     subtasks: [],
@@ -103,6 +122,7 @@ const INITIAL_ISSUES = [
     priority: "Low",
     campus: "DFW 11.034",
     assignee: "Brian Ragaza",
+    points: 2,
     cycle: "Cycle 14 · Q4 Energization",
     labels: ["Logistics", "OFCI"],
     subtasks: [],
@@ -119,395 +139,433 @@ export default function IssueTracker({ onNotify, onAskAi }) {
       return INITIAL_ISSUES;
     }
   });
-  const [view, setView] = useState("board"); // "board" | "list"
+  const [view, setView] = useState("groups"); // "groups" (Grouped Sprint Board) | "kanban"
   const [query, setQuery] = useState("");
   const [prioFilter, setPrioFilter] = useState("All");
-  const [cycleFilter, setCycleFilter] = useState("All");
-  const [createOpen, setCreateOpen] = useState(false);
-  const [draft, setDraft] = useState({
-    title: "",
-    desc: "",
-    priority: "High",
-    status: "Backlog",
-    campus: "DFW 11.034",
-    assignee: "Brian Ragaza",
-    cycle: "Cycle 14 · Q4 Energization",
-    label: "OFCI"
-  });
+  const [collapsedGroups, setCollapsedGroups] = useState({});
+  const [inlineDrafts, setInlineDrafts] = useState({});
   const [activeIssueId, setActiveIssueId] = useState(null);
   const [dragId, setDragId] = useState(null);
   const [newSubtask, setNewSubtask] = useState("");
   const [newComment, setNewComment] = useState("");
 
   useEffect(() => {
-    try {
-      localStorage.setItem(ISSUES_KEY, JSON.stringify(issues));
-    } catch { }
+    try { localStorage.setItem(ISSUES_KEY, JSON.stringify(issues)); } catch { }
   }, [issues]);
-
-  const activeIssue = issues.find((i) => i.id === activeIssueId) || null;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return issues.filter((it) => {
       if (prioFilter !== "All" && it.priority !== prioFilter) return false;
-      if (cycleFilter !== "All" && it.cycle !== cycleFilter) return false;
-      if (q && !`${it.id} ${it.title} ${it.campus} ${it.assignee} ${it.labels.join(" ")}`.toLowerCase().includes(q)) return false;
-      return true;
+      if (!q) return true;
+      return `${it.id} ${it.title} ${it.campus} ${it.assignee} ${(it.labels || []).join(" ")}`.toLowerCase().includes(q);
     });
-  }, [issues, query, prioFilter, cycleFilter]);
+  }, [issues, query, prioFilter]);
 
-  function handleCreateTicket(e) {
-    e.preventDefault();
-    if (!draft.title.trim()) return;
-    const maxNum = issues.reduce((m, it) => Math.max(m, parseInt(it.id.replace(/\D/g, ""), 10) || 100), 100);
-    const nextId = `BRX-${maxNum + 1}`;
-    const ticket = {
-      id: nextId,
-      title: draft.title.trim(),
-      desc: draft.desc.trim() || "Tracked operational issue in Brix.",
-      status: draft.status,
-      priority: draft.priority,
-      campus: draft.campus,
-      assignee: draft.assignee,
-      cycle: draft.cycle,
-      labels: [draft.label],
-      subtasks: [],
-      comments: []
-    };
-    setIssues((prev) => [ticket, ...prev]);
-    setDraft({ ...draft, title: "", desc: "" });
-    setCreateOpen(false);
-    setActiveIssueId(nextId);
-    onNotify?.(`Created ticket ${nextId}`);
-  }
+  const activeIssue = issues.find((i) => i.id === activeIssueId) || null;
 
   function updateIssue(id, patch) {
     setIssues((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
   }
 
-  const prioColor = (p) => PRIORITIES.find((x) => x.id === p)?.color || "#64748b";
+  function cycleStatus(it) {
+    const idx = STATUS_META.findIndex((s) => s.id === it.status);
+    const next = STATUS_META[(idx + 1) % STATUS_META.length];
+    updateIssue(it.id, { status: next.id });
+    onNotify?.(`${it.id} -> ${next.label}`);
+  }
+
+  function cyclePriority(it) {
+    const idx = PRIORITIES.findIndex((p) => p.id === it.priority);
+    const next = PRIORITIES[(idx + 1) % PRIORITIES.length];
+    updateIssue(it.id, { priority: next.id });
+  }
+
+  function addInlineItem(cycleName, statusDefault = "Backlog") {
+    const text = (inlineDrafts[cycleName] || "").trim();
+    if (!text) return;
+    const maxNum = issues.reduce((mx, it) => Math.max(mx, Number(String(it.id).replace(/\D/g, "")) || 100), 100);
+    const created = {
+      id: `BRX-${maxNum + 1}`,
+      title: text,
+      desc: "Added inline in Sprint Workspace.",
+      status: statusDefault,
+      priority: "Medium",
+      campus: "DFW 11.034",
+      assignee: "Brian Ragaza",
+      points: 3,
+      cycle: cycleName,
+      labels: ["OFCI"],
+      subtasks: [],
+      comments: []
+    };
+    setIssues((prev) => [created, ...prev]);
+    setInlineDrafts((p) => ({ ...p, [cycleName]: "" }));
+    onNotify?.(`Created ${created.id} in ${cycleName}`);
+  }
+
+  function handleAddSubtask(e) {
+    e.preventDefault();
+    if (!activeIssue || !newSubtask.trim()) return;
+    updateIssue(activeIssue.id, {
+      subtasks: [...(activeIssue.subtasks || []), { id: `sub-${Date.now()}`, label: newSubtask.trim(), done: false }]
+    });
+    setNewSubtask("");
+  }
+
+  function handleAddComment(e) {
+    e.preventDefault();
+    if (!activeIssue || !newComment.trim()) return;
+    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    updateIssue(activeIssue.id, {
+      comments: [...(activeIssue.comments || []), { id: `cm-${Date.now()}`, author: "Brian Ragaza", time: now, text: newComment.trim() }]
+    });
+    setNewComment("");
+  }
+
+  const totalPoints = filtered.reduce((acc, it) => acc + (it.points || 3), 0);
+  const donePoints = filtered.filter((it) => it.status === "Done").reduce((acc, it) => acc + (it.points || 3), 0);
+  const sprintPct = totalPoints ? Math.round((donePoints / totalPoints) * 100) : 0;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <section className="brix-card">
-        <div className="brix-card__head" style={{ flexWrap: "wrap", gap: 12 }}>
-          <div>
-            <h2 className="brix-card__title">Tickets, Issues &amp; Sprints (Brix Sprints / Brix Issues)</h2>
-            <p className="brix-card__sub">
-              Create engineering, OFCI, BIM, and field tickets; drag across Kanban columns, manage sprint cycles, subtasks, and triage with Brix AI.
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <div className="brix-seg">
-              <button type="button" className={`brix-seg__btn ${view === "board" ? "is-active" : ""}`} onClick={() => setView("board")}>
-                Board
-              </button>
-              <button type="button" className={`brix-seg__btn ${view === "list" ? "is-active" : ""}`} onClick={() => setView("list")}>
-                List ({filtered.length})
-              </button>
-            </div>
-            <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setCreateOpen((v) => !v)}>
-              <HugeiconsIcon icon={Add01Icon} size={14} /> New Ticket
+    <section className="brix-section-stack">
+      {/* Workspace Header (Zero Line Dividers) */}
+      <div className="brix-welcome-bar" style={{ paddingBottom: 4 }}>
+        <div>
+          <h1 className="brix-page-h1">Tickets &amp; Sprints</h1>
+          <p className="brix-card__sub" style={{ marginTop: 4 }}>
+            Grouped sprint boards, interactive color status blocks, drag-and-drop Kanban, and side-peek record drawers.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <div className="brix-seg">
+            <button type="button" className={`brix-seg__btn ${view === "groups" ? "is-active" : ""}`} onClick={() => setView("groups")}>
+              Sprint Board
+            </button>
+            <button type="button" className={`brix-seg__btn ${view === "kanban" ? "is-active" : ""}`} onClick={() => setView("kanban")}>
+              Kanban
             </button>
           </div>
-        </div>
-
-        {/* Inline New Ticket Creator */}
-        {createOpen && (
-          <form
-            onSubmit={handleCreateTicket}
-            className="brix-inner-row"
-            style={{ flexDirection: "column", alignItems: "stretch", gap: 10, padding: 16, marginBottom: 14, borderColor: "var(--brix-accent)" }}
+          <input
+            type="search"
+            placeholder="Search tickets..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            style={{ minHeight: 36, padding: "0 14px", borderRadius: 999, border: 0, background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }}
+          />
+          <select
+            value={prioFilter}
+            aria-label="Filter by priority"
+            onChange={(e) => setPrioFilter(e.target.value)}
+            style={{ minHeight: 36, padding: "0 12px", borderRadius: 999, border: 0, background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <strong style={{ fontSize: 15 }}>Create New Ticket</strong>
-              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCreateOpen(false)} aria-label="Close">
-                <HugeiconsIcon icon={Cancel01Icon} size={14} />
-              </button>
-            </div>
-            <input
-              type="text"
-              required
-              placeholder="Ticket title (e.g. Verify Hall 4 4000A busway thermal scan)..."
-              value={draft.title}
-              onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              style={{ minHeight: 40, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 14, fontWeight: 600 }}
-            />
-            <textarea
-              rows={2}
-              placeholder="Technical description, acceptance criteria, or P6/BIM reference..."
-              value={draft.desc}
-              onChange={(e) => setDraft({ ...draft, desc: e.target.value })}
-              style={{ padding: 10, borderRadius: 10, border: "1px solid var(--brix-border)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }}
-            />
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              <select className="brix-project-select" value={draft.priority} onChange={(e) => setDraft({ ...draft, priority: e.target.value })} style={{ minHeight: 34, paddingLeft: 10, paddingRight: 28, fontSize: 12.5 }}>
-                {PRIORITIES.map((p) => <option key={p.id} value={p.id}>Priority: {p.id}</option>)}
-              </select>
-              <select className="brix-project-select" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })} style={{ minHeight: 34, paddingLeft: 10, paddingRight: 28, fontSize: 12.5 }}>
-                {STATUSES.map((s) => <option key={s} value={s}>Status: {s}</option>)}
-              </select>
-              <select className="brix-project-select" value={draft.campus} onChange={(e) => setDraft({ ...draft, campus: e.target.value })} style={{ minHeight: 34, paddingLeft: 10, paddingRight: 28, fontSize: 12.5 }}>
-                {["DFW 11.034", "IAD 08.112", "CMH 05.019", "PHX 03.008"].map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-              <select className="brix-project-select" value={draft.assignee} onChange={(e) => setDraft({ ...draft, assignee: e.target.value })} style={{ minHeight: 34, paddingLeft: 10, paddingRight: 28, fontSize: 12.5 }}>
-                {["Brian Ragaza", "M. Reyes", "D. Patel", "L. Chen"].map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
-              <select className="brix-project-select" value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} style={{ minHeight: 34, paddingLeft: 10, paddingRight: 28, fontSize: 12.5 }}>
-                {["OFCI", "Electrical", "MEP", "Structural", "BIM", "Logistics", "Commercial", "Safety"].map((l) => <option key={l} value={l}>Label: {l}</option>)}
-              </select>
-              <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" style={{ marginLeft: "auto" }}>
-                Create Ticket
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* Filter Toolbar */}
-        <div className="brix-db-toolbar-row" style={{ marginBottom: 14 }}>
-          <div className="brix-db-toolbar-group">
-            <input
-              type="search"
-              placeholder="Filter BRX tickets..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              style={{ minHeight: 34, padding: "0 12px", borderRadius: 9, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13, width: 200 }}
-            />
-            <div className="brix-seg">
-              {["All", "Urgent", "High", "Medium", "Low"].map((p) => (
-                <button key={p} type="button" className={`brix-seg__btn ${prioFilter === p ? "is-active" : ""}`} onClick={() => setPrioFilter(p)}>
-                  {p}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="brix-db-toolbar-group">
-            <select
-              className="brix-project-select"
-              value={cycleFilter}
-              onChange={(e) => setCycleFilter(e.target.value)}
-              style={{ minHeight: 34, paddingLeft: 10, paddingRight: 28, fontSize: 12.5 }}
-            >
-              <option value="All">All Sprints / Cycles</option>
-              <option value="Cycle 14 · Q4 Energization">Cycle 14 · Q4 Energization</option>
-              <option value="Cycle 15 · L3 Testing">Cycle 15 · L3 Testing</option>
-            </select>
-          </div>
+            <option value="All">All Priorities</option>
+            {PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}
+          </select>
         </div>
+      </div>
 
-        {/* VIEW 1: DRAG-AND-DROP KANBAN BOARD */}
-        {view === "board" && (
-          <div className="brix-issue-board">
-            {STATUSES.map((col) => {
-              const colItems = filtered.filter((i) => i.status === col);
-              return (
-                <div
-                  key={col}
-                  className="brix-issue-col"
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => {
-                    if (dragId) {
-                      updateIssue(dragId, { status: col });
-                      onNotify?.(`Moved ${dragId} -> ${col}`);
-                      setDragId(null);
-                    }
-                  }}
+      {/* Sprint Velocity Summary Pill Strip */}
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+        <div className="brix-inner-row" style={{ gap: 12, padding: "10px 16px" }}>
+          <span style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>Active Sprint Velocity</span>
+          <div style={{ width: 120, height: 7, borderRadius: 999, background: "rgba(41,110,241,0.16)", overflow: "hidden" }}>
+            <div style={{ width: `${sprintPct}%`, height: "100%", borderRadius: 999, background: "#296ef1" }} />
+          </div>
+          <span className="tabular" style={{ fontSize: 13 }}>{donePoints}/{totalPoints} pts ({sprintPct}%)</span>
+        </div>
+        <span className="brix-prov brix-prov--observed">{filtered.length} Active Items</span>
+        <span className="brix-prov">{filtered.filter((i) => i.status === "Blocked").length} Stuck</span>
+      </div>
+
+      {/* ===================== VIEW 1: GROUPED SPRINT BOARD (COLOR STATUS BLOCKS, ZERO DIVIDERS) ===================== */}
+      {view === "groups" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+          {SPRINT_GROUPS.map((grp) => {
+            const grpRows = filtered.filter((i) => i.cycle === grp.id);
+            const isCollapsed = Boolean(collapsedGroups[grp.id]);
+            return (
+              <div key={grp.id} className="brix-sprint-group">
+                <button
+                  type="button"
+                  className="brix-sprint-group__head"
+                  onClick={() => setCollapsedGroups((p) => ({ ...p, [grp.id]: !p[grp.id] }))}
                 >
-                  <div className="brix-issue-col__head">
-                    <strong>{col}</strong>
-                    <span className="brix-prov tabular">{colItems.length}</span>
+                  <span style={{ color: grp.color, fontSize: 15 }}>{isCollapsed ? "▸" : "▾"}</span>
+                  <h2 style={{ margin: 0, fontSize: 17, color: grp.color }}>{grp.id}</h2>
+                  <span className="brix-prov tabular">{grpRows.length} items</span>
+                </button>
+
+                {!isCollapsed && (
+                  <div className="brix-sprint-rows">
+                    <div className="brix-sprint-colheads">
+                      <span>Item</span>
+                      <span>Owner</span>
+                      <span>Status</span>
+                      <span>Priority</span>
+                      <span>Campus</span>
+                      <span>Pts</span>
+                    </div>
+
+                    {grpRows.map((it) => {
+                      const stMeta = STATUS_META.find((s) => s.id === it.status) || STATUS_META[0];
+                      const prMeta = PRIORITIES.find((p) => p.id === it.priority) || PRIORITIES[2];
+                      const doneSubs = (it.subtasks || []).filter((s) => s.done).length;
+                      return (
+                        <div
+                          key={it.id}
+                          className="brix-sprint-row"
+                          style={{ borderLeft: `4px solid ${grp.color}` }}
+                        >
+                          <button
+                            type="button"
+                            className="brix-sprint-row__title"
+                            onClick={() => setActiveIssueId(it.id)}
+                          >
+                            <span className="tabular" style={{ fontSize: 11.5, color: "var(--brix-quiet)", flexShrink: 0 }}>{it.id}</span>
+                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.title}</span>
+                            {(it.subtasks?.length || 0) > 0 && (
+                              <span className="brix-prov tabular" style={{ flexShrink: 0 }}>{doneSubs}/{it.subtasks.length}</span>
+                            )}
+                          </button>
+
+                          <div className="brix-sprint-cell">
+                            <span className="brix-owner-pill">{it.assignee.split(" ")[0]}</span>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="brix-color-block"
+                            style={{ background: stMeta.bg }}
+                            onClick={() => cycleStatus(it)}
+                            title="Click to cycle status"
+                          >
+                            {stMeta.label}
+                          </button>
+
+                          <button
+                            type="button"
+                            className="brix-color-block"
+                            style={{ background: prMeta.color, opacity: 0.9 }}
+                            onClick={() => cyclePriority(it)}
+                            title="Click to cycle priority"
+                          >
+                            {prMeta.id}
+                          </button>
+
+                          <div className="brix-sprint-cell" style={{ fontSize: 12, color: "var(--brix-muted)" }}>
+                            {it.campus}
+                          </div>
+
+                          <div className="brix-sprint-cell tabular" style={{ fontSize: 12.5 }}>
+                            {it.points || 3}
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {/* Inline + Add Item Row */}
+                    <form
+                      className="brix-sprint-add"
+                      style={{ borderLeft: `4px solid ${grp.color}` }}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        addInlineItem(grp.id);
+                      }}
+                    >
+                      <HugeiconsIcon icon={Add01Icon} size={14} color="var(--brix-quiet)" />
+                      <input
+                        type="text"
+                        placeholder={`+ Add item to ${grp.id}...`}
+                        value={inlineDrafts[grp.id] || ""}
+                        onChange={(e) => setInlineDrafts((p) => ({ ...p, [grp.id]: e.target.value }))}
+                      />
+                      {(inlineDrafts[grp.id] || "").trim() && (
+                        <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" style={{ minHeight: 28 }}>
+                          Add
+                        </button>
+                      )}
+                    </form>
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {colItems.map((it) => (
-                      <article
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ===================== VIEW 2: DRAG-AND-DROP KANBAN BOARD (ZERO DIVIDERS) ===================== */}
+      {view === "kanban" && (
+        <div className="brix-kanban-scroll">
+          {STATUS_META.map((st) => {
+            const colItems = filtered.filter((it) => it.status === st.id);
+            return (
+              <div
+                key={st.id}
+                className="brix-kanban-col"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => {
+                  if (dragId) {
+                    updateIssue(dragId, { status: st.id });
+                    onNotify?.(`Moved ${dragId} -> ${st.label}`);
+                    setDragId(null);
+                  }
+                }}
+              >
+                <div className="brix-kanban-col__head">
+                  <span className="brix-color-dot" style={{ background: st.color }} />
+                  <span style={{ fontSize: 13.5 }}>{st.label}</span>
+                  <span className="tabular" style={{ fontSize: 12, color: "var(--brix-quiet)" }}>{colItems.length}</span>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {colItems.map((it) => {
+                    const pr = PRIORITIES.find((p) => p.id === it.priority) || PRIORITIES[2];
+                    return (
+                      <motion.article
                         key={it.id}
                         draggable
+                        whileHover={{ y: -2 }}
                         onDragStart={() => setDragId(it.id)}
+                        className="brix-kanban-card"
                         onClick={() => setActiveIssueId(it.id)}
-                        className={`brix-issue-card ${activeIssueId === it.id ? "is-selected-row" : ""}`}
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                          <span className="tabular" style={{ fontSize: 11.5, fontWeight: 600, color: "var(--brix-quiet)" }}>{it.id}</span>
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: prioColor(it.priority) }}>
-                            ● {it.priority}
-                          </span>
+                          <span className="tabular" style={{ fontSize: 11.5, color: "var(--brix-quiet)" }}>{it.id}</span>
+                          <span className="brix-color-dot" style={{ background: pr.color }} title={pr.id} />
                         </div>
-                        <strong style={{ fontSize: 13.5, lineHeight: 1.35 }}>{it.title}</strong>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                            {it.labels.map((lb) => <span key={lb} className="brix-prov" style={{ fontSize: 10.5 }}>{lb}</span>)}
-                          </div>
-                          <span style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{it.assignee.split(" ")[0]}</span>
+                        <div style={{ fontSize: 13.5, lineHeight: 1.38 }}>{it.title}</div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11.5, color: "var(--brix-muted)" }}>
+                          <span>{it.campus}</span>
+                          <span>{it.assignee.split(" ")[0]}</span>
                         </div>
-                      </article>
-                    ))}
-                  </div>
+                      </motion.article>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* VIEW 2: LINEAR-STYLE COMPACT LIST */}
-        {view === "list" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {filtered.map((it) => (
-              <div
-                key={it.id}
-                className={`brix-inner-row ${activeIssueId === it.id ? "is-selected-row" : ""}`}
-                style={{ cursor: "pointer", padding: "10px 14px", gap: 12 }}
-                onClick={() => setActiveIssueId(it.id)}
-              >
-                <span className="tabular" style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-quiet)", minWidth: 64 }}>{it.id}</span>
-                <span style={{ width: 8, height: 8, borderRadius: 999, background: prioColor(it.priority), flexShrink: 0 }} title={it.priority} />
-                <strong style={{ flex: 1, fontSize: 13.5, minWidth: 160 }}>{it.title}</strong>
-                <span className="brix-prov">{it.campus}</span>
-                <span className="brix-prov brix-prov--observed">{it.status}</span>
-                <span style={{ fontSize: 12.5, color: "var(--brix-muted)", minWidth: 92, textAlign: "right" }}>{it.assignee}</span>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+            );
+          })}
+        </div>
+      )}
 
-      {/* TICKET DETAIL SIDE-PEEK INSPECTOR */}
+      {/* ===================== SIDE-PEEK RECORD DRAWER (ZERO DIVIDERS) ===================== */}
+      <AnimatePresence>
       {activeIssue && (
         <div
           className="brix-drawer-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Ticket ${activeIssue.id}`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActiveIssueId(null);
-          }}
+          onClick={(e) => { if (e.target === e.currentTarget) setActiveIssueId(null); }}
         >
-          <div className="brix-drawer">
-            <div className="brix-drawer__head">
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span className="brix-prov brix-prov--observed tabular">{activeIssue.id}</span>
-                <span className="brix-prov">{activeIssue.campus}</span>
-              </div>
-              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setActiveIssueId(null)} aria-label="Close">
-                <HugeiconsIcon icon={Cancel01Icon} size={15} />
-              </button>
-            </div>
-            <div className="brix-drawer__body">
-              <strong style={{ fontSize: 18, lineHeight: 1.3 }}>{activeIssue.title}</strong>
-              <p style={{ margin: 0, fontSize: 13.5, color: "var(--brix-muted)", lineHeight: 1.55 }}>{activeIssue.desc}</p>
-
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <select className="brix-project-select" value={activeIssue.status} onChange={(e) => updateIssue(activeIssue.id, { status: e.target.value })} style={{ minHeight: 34, paddingLeft: 10, paddingRight: 28, fontSize: 12.5 }}>
-                  {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-                <select className="brix-project-select" value={activeIssue.priority} onChange={(e) => updateIssue(activeIssue.id, { priority: e.target.value })} style={{ minHeight: 34, paddingLeft: 10, paddingRight: 28, fontSize: 12.5 }}>
-                  {PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}
-                </select>
-                <select className="brix-project-select" value={activeIssue.assignee} onChange={(e) => updateIssue(activeIssue.id, { assignee: e.target.value })} style={{ minHeight: 34, paddingLeft: 10, paddingRight: 28, fontSize: 12.5 }}>
-                  {["Brian Ragaza", "M. Reyes", "D. Patel", "L. Chen"].map((a) => <option key={a} value={a}>{a}</option>)}
-                </select>
-              </div>
-
-              {/* Subtasks */}
-              <strong style={{ fontSize: 13, marginTop: 6 }}>Subtasks ({activeIssue.subtasks.length})</strong>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {activeIssue.subtasks.map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    className={`brix-agent-task-row ${st.done ? "is-done" : ""}`}
-                    onClick={() =>
-                      updateIssue(activeIssue.id, {
-                        subtasks: activeIssue.subtasks.map((x) => (x.id === st.id ? { ...x, done: !x.done } : x))
-                      })
-                    }
-                  >
-                    <span className={`brix-agent-check ${st.done ? "is-done" : ""}`}>
-                      {st.done && <HugeiconsIcon icon={Tick02Icon} size={10} strokeWidth={2.5} />}
-                    </span>
-                    <span>{st.label}</span>
-                  </button>
-                ))}
-                <form
-                  style={{ display: "flex", gap: 6 }}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!newSubtask.trim()) return;
-                    updateIssue(activeIssue.id, {
-                      subtasks: [...activeIssue.subtasks, { id: `st-${Date.now()}`, label: newSubtask.trim(), done: false }]
-                    });
-                    setNewSubtask("");
-                  }}
-                >
-                  <input
-                    type="text"
-                    placeholder="Add subtask..."
-                    value={newSubtask}
-                    onChange={(e) => setNewSubtask(e.target.value)}
-                    style={{ flex: 1, minHeight: 34, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
-                  />
-                  <button type="submit" className="brix-btn brix-btn--ghost brix-btn--sm">Add</button>
-                </form>
-              </div>
-
-              {/* Comments */}
-              <strong style={{ fontSize: 13, marginTop: 6 }}>Comments ({activeIssue.comments.length})</strong>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {activeIssue.comments.map((cm) => (
-                  <div key={cm.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 3, padding: "9px 12px" }}>
-                    <span style={{ fontSize: 11.5, color: "var(--brix-quiet)" }}><strong>{cm.author}</strong> · {cm.time}</span>
-                    <span style={{ fontSize: 13 }}>{cm.text}</span>
-                  </div>
-                ))}
-                <form
-                  style={{ display: "flex", gap: 6 }}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!newComment.trim()) return;
-                    updateIssue(activeIssue.id, {
-                      comments: [...activeIssue.comments, { id: `cm-${Date.now()}`, author: "Brian Ragaza", time: "Just now", text: newComment.trim() }]
-                    });
-                    setNewComment("");
-                  }}
-                >
-                  <input
-                    type="text"
-                    placeholder="Add comment..."
-                    value={newComment}
-                    onChange={(e) => setNewComment(e.target.value)}
-                    style={{ flex: 1, minHeight: 34, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
-                  />
-                  <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Post</button>
-                </form>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 10 }}>
+          <motion.aside
+            key="brix-issue-peek"
+            className="brix-drawer"
+            initial={{ opacity: 0, x: 36 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 36 }}
+            transition={BRIX_SPRING.drawer}
+            style={{ border: 0 }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+              <span className="brix-prov brix-prov--observed">{activeIssue.id}</span>
+              <div style={{ display: "flex", gap: 6 }}>
                 <button
                   type="button"
-                  className="brix-btn brix-btn--primary brix-btn--sm"
-                  onClick={() => {
-                    setActiveIssueId(null);
-                    onAskAi?.(`Triage ticket ${activeIssue.id} (${activeIssue.title}) and suggest next engineering action.`);
-                  }}
+                  className="brix-btn brix-btn--ghost brix-btn--sm"
+                  onClick={() => onAskAi?.(`Help resolve ticket ${activeIssue.id}: ${activeIssue.title}`)}
                 >
-                  <HugeiconsIcon icon={SparklesIcon} size={13} /> Triage with AI
+                  <HugeiconsIcon icon={SparklesIcon} size={13} /> Ask AI
                 </button>
-                <button
-                  type="button"
-                  className="brix-btn brix-btn--danger brix-btn--sm"
-                  onClick={() => {
-                    setIssues((prev) => prev.filter((x) => x.id !== activeIssue.id));
-                    setActiveIssueId(null);
-                    onNotify?.(`Archived ticket ${activeIssue.id}`);
-                  }}
-                >
-                  Delete Ticket
+                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setActiveIssueId(null)} aria-label="Close">
+                  <HugeiconsIcon icon={Cancel01Icon} size={14} />
                 </button>
               </div>
             </div>
-          </div>
+
+            <input
+              type="text"
+              value={activeIssue.title}
+              onChange={(e) => updateIssue(activeIssue.id, { title: e.target.value })}
+              style={{ width: "100%", border: 0, background: "transparent", color: "var(--brix-ink)", fontSize: 20, fontWeight: 500, outline: "none", fontFamily: "inherit" }}
+            />
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <select
+                value={activeIssue.status}
+                onChange={(e) => updateIssue(activeIssue.id, { status: e.target.value })}
+                style={{ minHeight: 36, padding: "0 12px", borderRadius: 12, border: 0, background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }}
+              >
+                {STATUS_META.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select>
+              <select
+                value={activeIssue.priority}
+                onChange={(e) => updateIssue(activeIssue.id, { priority: e.target.value })}
+                style={{ minHeight: 36, padding: "0 12px", borderRadius: 12, border: 0, background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }}
+              >
+                {PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}
+              </select>
+            </div>
+
+            <textarea
+              rows={3}
+              value={activeIssue.desc}
+              onChange={(e) => updateIssue(activeIssue.id, { desc: e.target.value })}
+              style={{ width: "100%", padding: 12, borderRadius: 14, border: 0, background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13.5, resize: "vertical" }}
+            />
+
+            {/* Subtasks */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <span style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>Subtasks</span>
+              {(activeIssue.subtasks || []).map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  className="brix-inner-row"
+                  style={{ justifyContent: "flex-start", gap: 10, cursor: "pointer" }}
+                  onClick={() => updateIssue(activeIssue.id, {
+                    subtasks: activeIssue.subtasks.map((x) => (x.id === st.id ? { ...x, done: !x.done } : x))
+                  })}
+                >
+                  <span style={{ width: 18, height: 18, borderRadius: 6, background: st.done ? "#296ef1" : "var(--brix-surface)", display: "grid", placeItems: "center", color: "#fff" }}>
+                    {st.done && <HugeiconsIcon icon={Tick02Icon} size={11} strokeWidth={2.5} />}
+                  </span>
+                  <span style={{ fontSize: 13, textDecoration: st.done ? "line-through" : "none", opacity: st.done ? 0.6 : 1 }}>{st.label}</span>
+                </button>
+              ))}
+              <form onSubmit={handleAddSubtask} style={{ display: "flex", gap: 8 }}>
+                <input
+                  type="text"
+                  placeholder="+ Add subtask..."
+                  value={newSubtask}
+                  onChange={(e) => setNewSubtask(e.target.value)}
+                  style={{ flex: 1, minHeight: 34, padding: "0 12px", borderRadius: 12, border: 0, background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }}
+                />
+                <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Add</button>
+              </form>
+            </div>
+
+            {/* Comments */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <span style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>Comments</span>
+              {(activeIssue.comments || []).map((c) => (
+                <div key={c.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{c.author} · {c.time}</div>
+                  <div style={{ fontSize: 13 }}>{c.text}</div>
+                </div>
+              ))}
+              <form onSubmit={handleAddComment} style={{ display: "flex", gap: 8 }}>
+                <input
+                  type="text"
+                  placeholder="Write a comment..."
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  style={{ flex: 1, minHeight: 34, padding: "0 12px", borderRadius: 12, border: 0, background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }}
+                />
+                <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Post</button>
+              </form>
+            </div>
+          </motion.aside>
         </div>
       )}
-    </div>
+      </AnimatePresence>
+    </section>
   );
 }
