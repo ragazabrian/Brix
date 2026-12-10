@@ -132,6 +132,62 @@ export default function EditableDatabase({
 }) {
   const [viewMode, setViewMode] = useState("table"); // table | board | timeline
   const [groupBy, setGroupBy] = useState("none"); // none | status | project
+  const DEFAULT_COL_WIDTHS = {
+    code: 132,
+    name: 230,
+    spec: 195,
+    vendor: 165,
+    owner: 120,
+    needBy: 108,
+    floatDays: 84,
+    value: 104,
+    status: 126,
+    actions: 112
+  };
+  const [colWidths, setColWidths] = useState(() => {
+    try {
+      const saved = localStorage.getItem("brix_col_widths_v1");
+      if (saved) return { ...DEFAULT_COL_WIDTHS, ...JSON.parse(saved) };
+    } catch { }
+    return DEFAULT_COL_WIDTHS;
+  });
+  const [wrapCells, setWrapCells] = useState(false);
+
+  function startColResize(e, key) {
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = e.clientX;
+    const startW = colWidths[key] || 140;
+    const onMove = (ev) => {
+      const nextW = Math.max(72, Math.min(520, startW + (ev.clientX - startX)));
+      setColWidths((prev) => {
+        const updated = { ...prev, [key]: nextW };
+        try {
+          localStorage.setItem("brix_col_widths_v1", JSON.stringify(updated));
+        } catch { }
+        return updated;
+      });
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      document.body.style.cursor = "";
+    };
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }
+
+  function resetColWidth(key) {
+    setColWidths((prev) => {
+      const updated = { ...prev, [key]: DEFAULT_COL_WIDTHS[key] || 140 };
+      try {
+        localStorage.setItem("brix_col_widths_v1", JSON.stringify(updated));
+      } catch { }
+      return updated;
+    });
+  }
+
   const [sortBy, setSortBy] = useState("default"); // default | float | value | needBy
   const [automationsOpen, setAutomationsOpen] = useState(false);
   const [automations, setAutomations] = useState([
