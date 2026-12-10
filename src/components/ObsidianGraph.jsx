@@ -29,7 +29,7 @@ const GRAPH_NODES = [
   // OCP Specs & Standards
   { id: "s-orv3", label: "OCP Open Rack v3", type: "spec", r: 9.5, meta: "Rev 2.0 · 48V busbar & blind-mate liquid cooling" },
   { id: "s-ul1778", label: "UL 1778 / Seismic D", type: "spec", r: 9, meta: "IBC Seismic Design Category D anchorage" },
-  { id: "s-epd", label: "Scope 3 EPD Ledger", type: "spec", r: 9, meta: "784/1,000 verified EPDs · -14.2% embodied carbon" },
+  { id: "s-epd", label: "Scope 3 EPD Ledger", type: "spec", r: 9, meta: "78.4% verified EPDs · -14.2% embodied carbon" },
 
   // Site Logistics Gates
   { id: "g-a", label: "Gate A Heavy Haul", type: "gate", r: 8.5, meta: "Cleared · 09:00 CST reroute window open" },
