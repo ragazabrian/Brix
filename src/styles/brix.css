@@ -212,18 +212,31 @@ a {
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
   border: none;
   background: transparent;
   color: var(--brix-muted);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease;
+}
+
+.brix-subnav__item > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.brix-subnav__badge {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .brix-subnav__item:hover {

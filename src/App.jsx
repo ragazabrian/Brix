@@ -87,9 +87,9 @@ const NAV_GROUPS = [
     label: "Home",
     icon: Home01Icon,
     items: [
-      { id: "home", label: "Executive Overview" },
-      { id: "sites", label: "Sites & Campus Map", badge: "6" },
-      { id: "safety-capture", label: "Safety & Reality Capture", badge: "Live" }
+      { id: "home", label: "Overview" },
+      { id: "sites", label: "Sites & 3D Twin", badge: "6" },
+      { id: "safety-capture", label: "Safety & Capture", badge: "Live" }
     ]
   },
   {
@@ -98,10 +98,10 @@ const NAV_GROUPS = [
     icon: Layers01Icon,
     items: [
       { id: "supply-chain", label: "Master P&D Log", badge: "1,000" },
-      { id: "vendor-logs", label: "Vendor Log Diffs", badge: "3" },
-      { id: "last-mile", label: "Last-Mile & Gates", badge: "3" },
-      { id: "material-passes", label: "Material In/Out QR", badge: "3" },
-      { id: "commissioning", label: "Commissioning L1–L5", badge: "MEL" }
+      { id: "vendor-logs", label: "Vendor Diffs", badge: "3" },
+      { id: "last-mile", label: "Last-Mile Gates", badge: "3" },
+      { id: "material-passes", label: "Material QR", badge: "3" },
+      { id: "commissioning", label: "Commissioning", badge: "L1–L5" }
     ]
   },
   {
@@ -109,14 +109,14 @@ const NAV_GROUPS = [
     label: "Procure",
     icon: Briefcase01Icon,
     items: [
-      { id: "procure", label: "Bid Leveling Matrix" },
-      { id: "budgets", label: "Budgets vs. Quotes", badge: "6-Stg" },
-      { id: "rfi-outliers", label: "RFI Routing & Outliers", badge: "±15%" },
-      { id: "decisions", label: "Decision Context & Buyout", badge: "3" },
-      { id: "rfp-builder", label: "Flexible RFP Builder" },
-      { id: "directory", label: "OEM & Sub Directory", badge: "5" },
-      { id: "contract-risk", label: "Contract & Scope Risk", badge: "3" },
-      { id: "knowledge", label: "Lead Time & OCP Graph" }
+      { id: "procure", label: "Bid Leveling" },
+      { id: "budgets", label: "Budgets", badge: "6-Stg" },
+      { id: "rfi-outliers", label: "RFI & Outliers", badge: "±15%" },
+      { id: "decisions", label: "Decision Ledger", badge: "3" },
+      { id: "rfp-builder", label: "RFP Builder" },
+      { id: "directory", label: "OEM Directory", badge: "5" },
+      { id: "contract-risk", label: "Contract Risk", badge: "3" },
+      { id: "knowledge", label: "Knowledge Graph" }
     ]
   },
   {
@@ -124,8 +124,8 @@ const NAV_GROUPS = [
     label: "Meetings",
     icon: Video01Icon,
     items: [
-      { id: "meetings", label: "Live Notetaker & To-Dos" },
-      { id: "field-chat", label: "Field Chat & Approvals", badge: "3" }
+      { id: "meetings", label: "Live Notetaker" },
+      { id: "field-chat", label: "Field Chat", badge: "3" }
     ]
   },
   {
@@ -133,9 +133,9 @@ const NAV_GROUPS = [
     label: "Analytics",
     icon: Chart01Icon,
     items: [
-      { id: "analytics", label: "KPI Dashboards" },
-      { id: "presentations", label: "Presentations Studio", badge: "v2" },
-      { id: "carbon-lca", label: "Embodied Carbon & EPD" }
+      { id: "analytics", label: "KPI Analytics" },
+      { id: "presentations", label: "Presentations", badge: "v2" },
+      { id: "carbon-lca", label: "Carbon & EPD" }
     ]
   },
   {
@@ -145,9 +145,9 @@ const NAV_GROUPS = [
     isMascot: true,
     items: [
       { id: "runs", label: "Autonomous Runs", badge: "2" },
-      { id: "evals", label: "AI Evals & Traces", badge: "v2" },
-      { id: "qa-uat", label: "QA, UAT & Outcomes", badge: "Gate" },
-      { id: "integrations", label: "Connectors & Scopes", badge: "5" }
+      { id: "evals", label: "AI Evals", badge: "v2" },
+      { id: "qa-uat", label: "QA & Outcomes", badge: "Gate" },
+      { id: "integrations", label: "Connectors", badge: "5" }
     ]
   }
 ];
