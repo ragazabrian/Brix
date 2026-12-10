@@ -222,8 +222,10 @@ describe("Brix Production QA Gates", () => {
     const weather = fs.readFileSync(path.join(srcRoot, "components", "WeatherCalendarHub.jsx"), "utf8");
     expect(weather).toContain("WeatherSkyBackdrop");
     const issues = fs.readFileSync(path.join(srcRoot, "components", "IssueTracker.jsx"), "utf8");
-    expect(issues).toContain("Side Peek");
-    expect(issues).toContain("Full Page");
+    expect(issues).toContain("Side peek");
+    expect(issues).toContain("Full page");
+    expect(issues).toContain("brix-mbattery");
+    expect(issues).toContain("brix-bulk-bar");
   });
 });
 
