@@ -52,6 +52,7 @@ import {
 import BuildingTwin3D from "./components/BuildingTwin3D.jsx";
 import ObsidianGraph from "./components/ObsidianGraph.jsx";
 import ExecutiveAnalytics from "./components/ExecutiveAnalytics.jsx";
+import EditableDatabase from "./components/EditableDatabase.jsx";
 
 const NAV_GROUPS = [
   {
@@ -208,6 +209,8 @@ export default function App() {
   const [customPdItems, setCustomPdItems] = useState(() => savedWs.customPdItems || []);
   const [archivedIds, setArchivedIds] = useState(() => savedWs.archivedIds || []);
   const [pdOverrides, setPdOverrides] = useState(() => savedWs.pdOverrides || {});
+  const [customColumns, setCustomColumns] = useState(() => savedWs.customColumns || []);
+  const [savedTemplates, setSavedTemplates] = useState(() => savedWs.savedTemplates || []);
 
   const [sitesList, setSitesList] = useState(() => savedWs.sitesList || INITIAL_SITES);
   const [addSiteOpen, setAddSiteOpen] = useState(false);
@@ -277,6 +280,8 @@ export default function App() {
           customPdItems,
           archivedIds,
           pdOverrides,
+          customColumns,
+          savedTemplates,
           sitesList,
           vendorChanges,
           deliveries,
@@ -294,6 +299,8 @@ export default function App() {
     customPdItems,
     archivedIds,
     pdOverrides,
+    customColumns,
+    savedTemplates,
     sitesList,
     vendorChanges,
     deliveries,
@@ -313,6 +320,8 @@ export default function App() {
     setCustomPdItems([]);
     setArchivedIds([]);
     setPdOverrides({});
+    setCustomColumns([]);
+    setSavedTemplates([]);
     setPdItems(INITIAL_PD_ITEMS);
     setSitesList(INITIAL_SITES);
     setVendorChanges(VENDOR_LOG_CHANGES);
@@ -504,16 +513,147 @@ export default function App() {
     return () => clearInterval(id);
   }, [briefPlaying]);
 
-  // Real CSV Export of filtered OFCI packages
-  const exportFilteredCsv = () => {
-    const header = ["Code", "CSI", "Name", "Spec", "Project", "Vendor", "Status", "NeedBy", "Projected", "FloatDays", "Value", "Provenance"];
-    const rows = filteredPdItems.map((i) =>
-      [i.code, i.csi, i.name, i.spec, i.project, i.vendor, i.status, i.needBy, i.deliveryDate, i.floatDays, i.value, i.provenance]
+  // Live Editable CRM / Sheet CRUD & Template Handlers
+  const handleUpdatePdItem = (id, patch) => {
+    setPdItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+    setCustomPdItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+    setPdOverrides((prev) => ({ ...prev, [id]: { ...(prev[id] || {}), ...patch } }));
+  };
+
+  const handleAddPdItem = (draft) => {
+    const uid = `pd-custom-${Date.now().toString(36)}-${Math.floor(Math.random() * 999)}`;
+    const nextNum = String(pdItems.length + 1).padStart(4, "0");
+    const valNum = Number(draft.valueNum) || 500000;
+    const created = {
+      id: uid,
+      code: draft.code || `OFCI-NW-${nextNum}`,
+      csi: draft.csi || "Div 26 00 00",
+      name: draft.name || "Untitled OFCI Package",
+      spec: draft.spec || "Custom Specification",
+      project: draft.project || "DFW 11.034",
+      vendor: draft.vendor || "Eaton Power Systems",
+      category: draft.category || "Electrical · Medium Voltage",
+      status: draft.status || "pending",
+      needBy: draft.needBy || "2027-04-01",
+      deliveryDate: draft.deliveryDate || draft.needBy || "2027-04-01",
+      floatDays: Number(draft.floatDays) || 0,
+      leadTimeWeeks: Number(draft.leadTimeWeeks) || 24,
+      owner: draft.owner || "B. Ragaza",
+      valueNum: valNum,
+      value: "$" + valNum.toLocaleString("en-US"),
+      provenance: "user-confirmed",
+      sourceNote: "Created inline by B. Ragaza",
+      stage: draft.stage || "PO Issued · Active",
+      ...draft
+    };
+    setPdItems((prev) => [created, ...prev]);
+    setCustomPdItems((prev) => [created, ...prev]);
+    setPdPage(1);
+    notify(`Added ${created.code} to workspace`);
+    return created;
+  };
+
+  const handleDuplicatePdItems = (ids) => {
+    const idSet = new Set(ids);
+    const copies = pdItems
+      .filter((it) => idSet.has(it.id))
+      .map((it, idx) => ({
+        ...it,
+        id: `pd-dup-${Date.now().toString(36)}-${idx}`,
+        code: `${it.code}-COPY`,
+        name: `${it.name} (Copy)`,
+        provenance: "user-confirmed",
+        sourceNote: "Duplicated by B. Ragaza"
+      }));
+    if (copies.length === 0) return;
+    setPdItems((prev) => [...copies, ...prev]);
+    setCustomPdItems((prev) => [...copies, ...prev]);
+    notify(`Duplicated ${copies.length} record(s)`);
+  };
+
+  const handleBulkStatus = (ids, status) => {
+    const idSet = new Set(ids);
+    const patch = { status, provenance: "user-confirmed", sourceNote: `Bulk status -> ${status}` };
+    setPdItems((prev) => prev.map((it) => (idSet.has(it.id) ? { ...it, ...patch } : it)));
+    setCustomPdItems((prev) => prev.map((it) => (idSet.has(it.id) ? { ...it, ...patch } : it)));
+    setPdOverrides((prev) => {
+      const next = { ...prev };
+      ids.forEach((id) => { next[id] = { ...(next[id] || {}), ...patch }; });
+      return next;
+    });
+    notify(`Updated status on ${ids.length} record(s)`);
+  };
+
+  const handleBulkDelete = (ids) => {
+    const idSet = new Set(ids);
+    setPdItems((prev) => prev.filter((it) => !idSet.has(it.id)));
+    setCustomPdItems((prev) => prev.filter((it) => !idSet.has(it.id)));
+    setArchivedIds((prev) => [...new Set([...prev, ...ids])]);
+    notify(`Archived ${ids.length} selected record(s)`);
+  };
+
+  const handleAddColumn = (col) => {
+    setCustomColumns((prev) => (prev.some((c) => c.key === col.key) ? prev : [...prev, col]));
+    notify(`Added column "${col.label}"`);
+  };
+
+  const handleApplyTemplate = (tpl) => {
+    if (tpl.columns?.length) {
+      setCustomColumns((prev) => {
+        const existing = new Set(prev.map((c) => c.key));
+        return [...prev, ...tpl.columns.filter((c) => !existing.has(c.key))];
+      });
+    }
+    const createdRows = (tpl.rows || []).map((r, idx) => {
+      const valNum = Number(r.valueNum) || 750000;
+      return {
+        id: `pd-tpl-${Date.now().toString(36)}-${idx}`,
+        code: `OFCI-TPL-${String(pdItems.length + idx + 1).padStart(4, "0")}`,
+        csi: "Div 26 00 00",
+        leadTimeWeeks: 28,
+        deliveryDate: r.needBy || "2027-03-01",
+        valueNum: valNum,
+        value: "$" + valNum.toLocaleString("en-US"),
+        provenance: "user-confirmed",
+        sourceNote: `Template: ${tpl.name}`,
+        stage: "Template Active",
+        ...r
+      };
+    });
+    if (createdRows.length) {
+      setPdItems((prev) => [...createdRows, ...prev]);
+      setCustomPdItems((prev) => [...createdRows, ...prev]);
+    }
+    setPdPage(1);
+    notify(`Applied template "${tpl.name}" (${createdRows.length} rows added)`);
+  };
+
+  const handleSaveCurrentTemplate = (name, view) => {
+    const tpl = {
+      id: `tpl-user-${Date.now().toString(36)}`,
+      name,
+      category: "Custom Saved",
+      view,
+      desc: `Custom workspace template saved with ${customColumns.length} custom column(s) and top 3 active rows.`,
+      columns: customColumns,
+      rows: filteredPdItems.slice(0, 3).map(({ id, code, ...rest }) => rest)
+    };
+    setSavedTemplates((prev) => [...prev, tpl]);
+    notify(`Saved reusable template "${name}"`);
+  };
+
+  // Real CSV Export of filtered (or selected) OFCI packages including custom columns
+  const exportFilteredCsv = (selectedOnlyIds = null) => {
+    const source = selectedOnlyIds ? filteredPdItems.filter((i) => selectedOnlyIds.includes(i.id)) : filteredPdItems;
+    const extraKeys = customColumns.map((c) => c.key);
+    const header = ["Code", "CSI", "Name", "Spec", "Project", "Vendor", "Owner", "Status", "NeedBy", "FloatDays", "Value", ...customColumns.map((c) => c.label)];
+    const rows = source.map((i) =>
+      [i.code, i.csi, i.name, i.spec, i.project, i.vendor, i.owner, i.status, i.needBy, i.floatDays, i.value, ...extraKeys.map((k) => i[k] ?? "")]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)
         .join(",")
     );
     downloadFile("brix-ofci-packages.csv", [header.join(","), ...rows].join("\n"), "text/csv;charset=utf-8");
-    notify(`Exported ${filteredPdItems.length.toLocaleString()} packages to brix-ofci-packages.csv`);
+    notify(`Exported ${source.length.toLocaleString()} records to brix-ofci-packages.csv`);
   };
 
   // Real Recommendation to Award (RTA) Report Download
@@ -1351,170 +1491,45 @@ export default function App() {
                 </div>
               </section>
 
-              <section className="brix-card">
-                <div className="brix-card__head">
-                  <div>
-                    <h2 className="brix-card__title">Master Procurement &amp; Delivery Log (1,000 Multi-Spec Packages)</h2>
-                    <p className="brix-card__sub">Filter by CSI discipline, status, campus, or engineering specification.</p>
-                  </div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                    <div className="brix-select-wrap">
-                      <select
-                        className="brix-project-select"
-                        aria-label="Filter by CSI discipline"
-                        value={disciplineFilter}
-                        onChange={(e) => {
-                          setDisciplineFilter(e.target.value);
-                          setPdPage(1);
-                        }}
-                      >
-                        {DISCIPLINE_CATEGORIES.map((cat) => (
-                          <option key={cat} value={cat}>{cat}</option>
-                        ))}
-                      </select>
-                      <span className="brix-select-wrap__icon" aria-hidden="true">
-                        <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2} />
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className="brix-btn brix-btn--ghost brix-btn--sm"
-                      onClick={exportFilteredCsv}
-                    >
-                      Export CSV ↓
-                    </button>
-                    {["all", "critical", "at-risk", "on-track", "pending"].map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        className={`brix-btn brix-btn--sm ${statusFilter === st ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                        onClick={() => {
-                          setStatusFilter(st);
-                          setPdPage(1);
-                        }}
-                      >
-                        {st === "all" ? "All" : st === "at-risk" ? "At Risk" : st === "on-track" ? "On Track" : st[0].toUpperCase() + st.slice(1)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="brix-table-wrap">
-                  <table className="brix-table">
-                    <thead>
-                      <tr>
-                        <th>Code &amp; Equipment</th>
-                        <th>Engineering Spec &amp; CSI</th>
-                        <th>Vendor &amp; Campus</th>
-                        <th>Need-By</th>
-                        <th>Float</th>
-                        <th>Provenance</th>
-                        <th>Status</th>
-                        <th>Simulate</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visiblePdItems.length === 0 ? (
-                        <tr>
-                          <td colSpan={8}>
-                            <div className="brix-empty-state">
-                              <strong>No packages match your active filters.</strong>
-                              <span>Try clearing your search query, discipline, or status filter to view all 1,000 packages.</span>
-                              <button
-                                type="button"
-                                className="brix-btn brix-btn--primary brix-btn--sm"
-                                onClick={() => {
-                                  setSearchQuery("");
-                                  setDisciplineFilter("All Disciplines");
-                                  setStatusFilter("all");
-                                  setProjectId("all");
-                                  setPdPage(1);
-                                }}
-                              >
-                                Reset filters
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ) : visiblePdItems.map((item) => (
-                        <tr key={item.id}>
-                          <td>
-                            <strong>{item.code}</strong>
-                            <div style={{ fontSize: 13 }}>{item.name}</div>
-                            <div className="tabular" style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{item.value} · {item.leadTimeWeeks}w lead</div>
-                          </td>
-                          <td>
-                            <div style={{ fontSize: 12.5, fontWeight: 500 }}>{item.spec}</div>
-                            <span className="brix-prov" style={{ marginTop: 3 }}>{item.csi}</span>
-                          </td>
-                          <td>
-                            <div>{item.vendor}</div>
-                            <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{item.project} · {item.owner}</div>
-                          </td>
-                          <td className="tabular">{item.needBy}</td>
-                          <td className="tabular" style={{ fontWeight: 700 }}>
-                            {item.floatDays > 0 ? `+${item.floatDays}d` : `${item.floatDays}d`}
-                          </td>
-                          <td>
-                            <span className={`brix-prov brix-prov--${item.provenance}`}>{item.provenance}</span>
-                            <div style={{ fontSize: 11, color: "var(--brix-muted)", marginTop: 3 }}>{item.sourceNote}</div>
-                          </td>
-                          <td><StatusBadge status={item.status} /></td>
-                          <td>
-                            <div style={{ display: "flex", gap: 6 }}>
-                              <button
-                                type="button"
-                                className={`brix-btn brix-btn--sm ${simItemId === item.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                                onClick={() => {
-                                  setSimItemId(item.id);
-                                  setSimShiftDays(0);
-                                }}
-                              >
-                                {simItemId === item.id ? "Active" : "Test"}
-                              </button>
-                              <button
-                                type="button"
-                                className="brix-btn brix-btn--danger brix-btn--sm"
-                                aria-label={`Archive ${item.code}`}
-                                onClick={() => setDeleteTarget(item)}
-                              >
-                                <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="brix-pagination">
-                  <span className="tabular">
-                    Showing {filteredPdItems.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–
-                    {Math.min(safePage * PAGE_SIZE, filteredPdItems.length)} of{" "}
-                    <strong>{filteredPdItems.length.toLocaleString()}</strong> packages
-                  </span>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <button
-                      type="button"
-                      className="brix-btn brix-btn--ghost brix-btn--sm"
-                      disabled={safePage <= 1}
-                      onClick={() => setPdPage((p) => Math.max(1, p - 1))}
-                    >
-                      <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} /> Prev
-                    </button>
-                    <span className="tabular">Page {safePage} / {totalPages}</span>
-                    <button
-                      type="button"
-                      className="brix-btn brix-btn--ghost brix-btn--sm"
-                      disabled={safePage >= totalPages}
-                      onClick={() => setPdPage((p) => Math.min(totalPages, p + 1))}
-                    >
-                      Next <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />
-                    </button>
-                  </div>
-                </div>
-              </section>
+              <EditableDatabase
+                items={filteredPdItems}
+                visibleItems={visiblePdItems}
+                filteredCount={filteredPdItems.length}
+                safePage={safePage}
+                totalPages={totalPages}
+                pageSize={PAGE_SIZE}
+                disciplineFilter={disciplineFilter}
+                setDisciplineFilter={setDisciplineFilter}
+                disciplineCategories={DISCIPLINE_CATEGORIES}
+                statusFilter={statusFilter}
+                setStatusFilter={setStatusFilter}
+                setPdPage={setPdPage}
+                simItemId={simItemId}
+                onSelectSim={(id) => {
+                  setSimItemId(id);
+                  setSimShiftDays(0);
+                }}
+                onUpdateItem={handleUpdatePdItem}
+                onAddItem={handleAddPdItem}
+                onDuplicateItems={handleDuplicatePdItems}
+                onBulkStatus={handleBulkStatus}
+                onDeleteRequest={(item) => setDeleteTarget(item)}
+                onBulkDelete={handleBulkDelete}
+                onExportCsv={exportFilteredCsv}
+                onResetFilters={() => {
+                  setSearchQuery("");
+                  setDisciplineFilter("All Disciplines");
+                  setStatusFilter("all");
+                  setProjectId("all");
+                  setPdPage(1);
+                }}
+                customColumns={customColumns}
+                onAddColumn={handleAddColumn}
+                savedTemplates={savedTemplates}
+                onApplyTemplate={handleApplyTemplate}
+                onSaveCurrentTemplate={handleSaveCurrentTemplate}
+                onNotify={notify}
+              />
             </>
           )}
 

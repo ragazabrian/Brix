@@ -1,0 +1,983 @@
+/* Brix Editable CRM & Supply Chain Database (Notion + Monday.com + Asana + Google Sheets)
+ * Inline Cell Editing · Keyboard Nav · Drag-and-Drop Kanban · Gantt Timeline · Custom Columns · Templates
+ * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
+ */
+import React, { useMemo, useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Add01Icon,
+  ArrowDown01Icon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  Cancel01Icon,
+  Layers01Icon,
+  Tick02Icon
+} from "@hugeicons/core-free-icons";
+
+const STATUS_OPTIONS = [
+  { id: "critical", label: "Critical", color: "#ef4444", bg: "rgba(239, 68, 68, 0.14)" },
+  { id: "at-risk", label: "At Risk", color: "#f59e0b", bg: "rgba(245, 158, 11, 0.14)" },
+  { id: "pending", label: "Pending", color: "#8b5cf6", bg: "rgba(139, 92, 246, 0.14)" },
+  { id: "on-track", label: "On Track", color: "#22c55e", bg: "rgba(34, 197, 94, 0.14)" }
+];
+
+const BUILTIN_TEMPLATES = [
+  {
+    id: "tpl-ofci-elec",
+    name: "Hyperscale Electrical OFCI Sprint",
+    category: "Supply Chain",
+    view: "table",
+    desc: "Adds 4 medium-voltage switchgear, UPS, and busway packages with FAT Witness & Energization Priority columns.",
+    columns: [
+      { key: "fatStatus", label: "FAT Witness", type: "text" },
+      { key: "priority", label: "Priority", type: "text" }
+    ],
+    rows: [
+      { name: "13.8kV Main-Tie-Main Switchgear Lineup", spec: "4000A · 65kAIC · Arc-Resistant", vendor: "Eaton Power Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "critical", needBy: "2027-01-18", floatDays: -9, valueNum: 2850000, owner: "B. Ragaza", fatStatus: "Scheduled Dec 18", priority: "P0 · Blocker" },
+      { name: "3.0 MW Lithium-Ion UPS Module B", spec: "480V · UL 1778 · Seismic D", vendor: "Vertiv Critical Power", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "at-risk", needBy: "2027-02-02", floatDays: -3, valueNum: 1940000, owner: "M. Reyes", fatStatus: "Pending Witness", priority: "P1 · High" },
+      { name: "4000A Sandwich Copper Busway Run", spec: "IP54 · Plug-In Tap Boxes", vendor: "Schneider Electric", project: "IAD 08.112", category: "Electrical · Medium Voltage", status: "on-track", needBy: "2027-02-14", floatDays: 6, valueNum: 890000, owner: "L. Chen", fatStatus: "Passed", priority: "P2 · Normal" },
+      { name: "345kV Step-Down Power Transformer", spec: "120 MVA · ONAN/ONAF", vendor: "Hitachi Energy", project: "CMH 05.019", category: "Electrical · Medium Voltage", status: "pending", needBy: "2027-03-10", floatDays: 12, valueNum: 4120000, owner: "B. Ragaza", fatStatus: "In Fabrication", priority: "P1 · High" }
+    ]
+  },
+  {
+    id: "tpl-crm-deals",
+    name: "Vendor CRM & Bid Pipeline",
+    category: "CRM / Procurement",
+    view: "board",
+    desc: "Monday/Asana-style OEM deal board with Deal Stage, Primary Contact, and Bid Delta columns.",
+    columns: [
+      { key: "dealStage", label: "CRM Stage", type: "text" },
+      { key: "contact", label: "OEM Contact", type: "text" }
+    ],
+    rows: [
+      { name: "PKG-310 · Liquid Cooling CDU Framework", spec: "1.5 MW ORv3 · 24 Units", vendor: "Vertiv Critical Power", project: "DFW 11.034", category: "Mechanical · Cooling", status: "on-track", needBy: "2027-02-20", floatDays: 8, valueNum: 6400000, owner: "B. Ragaza", dealStage: "BAFO Ready", contact: "S. Morales (VP)" },
+      { name: "PKG-311 · Tier-4F Backup Generation", spec: "8x 3.25 MW · Acoustic Enc.", vendor: "Caterpillar Power", project: "IAD 08.112", category: "Generation · Standby", status: "at-risk", needBy: "2027-03-04", floatDays: -4, valueNum: 9200000, owner: "D. Patel", dealStage: "Redlining", contact: "R. Alvarez" },
+      { name: "PKG-312 · Prefab Electrical Skids", spec: "6x E-House · Factory Tested", vendor: "Schneider Electric", project: "CMH 05.019", category: "Electrical · Medium Voltage", status: "pending", needBy: "2027-03-22", floatDays: 5, valueNum: 5150000, owner: "M. Reyes", dealStage: "RFP Issued", contact: "K. Tanaka" }
+    ]
+  },
+  {
+    id: "tpl-gate-runbook",
+    name: "Gate & Crane Logistics Runbook",
+    category: "Field Ops",
+    view: "timeline",
+    desc: "Timeline view for heavy-haul crane lifts with Gate Assignment & Crane Tonnage columns.",
+    columns: [
+      { key: "gateSlot", label: "Gate Slot", type: "text" },
+      { key: "craneRig", label: "Crane / Rigging", type: "text" }
+    ],
+    rows: [
+      { name: "Heavy Haul · Chiller Deck Lift #1", spec: "2,200T Centrifugal · 48,000 lbs", vendor: "Trane Mission Critical", project: "DFW 11.034", category: "Mechanical · Cooling", status: "at-risk", needBy: "2026-12-22", floatDays: -2, valueNum: 1680000, owner: "Site Ops", gateSlot: "Gate A · 09:00", craneRig: "200T All-Terrain" },
+      { name: "Heavy Haul · MV Switchgear Rigging", spec: "4 Crates · Air-Ride Flatbed", vendor: "Eaton Power Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "critical", needBy: "2026-12-29", floatDays: -11, valueNum: 2100000, owner: "Site Ops", gateSlot: "Gate B · Reroute", craneRig: "60T Mobile Crane" },
+      { name: "Busway Staging · Hall 4 Level 2", spec: "14 Crates · Forklift Unload", vendor: "Schneider Electric", project: "PHX 03.008", category: "Electrical · Medium Voltage", status: "on-track", needBy: "2027-01-05", floatDays: 5, valueNum: 740000, owner: "M. Reyes", gateSlot: "Gate North · 07:30", craneRig: "15k Telehandler" }
+    ]
+  },
+  {
+    id: "tpl-cx-l1l5",
+    name: "Commissioning (Cx L1–L5) Tracker",
+    category: "Commissioning",
+    view: "board",
+    desc: "Asana-style commissioning readiness board tracking L1 Factory through L5 Integrated Systems Testing.",
+    columns: [
+      { key: "cxLevel", label: "Cx Level", type: "text" },
+      { key: "witness", label: "CxA Sign-off", type: "text" }
+    ],
+    rows: [
+      { name: "Hall 4 · Integrated Systems Test (IST)", spec: "100% Load Bank · 72h Burn-in", vendor: "Vertiv Critical Power", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "on-track", needBy: "2027-02-28", floatDays: 4, valueNum: 450000, owner: "L. Chen", cxLevel: "L5 · IST", witness: "Approved" },
+      { name: "CUP · Black-Start Generator Failover", spec: "N+2 Sync Transfer < 10s", vendor: "Caterpillar Power", project: "IAD 08.112", category: "Generation · Standby", status: "pending", needBy: "2027-03-14", floatDays: 2, valueNum: 380000, owner: "D. Patel", cxLevel: "L4 · Functional", witness: "Scheduled" },
+      { name: "Roof Cooling Loop · Hydrostatic Flush", spec: "150 PSI · Glycol Mix Verified", vendor: "Trane Mission Critical", project: "DFW 11.034", category: "Mechanical · Cooling", status: "at-risk", needBy: "2027-01-25", floatDays: -5, valueNum: 290000, owner: "B. Ragaza", cxLevel: "L3 · Pre-Func", witness: "Open Punch" }
+    ]
+  }
+];
+
+function formatMoney(num) {
+  const n = Number(num) || 0;
+  return "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+function parseMoney(str) {
+  const cleaned = String(str || "").replace(/[^0-9.-]/g, "");
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export default function EditableDatabase({
+  items,
+  visibleItems,
+  filteredCount,
+  safePage,
+  totalPages,
+  pageSize,
+  disciplineFilter,
+  setDisciplineFilter,
+  disciplineCategories,
+  statusFilter,
+  setStatusFilter,
+  setPdPage,
+  simItemId,
+  onSelectSim,
+  onUpdateItem,
+  onAddItem,
+  onDuplicateItems,
+  onBulkStatus,
+  onDeleteRequest,
+  onBulkDelete,
+  onExportCsv,
+  onResetFilters,
+  customColumns,
+  onAddColumn,
+  savedTemplates,
+  onApplyTemplate,
+  onSaveCurrentTemplate,
+  onNotify
+}) {
+  const [viewMode, setViewMode] = useState("table"); // table | board | timeline
+  const [editingCell, setEditingCell] = useState(null); // { id, field }
+  const [editValue, setEditValue] = useState("");
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [peekItemId, setPeekItemId] = useState(null);
+  const [peekComment, setPeekComment] = useState("");
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [newTplName, setNewTplName] = useState("");
+  const [addColOpen, setAddColOpen] = useState(false);
+  const [newColLabel, setNewColLabel] = useState("");
+  const [draggedId, setDraggedId] = useState(null);
+  const [dragOverStatus, setDragOverStatus] = useState(null);
+
+  const peekItem = useMemo(() => items.find((i) => i.id === peekItemId) || null, [items, peekItemId]);
+
+  // Live Google Sheets Summary Bar Calculations
+  const summaryStats = useMemo(() => {
+    const totalVal = items.reduce((s, it) => s + (Number(it.valueNum) || parseMoney(it.value)), 0);
+    const avgFloat = items.length ? items.reduce((s, it) => s + (Number(it.floatDays) || 0), 0) / items.length : 0;
+    const crit = items.filter((it) => it.status === "critical").length;
+    return {
+      totalVal,
+      avgFloat: avgFloat.toFixed(1),
+      critPct: items.length ? ((crit / items.length) * 100).toFixed(1) : "0.0"
+    };
+  }, [items]);
+
+  const startEdit = (item, field) => {
+    setEditingCell({ id: item.id, field });
+    const raw = field === "value" ? (item.valueNum || parseMoney(item.value)) : (item[field] ?? "");
+    setEditValue(String(raw));
+  };
+
+  const commitEdit = (item, field, nextValOverride) => {
+    const val = nextValOverride !== undefined ? nextValOverride : editValue;
+    let patch = {};
+    if (field === "floatDays") {
+      const num = parseInt(val, 10);
+      const safeNum = Number.isFinite(num) ? num : 0;
+      patch = {
+        floatDays: safeNum,
+        status: safeNum <= -10 ? "critical" : safeNum < 0 ? "at-risk" : item.status === "critical" ? "on-track" : item.status,
+        provenance: "user-confirmed",
+        sourceNote: "Inline sheet edit by B. Ragaza"
+      };
+    } else if (field === "value") {
+      const num = parseMoney(val);
+      patch = { valueNum: num, value: formatMoney(num), provenance: "user-confirmed", sourceNote: "Inline sheet edit by B. Ragaza" };
+    } else {
+      patch = { [field]: val, provenance: "user-confirmed", sourceNote: "Inline sheet edit by B. Ragaza" };
+    }
+    onUpdateItem(item.id, patch);
+    setEditingCell(null);
+  };
+
+  const handleCellKeyDown = (e, item, field, rowIdx) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitEdit(item, field);
+      const nextRow = visibleItems[rowIdx + 1];
+      if (nextRow) {
+        setTimeout(() => startEdit(nextRow, field), 10);
+      }
+    } else if (e.key === "Escape") {
+      setEditingCell(null);
+    }
+  };
+
+  const toggleSelect = (id) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAllVisible = () => {
+    const allSelected = visibleItems.length > 0 && visibleItems.every((i) => selectedIds.has(i.id));
+    if (allSelected) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(visibleItems.map((i) => i.id)));
+    }
+  };
+
+  const handleQuickAddRow = (statusOverride = "pending") => {
+    const created = onAddItem({
+      name: "Untitled OFCI Package",
+      spec: "Click to edit spec · UL Listed",
+      vendor: "Eaton Power Systems",
+      project: "DFW 11.034",
+      category: disciplineFilter === "All Disciplines" ? "Electrical · Medium Voltage" : disciplineFilter,
+      status: statusOverride,
+      needBy: "2027-04-01",
+      floatDays: 0,
+      valueNum: 500000,
+      owner: "B. Ragaza"
+    });
+    if (created && viewMode === "table") {
+      setTimeout(() => startEdit(created, "name"), 30);
+    }
+  };
+
+  const renderEditableCell = (item, field, rowIdx, opts = {}) => {
+    const isEditing = editingCell?.id === item.id && editingCell?.field === field;
+    if (isEditing) {
+      return (
+        <input
+          type={opts.type || "text"}
+          autoFocus
+          className="brix-sheet-input"
+          value={editValue}
+          onChange={(e) => setEditValue(e.target.value)}
+          onBlur={() => commitEdit(item, field)}
+          onKeyDown={(e) => handleCellKeyDown(e, item, field, rowIdx)}
+        />
+      );
+    }
+    const display =
+      field === "floatDays"
+        ? item.floatDays > 0 ? `+${item.floatDays}d` : `${item.floatDays}d`
+        : field === "value"
+          ? item.value || formatMoney(item.valueNum)
+          : (item[field] || "-");
+    return (
+      <button
+        type="button"
+        className={`brix-sheet-cell ${opts.tabular ? "tabular" : ""} ${opts.bold ? "is-bold" : ""}`}
+        onClick={() => startEdit(item, field)}
+        title="Click to edit inline"
+      >
+        {display}
+      </button>
+    );
+  };
+
+  const allTemplates = [...BUILTIN_TEMPLATES, ...savedTemplates];
+
+  return (
+    <section className="brix-card">
+      {/* Notion / Monday / Asana Multi-View Toolbar */}
+      <div className="brix-card__head">
+        <div>
+          <h2 className="brix-card__title">Master P&amp;D Database · Editable CRM Workspace</h2>
+          <p className="brix-card__sub">
+            Click any cell to edit inline (Enter to advance), drag Kanban cards across statuses, add custom columns, or apply templates.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <div className="brix-seg" role="tablist" aria-label="Database view mode">
+            {[
+              { id: "table", label: "Sheet" },
+              { id: "board", label: "Kanban" },
+              { id: "timeline", label: "Timeline" }
+            ].map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={viewMode === v.id}
+                className={`brix-seg__btn ${viewMode === v.id ? "is-active" : ""}`}
+                onClick={() => setViewMode(v.id)}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="brix-btn brix-btn--ghost brix-btn--sm"
+            onClick={() => setTemplatesOpen(true)}
+          >
+            <HugeiconsIcon icon={Layers01Icon} size={14} strokeWidth={1.9} />
+            <span>Templates ({allTemplates.length})</span>
+          </button>
+
+          <button
+            type="button"
+            className="brix-btn brix-btn--primary brix-btn--sm"
+            onClick={() => handleQuickAddRow("pending")}
+          >
+            <HugeiconsIcon icon={Add01Icon} size={14} strokeWidth={2.2} />
+            <span>New Row</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Filters + Export + Column Controls */}
+      <div className="brix-3d-toolbar">
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <div className="brix-select-wrap">
+            <select
+              className="brix-project-select"
+              aria-label="Filter by CSI discipline"
+              value={disciplineFilter}
+              onChange={(e) => {
+                setDisciplineFilter(e.target.value);
+                setPdPage(1);
+              }}
+            >
+              {disciplineCategories.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+            <span className="brix-select-wrap__icon" aria-hidden="true">
+              <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2} />
+            </span>
+          </div>
+
+          {["all", "critical", "at-risk", "on-track", "pending"].map((st) => (
+            <button
+              key={st}
+              type="button"
+              className={`brix-btn brix-btn--sm ${statusFilter === st ? "brix-btn--primary" : "brix-btn--ghost"}`}
+              onClick={() => {
+                setStatusFilter(st);
+                setPdPage(1);
+              }}
+            >
+              {st === "all" ? "All" : st === "at-risk" ? "At Risk" : st === "on-track" ? "On Track" : st[0].toUpperCase() + st.slice(1)}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <button
+            type="button"
+            className="brix-btn brix-btn--ghost brix-btn--sm"
+            onClick={() => setAddColOpen((v) => !v)}
+          >
+            + Add Column
+          </button>
+          <button
+            type="button"
+            className="brix-btn brix-btn--ghost brix-btn--sm"
+            onClick={() => onExportCsv(selectedIds.size > 0 ? Array.from(selectedIds) : null)}
+          >
+            Export CSV ↓
+          </button>
+        </div>
+      </div>
+
+      {/* Inline Add Custom Column Bar */}
+      {addColOpen && (
+        <form
+          className="brix-inner-row"
+          style={{ borderColor: "var(--brix-accent)", gap: 10, flexWrap: "wrap" }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!newColLabel.trim()) return;
+            const key = "col_" + newColLabel.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString(36).slice(-3);
+            onAddColumn({ key, label: newColLabel.trim(), type: "text" });
+            setNewColLabel("");
+            setAddColOpen(false);
+          }}
+        >
+          <strong style={{ fontSize: 12.5 }}>New CRM Column:</strong>
+          <input
+            type="text"
+            autoFocus
+            placeholder="e.g. PO Number, Priority, Submittal Rev, Notes..."
+            value={newColLabel}
+            onChange={(e) => setNewColLabel(e.target.value)}
+            style={{
+              flex: "1 1 220px",
+              minHeight: 34,
+              padding: "0 12px",
+              borderRadius: 10,
+              border: "1px solid var(--brix-border-strong)",
+              background: "var(--brix-panel)",
+              color: "var(--brix-ink)",
+              font: "inherit",
+              fontSize: 13
+            }}
+          />
+          <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Add Column</button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setAddColOpen(false)}>Cancel</button>
+        </form>
+      )}
+
+      {/* Bulk Action Bar (Monday.com / Asana Style) */}
+      {selectedIds.size > 0 && (
+        <div className="brix-bulk-bar">
+          <strong className="tabular" style={{ fontSize: 13 }}>{selectedIds.size} selected</strong>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+            {STATUS_OPTIONS.map((st) => (
+              <button
+                key={st.id}
+                type="button"
+                className="brix-btn brix-btn--ghost brix-btn--sm"
+                onClick={() => {
+                  onBulkStatus(Array.from(selectedIds), st.id);
+                  setSelectedIds(new Set());
+                }}
+              >
+                <span className="brix-legend-dot" style={{ background: st.color }} />
+                Set {st.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="brix-btn brix-btn--ghost brix-btn--sm"
+              onClick={() => {
+                onDuplicateItems(Array.from(selectedIds));
+                setSelectedIds(new Set());
+              }}
+            >
+              Duplicate
+            </button>
+            <button
+              type="button"
+              className="brix-btn brix-btn--danger brix-btn--sm"
+              onClick={() => {
+                onBulkDelete(Array.from(selectedIds));
+                setSelectedIds(new Set());
+              }}
+            >
+              Archive Selected
+            </button>
+            <button
+              type="button"
+              className="brix-btn brix-btn--ghost brix-btn--sm"
+              onClick={() => setSelectedIds(new Set())}
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== VIEW 1: EDITABLE SPREADSHEET TABLE ===================== */}
+      {viewMode === "table" && (
+        <>
+          <div className="brix-table-wrap">
+            <table className="brix-table brix-sheet-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 34 }}>
+                    <input
+                      type="checkbox"
+                      aria-label="Select all visible rows"
+                      checked={visibleItems.length > 0 && visibleItems.every((i) => selectedIds.has(i.id))}
+                      onChange={toggleSelectAllVisible}
+                    />
+                  </th>
+                  <th>Code &amp; Peek</th>
+                  <th>Equipment Name (Editable)</th>
+                  <th>Spec / Notes</th>
+                  <th>OEM Vendor</th>
+                  <th>Owner</th>
+                  <th>Need-By</th>
+                  <th>Float</th>
+                  <th>Value</th>
+                  <th>Status (Monday Pill)</th>
+                  {customColumns.map((col) => (
+                    <th key={col.key}>{col.label}</th>
+                  ))}
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={11 + customColumns.length}>
+                      <div className="brix-empty-state">
+                        <strong>No packages match your active filters.</strong>
+                        <span>Reset filters or apply a template to populate rows immediately.</span>
+                        <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={onResetFilters}>
+                          Reset filters
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  visibleItems.map((item, rowIdx) => {
+                    const stObj = STATUS_OPTIONS.find((s) => s.id === item.status) || STATUS_OPTIONS[2];
+                    return (
+                      <tr key={item.id} className={selectedIds.has(item.id) ? "is-selected-row" : ""}>
+                        <td>
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${item.code}`}
+                            checked={selectedIds.has(item.id)}
+                            onChange={() => toggleSelect(item.id)}
+                          />
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="brix-code-peek"
+                            onClick={() => setPeekItemId(item.id)}
+                            title="Open Notion-style record drawer"
+                          >
+                            <strong>{item.code}</strong>
+                            <span style={{ fontSize: 10.5, color: "var(--brix-accent)" }}>Open ↗</span>
+                          </button>
+                        </td>
+                        <td>{renderEditableCell(item, "name", rowIdx, { bold: true })}</td>
+                        <td>{renderEditableCell(item, "spec", rowIdx)}</td>
+                        <td>{renderEditableCell(item, "vendor", rowIdx)}</td>
+                        <td>{renderEditableCell(item, "owner", rowIdx)}</td>
+                        <td>{renderEditableCell(item, "needBy", rowIdx, { type: "date", tabular: true })}</td>
+                        <td>{renderEditableCell(item, "floatDays", rowIdx, { type: "number", tabular: true, bold: true })}</td>
+                        <td>{renderEditableCell(item, "value", rowIdx, { tabular: true })}</td>
+                        <td>
+                          <select
+                            className="brix-monday-pill"
+                            aria-label={`Status for ${item.code}`}
+                            value={item.status}
+                            style={{ color: stObj.color, background: stObj.bg, borderColor: stObj.color }}
+                            onChange={(e) =>
+                              onUpdateItem(item.id, {
+                                status: e.target.value,
+                                provenance: "user-confirmed",
+                                sourceNote: `Status set to ${e.target.value} by B. Ragaza`
+                              })
+                            }
+                          >
+                            {STATUS_OPTIONS.map((opt) => (
+                              <option key={opt.id} value={opt.id}>{opt.label}</option>
+                            ))}
+                          </select>
+                        </td>
+                        {customColumns.map((col) => (
+                          <td key={col.key}>{renderEditableCell(item, col.key, rowIdx)}</td>
+                        ))}
+                        <td>
+                          <div style={{ display: "flex", gap: 5 }}>
+                            <button
+                              type="button"
+                              className={`brix-btn brix-btn--sm ${simItemId === item.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                              onClick={() => onSelectSim(item.id)}
+                            >
+                              {simItemId === item.id ? "Sim" : "Test"}
+                            </button>
+                            <button
+                              type="button"
+                              className="brix-btn brix-btn--danger brix-btn--sm"
+                              aria-label={`Archive ${item.code}`}
+                              onClick={() => onDeleteRequest(item)}
+                            >
+                              <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+              <tfoot>
+                <tr className="brix-sheet-summary">
+                  <td colSpan={2}>
+                    <button
+                      type="button"
+                      className="brix-btn brix-btn--ghost brix-btn--sm"
+                      onClick={() => handleQuickAddRow("pending")}
+                    >
+                      + Add Row
+                    </button>
+                  </td>
+                  <td colSpan={4} className="tabular" style={{ color: "var(--brix-muted)", fontSize: 12 }}>
+                    COUNT: <strong>{filteredCount.toLocaleString()}</strong> · CRITICAL: <strong>{summaryStats.critPct}%</strong>
+                  </td>
+                  <td className="tabular" style={{ fontSize: 12 }}>AVG FLOAT</td>
+                  <td className="tabular" style={{ fontWeight: 700, fontSize: 12.5 }}>{summaryStats.avgFloat}d</td>
+                  <td className="tabular" style={{ fontWeight: 700, fontSize: 12.5, color: "var(--brix-accent)" }}>
+                    {formatMoney(summaryStats.totalVal)}
+                  </td>
+                  <td colSpan={2 + customColumns.length} style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>
+                    Live formula rollup · Auto-saved
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div className="brix-pagination">
+            <span className="tabular">
+              Showing {filteredCount === 0 ? 0 : (safePage - 1) * pageSize + 1}–
+              {Math.min(safePage * pageSize, filteredCount)} of{" "}
+              <strong>{filteredCount.toLocaleString()}</strong> records
+            </span>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button
+                type="button"
+                className="brix-btn brix-btn--ghost brix-btn--sm"
+                disabled={safePage <= 1}
+                onClick={() => setPdPage((p) => Math.max(1, p - 1))}
+              >
+                <HugeiconsIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2} /> Prev
+              </button>
+              <span className="tabular">Page {safePage} / {totalPages}</span>
+              <button
+                type="button"
+                className="brix-btn brix-btn--ghost brix-btn--sm"
+                disabled={safePage >= totalPages}
+                onClick={() => setPdPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* ===================== VIEW 2: DRAG-AND-DROP KANBAN BOARD (ASANA / MONDAY / NOTION) ===================== */}
+      {viewMode === "board" && (
+        <div className="brix-kanban">
+          {STATUS_OPTIONS.map((col) => {
+            const colCards = visibleItems.filter((i) => i.status === col.id);
+            return (
+              <div
+                key={col.id}
+                className={`brix-kanban-col ${dragOverStatus === col.id ? "is-drop-target" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOverStatus(col.id);
+                }}
+                onDragLeave={() => setDragOverStatus(null)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOverStatus(null);
+                  const id = e.dataTransfer.getData("text/plain") || draggedId;
+                  if (id) {
+                    onUpdateItem(id, {
+                      status: col.id,
+                      provenance: "user-confirmed",
+                      sourceNote: `Moved to ${col.label} via Kanban Board`
+                    });
+                    onNotify?.(`Moved card to ${col.label}`);
+                  }
+                  setDraggedId(null);
+                }}
+              >
+                <div className="brix-kanban-col__head">
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span className="brix-legend-dot" style={{ background: col.color }} />
+                    <strong style={{ fontSize: 13 }}>{col.label}</strong>
+                  </div>
+                  <span className="brix-prov tabular">{colCards.length}</span>
+                </div>
+
+                <div className="brix-kanban-cards">
+                  {colCards.map((card) => (
+                    <article
+                      key={card.id}
+                      draggable
+                      onDragStart={(e) => {
+                        setDraggedId(card.id);
+                        e.dataTransfer.setData("text/plain", card.id);
+                      }}
+                      className="brix-kanban-card"
+                      onClick={() => setPeekItemId(card.id)}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                        <span className="brix-prov tabular">{card.code}</span>
+                        <span className="tabular" style={{ fontSize: 11.5, fontWeight: 700, color: col.color }}>
+                          {card.floatDays > 0 ? `+${card.floatDays}d` : `${card.floatDays}d`}
+                        </span>
+                      </div>
+                      <strong style={{ fontSize: 13.5, lineHeight: 1.35 }}>{card.name}</strong>
+                      <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{card.vendor} · {card.project}</div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11.5, color: "var(--brix-muted)", marginTop: 4 }}>
+                        <span>{card.owner}</span>
+                        <strong className="tabular" style={{ color: "var(--brix-ink)" }}>{card.value}</strong>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="brix-btn brix-btn--ghost brix-btn--sm"
+                  style={{ width: "100%", marginTop: 8 }}
+                  onClick={() => handleQuickAddRow(col.id)}
+                >
+                  + Add {col.label} Card
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ===================== VIEW 3: INTERACTIVE TIMELINE / GANTT (ASANA / MONDAY) ===================== */}
+      {viewMode === "timeline" && (
+        <div className="brix-timeline-wrap">
+          {visibleItems.slice(0, 14).map((item) => {
+            const stObj = STATUS_OPTIONS.find((s) => s.id === item.status) || STATUS_OPTIONS[2];
+            const clampedOffset = Math.max(4, Math.min(68, 36 + item.floatDays * 1.6));
+            const barWidth = Math.max(16, Math.min(34, (item.leadTimeWeeks || 24) * 0.65));
+            return (
+              <div key={item.id} className="brix-timeline-row">
+                <div className="brix-timeline-meta">
+                  <button
+                    type="button"
+                    className="brix-code-peek"
+                    onClick={() => setPeekItemId(item.id)}
+                  >
+                    <strong>{item.code}</strong> · {item.name}
+                  </button>
+                  <span style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{item.vendor} · Need-By {item.needBy}</span>
+                </div>
+                <div className="brix-timeline-track">
+                  <div
+                    className="brix-timeline-bar"
+                    style={{ left: `${clampedOffset}%`, width: `${barWidth}%`, background: stObj.color }}
+                    onClick={() => setPeekItemId(item.id)}
+                  >
+                    <span className="tabular">{item.floatDays > 0 ? `+${item.floatDays}d` : `${item.floatDays}d`}</span>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 4 }}>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--ghost brix-btn--sm"
+                    onClick={() => onUpdateItem(item.id, { floatDays: item.floatDays - 5, status: item.floatDays - 5 <= -10 ? "critical" : "at-risk" })}
+                  >
+                    -5d
+                  </button>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--ghost brix-btn--sm"
+                    onClick={() => onUpdateItem(item.id, { floatDays: item.floatDays + 5, status: item.floatDays + 5 >= 0 ? "on-track" : "at-risk" })}
+                  >
+                    +5d
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ===================== NOTION-STYLE SIDE PEEK RECORD EDITOR ===================== */}
+      {peekItem && (
+        <div
+          className="brix-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Edit ${peekItem.code}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPeekItemId(null);
+          }}
+        >
+          <div className="brix-drawer">
+            <div className="brix-drawer__head">
+              <div>
+                <span className="brix-prov brix-prov--observed">{peekItem.code} · {peekItem.project}</span>
+                <h3 style={{ margin: "6px 0 0", fontSize: 17 }}>{peekItem.name}</h3>
+              </div>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setPeekItemId(null)} aria-label="Close">
+                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />
+              </button>
+            </div>
+            <div className="brix-drawer__body">
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {[
+                  { key: "name", label: "Equipment Name", type: "text" },
+                  { key: "spec", label: "Engineering Specification", type: "text" },
+                  { key: "vendor", label: "OEM Vendor", type: "text" },
+                  { key: "owner", label: "Owner", type: "text" },
+                  { key: "needBy", label: "Need-By Date", type: "date" },
+                  { key: "floatDays", label: "Float (Days)", type: "number" },
+                  { key: "stage", label: "Current Stage", type: "text" },
+                  ...customColumns.map((c) => ({ key: c.key, label: c.label, type: "text" }))
+                ].map((f) => (
+                  <div key={f.key}>
+                    <label className="brix-field-label">{f.label}</label>
+                    <input
+                      type={f.type}
+                      value={peekItem[f.key] ?? ""}
+                      onChange={(e) => {
+                        const val = f.type === "number" ? parseInt(e.target.value || "0", 10) : e.target.value;
+                        onUpdateItem(peekItem.id, { [f.key]: val, provenance: "user-confirmed", sourceNote: "Edited in Side Peek by B. Ragaza" });
+                      }}
+                      style={{
+                        width: "100%",
+                        minHeight: 38,
+                        padding: "0 12px",
+                        borderRadius: 10,
+                        border: "1px solid var(--brix-border-strong)",
+                        background: "var(--brix-surface-2)",
+                        color: "var(--brix-ink)",
+                        font: "inherit",
+                        fontSize: 13
+                      }}
+                    />
+                  </div>
+                ))}
+
+                <div>
+                  <label className="brix-field-label">Status</label>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {STATUS_OPTIONS.map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        className={`brix-btn brix-btn--sm ${peekItem.status === st.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                        onClick={() => onUpdateItem(peekItem.id, { status: st.id, provenance: "user-confirmed" })}
+                      >
+                        <span className="brix-legend-dot" style={{ background: st.color }} />
+                        {st.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Live Record Comments (Notion / Asana Activity) */}
+                <div style={{ marginTop: 8 }}>
+                  <label className="brix-field-label">Activity &amp; Notes ({(peekItem.notes || []).length})</label>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 8 }}>
+                    {(peekItem.notes || []).map((n, idx) => (
+                      <div key={idx} className="brix-inner-row" style={{ padding: "8px 10px", fontSize: 12.5 }}>
+                        <span>{n.text}</span>
+                        <span style={{ fontSize: 11, color: "var(--brix-muted)", flexShrink: 0 }}>{n.ts}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <form
+                    style={{ display: "flex", gap: 6 }}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!peekComment.trim()) return;
+                      const nextNotes = [...(peekItem.notes || []), { text: peekComment.trim(), ts: "Just now" }];
+                      onUpdateItem(peekItem.id, { notes: nextNotes });
+                      setPeekComment("");
+                    }}
+                  >
+                    <input
+                      type="text"
+                      placeholder="Add a note or @mention..."
+                      value={peekComment}
+                      onChange={(e) => setPeekComment(e.target.value)}
+                      style={{ flex: 1, minHeight: 36, padding: "0 12px", borderRadius: 999, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
+                    />
+                    <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Post</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div className="brix-drawer__foot" style={{ justifyContent: "space-between" }}>
+              <button
+                type="button"
+                className="brix-btn brix-btn--ghost brix-btn--sm"
+                onClick={() => {
+                  onDuplicateItems([peekItem.id]);
+                  setPeekItemId(null);
+                }}
+              >
+                Duplicate Row
+              </button>
+              <button
+                type="button"
+                className="brix-btn brix-btn--primary brix-btn--sm"
+                onClick={() => setPeekItemId(null)}
+              >
+                <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.2} /> Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== NOTION / MONDAY TEMPLATES GALLERY MODAL ===================== */}
+      {templatesOpen && (
+        <div
+          className="brix-drawer-backdrop"
+          style={{ justifyContent: "center", alignItems: "center", padding: 16 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Workspace Templates Gallery"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setTemplatesOpen(false);
+          }}
+        >
+          <div className="brix-card" style={{ maxWidth: 720, width: "100%", maxHeight: "86vh", overflowY: "auto" }}>
+            <div className="brix-card__head">
+              <div>
+                <h3 className="brix-card__title">Workspace Templates Gallery</h3>
+                <p className="brix-card__sub">Apply a ready-made Notion / Monday / Asana template or save your current columns as a reusable template.</p>
+              </div>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setTemplatesOpen(false)} aria-label="Close">
+                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />
+              </button>
+            </div>
+
+            <div className="brix-grid-2">
+              {allTemplates.map((tpl) => (
+                <article key={tpl.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <span className="brix-prov brix-prov--observed">{tpl.category}</span>
+                    <span className="brix-prov">{tpl.view} view · {tpl.rows.length} rows</span>
+                  </div>
+                  <strong style={{ fontSize: 14.5 }}>{tpl.name}</strong>
+                  <p style={{ margin: 0, fontSize: 12.5, color: "var(--brix-muted)", lineHeight: 1.45 }}>{tpl.desc}</p>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--primary brix-btn--sm"
+                    style={{ marginTop: "auto" }}
+                    onClick={() => {
+                      onApplyTemplate(tpl);
+                      setViewMode(tpl.view || "table");
+                      setTemplatesOpen(false);
+                    }}
+                  >
+                    Use Template
+                  </button>
+                </article>
+              ))}
+            </div>
+
+            <form
+              className="brix-inner-row"
+              style={{ marginTop: 6, flexWrap: "wrap", gap: 8 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newTplName.trim()) return;
+                onSaveCurrentTemplate(newTplName.trim(), viewMode);
+                setNewTplName("");
+              }}
+            >
+              <strong style={{ fontSize: 12.5 }}>Save Current Setup as Template:</strong>
+              <input
+                type="text"
+                placeholder="e.g. Q1 Dallas Electrical CRM..."
+                value={newTplName}
+                onChange={(e) => setNewTplName(e.target.value)}
+                style={{
+                  flex: "1 1 200px",
+                  minHeight: 34,
+                  padding: "0 12px",
+                  borderRadius: 10,
+                  border: "1px solid var(--brix-border-strong)",
+                  background: "var(--brix-panel)",
+                  color: "var(--brix-ink)",
+                  font: "inherit",
+                  fontSize: 13
+                }}
+              />
+              <button type="submit" className="brix-btn brix-btn--ghost brix-btn--sm">Save Template</button>
+            </form>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
