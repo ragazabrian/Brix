@@ -1173,7 +1173,6 @@ export default function App() {
       <div className="brix-main">
         <header className="brix-topbar">
           <div className="brix-topbar__left">
-            <h1 className="brix-page-title">{currentPageTitle}</h1>
             <div className="brix-select-wrap">
               <select
                 className="brix-project-select"
