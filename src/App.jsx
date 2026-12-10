@@ -122,6 +122,8 @@ export default function App() {
   const [inspectedWidget, setInspectedWidget] = useState(null);
   const [activePipeIdx, setActivePipeIdx] = useState(2);
   const [selectedDelivery, setSelectedDelivery] = useState(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   // Brix AI Drawer
   const [aiOpen, setAiOpen] = useState(false);
@@ -343,9 +345,9 @@ export default function App() {
           <button
             type="button"
             className="brix-rail__btn brix-rail__avatar-btn"
-            aria-label="Brian Jess Ragaza"
+            aria-label="Brian Jess Ragaza · Team & Settings"
             data-tooltip="Brian Jess Ragaza"
-            onClick={() => notify("Signed in as Brian Jess Ragaza · Workspace Owner")}
+            onClick={() => setProfileOpen(true)}
           >
             <img src="./profile-brian.jpg" alt="Brian Jess Ragaza" className="brix-rail__avatar" />
           </button>
@@ -1037,16 +1039,26 @@ export default function App() {
                           </td>
                           <td><StatusBadge status={item.status} /></td>
                           <td>
-                            <button
-                              type="button"
-                              className={`brix-btn brix-btn--sm ${simItemId === item.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                              onClick={() => {
-                                setSimItemId(item.id);
-                                setSimShiftDays(0);
-                              }}
-                            >
-                              {simItemId === item.id ? "Active" : "Test"}
-                            </button>
+                            <div style={{ display: "flex", gap: 6 }}>
+                              <button
+                                type="button"
+                                className={`brix-btn brix-btn--sm ${simItemId === item.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                                onClick={() => {
+                                  setSimItemId(item.id);
+                                  setSimShiftDays(0);
+                                }}
+                              >
+                                {simItemId === item.id ? "Active" : "Test"}
+                              </button>
+                              <button
+                                type="button"
+                                className="brix-btn brix-btn--danger brix-btn--sm"
+                                aria-label={`Archive ${item.code}`}
+                                onClick={() => setDeleteTarget(item)}
+                              >
+                                <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -2158,6 +2170,100 @@ export default function App() {
                   Approve delivery
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Team, Workspace Settings & Help Drawer (Figma 810:19568 · 09/10/11) */}
+      {profileOpen && (
+        <div
+          className="brix-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Team and Workspace Settings"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setProfileOpen(false);
+          }}
+        >
+          <div className="brix-drawer">
+            <div className="brix-drawer__head">
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <img src="./profile-brian.jpg" alt="Brian Jess Ragaza" className="brix-rail__avatar" style={{ width: 40, height: 40 }} />
+                <div>
+                  <strong style={{ fontSize: 15 }}>Brian Jess Ragaza</strong>
+                  <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>Workspace Owner · Brix OS</div>
+                </div>
+              </div>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setProfileOpen(false)} aria-label="Close">
+                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />
+              </button>
+            </div>
+            <div className="brix-drawer__body">
+              <strong style={{ fontSize: 13 }}>Active Team Members (6 Campuses)</strong>
+              {[
+                { name: "Brian Jess Ragaza", role: "Owner · All Campuses", status: "on-track" },
+                { name: "M. Reyes", role: "Lead Procurement · DFW 11.034", status: "on-track" },
+                { name: "D. Patel", role: "Mechanical Engineer · DFW 11.034", status: "on-track" },
+                { name: "L. Chen", role: "Power Systems Lead · IAD 08.112", status: "on-track" }
+              ].map((m) => (
+                <div key={m.name} className="brix-inner-row" style={{ padding: "10px 12px" }}>
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: 13 }}>{m.name}</div>
+                    <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{m.role}</div>
+                  </div>
+                  <StatusBadge status={m.status} />
+                </div>
+              ))}
+
+              <strong style={{ fontSize: 13, marginTop: 8 }}>Workspace Preferences</strong>
+              <div className="brix-inner-row">
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>Theme Appearance</div>
+                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>Persisted across reloads ({theme})</div>
+                </div>
+                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={toggleTheme}>
+                  Switch to {theme === "dark" ? "Light" : "Dark"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Destructive Archive Confirmation Modal (Figma 810:19568 · 13) */}
+      {deleteTarget && (
+        <div
+          className="brix-drawer-backdrop"
+          style={{ justifyContent: "center", alignItems: "center", padding: 16 }}
+          role="alertdialog"
+          aria-modal="true"
+          aria-label={`Archive ${deleteTarget.code}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeleteTarget(null);
+          }}
+        >
+          <div className="brix-card" style={{ maxWidth: 420, width: "100%" }}>
+            <h3 className="brix-card__title">Archive {deleteTarget.code}?</h3>
+            <p className="brix-card__sub">
+              This removes <strong>{deleteTarget.name}</strong> ({deleteTarget.spec}) from the active P&amp;D Master Log
+              and records a soft-delete entry in the audit trail.
+            </p>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" autoFocus onClick={() => setDeleteTarget(null)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="brix-btn brix-btn--danger brix-btn--sm"
+                onClick={() => {
+                  setPdItems((prev) => prev.filter((it) => it.id !== deleteTarget.id));
+                  notify(`Archived ${deleteTarget.code} (logged to audit trail)`);
+                  setDeleteTarget(null);
+                }}
+              >
+                Archive {deleteTarget.code}
+              </button>
             </div>
           </div>
         </div>
