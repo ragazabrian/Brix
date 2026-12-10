@@ -57,6 +57,7 @@ import CampusMap from "./components/CampusMap.jsx";
 import ObsidianGraph from "./components/ObsidianGraph.jsx";
 import ExecutiveAnalytics from "./components/ExecutiveAnalytics.jsx";
 import EditableDatabase from "./components/EditableDatabase.jsx";
+import BrixLogin from "./components/BrixLogin.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -156,6 +157,7 @@ const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 const PAGE_SIZE = 25;
 const STORAGE_KEY = "brix_workspace_v1";
+const AUTH_STORAGE_KEY = "brix_auth_session_v1";
 
 const INITIAL_SITES = [
   { id: "dfw-11", name: "Dallas Hyperscale Campus", loc: "Irving, TX · Phase 2 of 3", stage: "Electrical rough-in", pct: 71, deliv: "6 deliveries today", gates: "Gates A, B, C open", pm: "Brian Ragaza", status: "on-track" },
@@ -229,6 +231,30 @@ export default function App() {
   const [projectId, setProjectId] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [toast, setToast] = useState("");
+  const [authSession, setAuthSession] = useState(() => {
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  function handleSignIn(session) {
+    setAuthSession(session);
+    try {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+    } catch { }
+    notify(`Signed in as ${session.name}`);
+  }
+
+  function handleSignOut() {
+    setProfileOpen(false);
+    setAuthSession(null);
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch { }
+  }
 
   // Hydrate persisted workspace changes
   const savedWs = useMemo(() => loadWorkspace(), []);
@@ -958,6 +984,16 @@ export default function App() {
     runs: String(runs.filter((r) => r.status === "waiting").length || runs.length),
     integrations: String(connectors.filter((c) => c.status === "connected").length)
   };
+
+  if (!authSession) {
+    return (
+      <BrixLogin
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onSignIn={handleSignIn}
+      />
+    );
+  }
 
   return (
     <div className={`brix-shell ${subnavOpen ? "" : "is-subnav-collapsed"} ${aiOpen ? "is-ai-docked" : ""}`}>
@@ -3387,6 +3423,15 @@ export default function App() {
                 </div>
                 <button type="button" className="brix-btn brix-btn--danger brix-btn--sm" onClick={resetDemoData}>
                   Reset demo data
+                </button>
+              </div>
+              <div className="brix-inner-row">
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>Account Session</div>
+                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>Signed in as {authSession?.email || "ragazabrian@gmail.com"}</div>
+                </div>
+                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={handleSignOut}>
+                  Sign out
                 </button>
               </div>
               <strong style={{ fontSize: 13, marginTop: 8 }}>Enterprise Security &amp; API Configuration</strong>
