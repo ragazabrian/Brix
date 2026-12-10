@@ -2391,3 +2391,33 @@ h6, .brix-h6 { font-size: var(--brix-h6-size); line-height: var(--brix-h6-lh); l
   font-size: var(--brix-p6-size) !important;
   line-height: var(--brix-p6-lh) !important;
 }
+
+
+/* ============================================================================
+   STRICT SINGLE-LINE GUARDRAIL FOR ALL BUTTONS, PILLS, BADGES & LABELS
+   ============================================================================ */
+.brix-btn,
+.brix-seg__btn,
+.brix-prov,
+.brix-status,
+.brix-monday-pill,
+.brix-code-peek,
+.brix-kbd-pill,
+.brix-field-label,
+.brix-table th,
+.bg-chip,
+.bg-badge {
+  white-space: nowrap !important;
+  flex-shrink: 0;
+}
+
+.brix-btn > span,
+.brix-status > span {
+  white-space: nowrap;
+}
+
+.brix-page-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
