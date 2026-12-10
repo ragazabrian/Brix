@@ -278,6 +278,15 @@ export default function App() {
           >
             <HugeiconsIcon icon={theme === "dark" ? Sun01Icon : Moon02Icon} size={19} strokeWidth={1.75} />
           </button>
+          <button
+            type="button"
+            className="brix-rail__btn brix-rail__avatar-btn"
+            aria-label="Brian Jess Ragaza"
+            data-tooltip="Brian Jess Ragaza"
+            onClick={() => notify("Signed in as Brian Jess Ragaza · Workspace Owner")}
+          >
+            <img src="./profile-brian.jpg" alt="Brian Jess Ragaza" className="brix-rail__avatar" />
+          </button>
         </div>
       </aside>
 

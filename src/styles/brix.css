@@ -209,8 +209,22 @@ body {
 .brix-rail__foot {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
+}
+
+.brix-rail__avatar-btn {
+  padding: 2px;
+  border-radius: 999px;
+}
+
+.brix-rail__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  object-fit: cover;
+  display: block;
+  border: 1.5px solid var(--brix-border-strong);
 }
 
 /* Main Floating Canvas */
@@ -776,6 +790,7 @@ body {
   }
   .brix-brand { margin-bottom: 0; }
   .brix-rail__nav { flex-direction: row; overflow-x: auto; }
+  .brix-rail__foot { flex-direction: row; }
   .brix-rail__btn::after { display: none; }
   .brix-main { border-radius: 0; border: none; }
   .brix-topbar { padding: 12px 16px; }
