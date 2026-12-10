@@ -6,6 +6,15 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
+const CAMPUS_PROFILES = [
+  { id: "dfw-11", short: "DFW 11.034", name: "DFW 11.034 · Dallas Hyperscale", spec: "148 MW · Dual-Hall GB200 Liquid-Cooled AI Campus · Irving, TX" },
+  { id: "iad-08", short: "IAD 08.112", name: "IAD 08.112 · Ashburn Critical Core", spec: "210 MW · Multi-Story Data Center Alley + Glass Atrium · Ashburn, VA" },
+  { id: "cmh-05", short: "CMH 05.019", name: "CMH 05.019 · Columbus AI Cluster", spec: "330 MW · Active Structural Steel & Dual Tower Cranes · New Albany, OH" },
+  { id: "phx-03", short: "PHX 03.008", name: "PHX 03.008 · Mesa Edge Facility", spec: "120 MW · Solar Carport Canopies & Desert Cooling Yard · Mesa, AZ" },
+  { id: "pdx-02", short: "PDX 02.041", name: "PDX 02.041 · Hillsboro Compute", spec: "180 MW · 345kV Hydro Substation Gantries & Free-Air Cooling · OR" },
+  { id: "slc-04", short: "SLC 04.012", name: "SLC 04.012 · Salt Lake Mega-Site", spec: "280 MW · 3-Hall Linear Mega-Campus & Extended CUP · West Jordan, UT" }
+];
+
 const PARTS = [
   {
     id: "hall-1",
@@ -210,14 +219,25 @@ function statusHex(status, mode) {
 export default function BuildingTwin3D({
   theme = "dark",
   compact = false,
+  campusId: controlledCampusId,
+  onCampusChange,
   onInspectZone,
   onAskAi,
-  title = "DFW 11.034 · 3D Building Readiness Twin",
-  subtitle = "Interactive 3D volumetric infographic linked to live OFCI packages, MEP X-Ray, and thermal load.",
+  title,
+  subtitle,
   onOpenFull,
   openFullLabel = "Open Full 3D Sites View →"
 }) {
   const mountRef = useRef(null);
+  const [internalCampusId, setInternalCampusId] = useState(controlledCampusId || "dfw-11");
+  const activeCampusId = controlledCampusId || internalCampusId;
+  const activeCampus = CAMPUS_PROFILES.find((c) => c.id === activeCampusId) || CAMPUS_PROFILES[0];
+
+  const handleSelectCampus = (id) => {
+    setInternalCampusId(id);
+    onCampusChange?.(id);
+  };
+
   const [viewMode, setViewMode] = useState("arch");
   const [explodePct, setExplodePct] = useState(0);
   const [insideMode, setInsideMode] = useState(false);
@@ -227,6 +247,7 @@ export default function BuildingTwin3D({
   const [layers, setLayers] = useState({ roof: true, shell: true, mep: true, interior: true, yard: true });
 
   const stateRef = useRef({
+    campusId: activeCampusId,
     viewMode: "arch",
     explodeTarget: 0,
     explodeCur: 0,
@@ -254,6 +275,7 @@ export default function BuildingTwin3D({
   });
 
   useEffect(() => {
+    stateRef.current.campusId = activeCampusId;
     stateRef.current.viewMode = viewMode;
     stateRef.current.explodeTarget = explodePct / 100;
     stateRef.current.insideMode = insideMode;
@@ -261,7 +283,7 @@ export default function BuildingTwin3D({
     stateRef.current.theme = theme;
     stateRef.current.selectedId = selectedPart?.id || PARTS[0].id;
     stateRef.current.layers = layers;
-  }, [viewMode, explodePct, insideMode, autoSpin, theme, selectedPart, layers]);
+  }, [activeCampusId, viewMode, explodePct, insideMode, autoSpin, theme, selectedPart, layers]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -635,6 +657,91 @@ export default function BuildingTwin3D({
     registerPart(craneBoom, "gate-b", "at-risk", 0xfbbf24, { keepColor: true });
     gateGroup.add(craneBoom);
 
+    // ==================== F. PROJECT-SPECIFIC 3D CAMPUS ARCHITECTURE VARIANTS ====================
+    const variantGroups = {
+      "iad-08": new THREE.Group(),
+      "cmh-05": new THREE.Group(),
+      "phx-03": new THREE.Group(),
+      "pdx-02": new THREE.Group(),
+      "slc-04": new THREE.Group()
+    };
+    Object.values(variantGroups).forEach((vg) => {
+      vg.visible = false;
+      root.add(vg);
+    });
+
+    // IAD 08.112 (Ashburn): 2nd-story stacked glass atrium wing + wooded perimeter canopy
+    const iadAtrium = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 3.1, 2.2),
+      new THREE.MeshPhysicalMaterial({ color: 0x1d4ed8, emissive: 0x2563eb, emissiveIntensity: 0.22, metalness: 0.15, roughness: 0.08, transmission: 0.55, clearcoat: 1.0 })
+    );
+    iadAtrium.position.set(0, 1.6, 0.9);
+    variantGroups["iad-08"].add(iadAtrium);
+    [-6.2, -5.8, -6.1, 6.2, 6.0, 5.8].forEach((tx, idx) => {
+      const tz = -3.8 + (idx % 3) * 2.4;
+      const canopy = new THREE.Mesh(
+        new THREE.ConeGeometry(0.65, 1.5, 8),
+        new THREE.MeshPhysicalMaterial({ color: 0x166534, roughness: 0.85, metalness: 0.05 })
+      );
+      canopy.position.set(tx, 0.95, tz);
+      variantGroups["iad-08"].add(canopy);
+    });
+
+    // CMH 05.019 (Columbus): Exposed structural steel frame + dual high-rise luffing tower cranes
+    const steelMat = new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.28 });
+    for (let sx = 0; sx < 4; sx += 1) {
+      for (let sz = 0; sz < 3; sz += 1) {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.2, 0.14), steelMat);
+        col.position.set(5.9 + sx * 0.72, 1.6, -3.5 + sz * 1.35);
+        variantGroups["cmh-05"].add(col);
+      }
+    }
+    [-5.8, 6.4].forEach((cx, idx) => {
+      const mast = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 6.2, 0.32),
+        new THREE.MeshPhysicalMaterial({ color: 0xf97316, metalness: 0.55, roughness: 0.3 })
+      );
+      mast.position.set(cx, 3.1, idx === 0 ? -0.4 : -2.6);
+      variantGroups["cmh-05"].add(mast);
+      const jib = new THREE.Mesh(
+        new THREE.BoxGeometry(4.8, 0.22, 0.24),
+        new THREE.MeshPhysicalMaterial({ color: 0xfb923c, metalness: 0.6, roughness: 0.28 })
+      );
+      jib.position.set(cx + (idx === 0 ? 1.4 : -1.4), 6.0, idx === 0 ? -0.4 : -2.6);
+      variantGroups["cmh-05"].add(jib);
+    });
+
+    // PHX 03.008 (Mesa): Angled photovoltaic solar carport arrays across desert yard
+    const solarMat = new THREE.MeshPhysicalMaterial({ color: 0x0f172a, emissive: 0x1e3a8a, emissiveIntensity: 0.25, metalness: 0.78, roughness: 0.14, clearcoat: 1.0 });
+    [-4.2, -1.4, 1.4, 4.2].forEach((px) => {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 1.4), solarMat);
+      panel.position.set(px, 1.25, 4.45);
+      panel.rotation.x = 0.26;
+      variantGroups["phx-03"].add(panel);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 10), steelMat);
+      post.position.set(px, 0.6, 4.45);
+      variantGroups["phx-03"].add(post);
+    });
+
+    // PDX 02.041 (Hillsboro): High-voltage 345kV hydro-grid transmission gantry towers
+    [0.6, 3.1].forEach((gx) => {
+      const towerL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.1, 0.16), steelMat);
+      towerL.position.set(gx, 2.05, 4.2);
+      const towerR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.1, 0.16), steelMat);
+      towerR.position.set(gx, 2.05, 1.2);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 3.2), steelMat);
+      beam.position.set(gx, 3.9, 2.7);
+      variantGroups["pdx-02"].add(towerL, towerR, beam);
+    });
+
+    // SLC 04.012 (Salt Lake): Expanded 3rd linear compute hall wing on west flank
+    const slcHall = new THREE.Mesh(
+      new THREE.BoxGeometry(2.8, 2.38, 3.9),
+      new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, metalness: 0.35, roughness: 0.38, clearcoat: 0.25 })
+    );
+    slcHall.position.set(-7.1, 1.24, -2.1);
+    variantGroups["slc-04"].add(slcHall);
+
     // Raycaster & Smooth Controls
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -817,6 +924,11 @@ export default function BuildingTwin3D({
         }
       });
 
+      // Toggle project-specific 3D campus architecture instantly
+      Object.entries(variantGroups).forEach(([cid, grp]) => {
+        grp.visible = st.campusId === cid;
+      });
+
       renderer.render(scene, camera);
       animId = requestAnimationFrame(animate);
     };
@@ -868,8 +980,8 @@ export default function BuildingTwin3D({
         <div className="brix-3d-hud-top">
           <div className="brix-3d-hud-bar">
             <div className="brix-3d-hud-title">
-              <strong>{title}</strong>
-              {subtitle && <span>{subtitle}</span>}
+              <strong>{title || activeCampus.name}</strong>
+              <span>{subtitle || activeCampus.spec}</span>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
               {onOpenFull && (
@@ -888,6 +1000,20 @@ export default function BuildingTwin3D({
           </div>
 
           <div className="brix-3d-hud-controls">
+            {/* Project / Campus 3D Architecture Switcher */}
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap", alignItems: "center" }}>
+              {CAMPUS_PROFILES.map((cp) => (
+                <button
+                  key={cp.id}
+                  type="button"
+                  className={`brix-btn brix-btn--sm ${activeCampusId === cp.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                  style={{ fontSize: 11, minHeight: 24, padding: "0 8px" }}
+                  onClick={() => handleSelectCampus(cp.id)}
+                >
+                  {cp.short}
+                </button>
+              ))}
+            </div>
             <div style={{ display: "flex", gap: 5, flexWrap: "wrap", alignItems: "center" }}>
               {[
                 { id: "arch", label: "Studio PBR" },

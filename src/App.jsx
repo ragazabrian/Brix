@@ -304,6 +304,7 @@ export default function App() {
   const [savedTemplates, setSavedTemplates] = useState(() => savedWs.savedTemplates || []);
 
   const [sitesList, setSitesList] = useState(() => savedWs.sitesList || INITIAL_SITES);
+  const [active3dCampusId, setActive3dCampusId] = useState("dfw-11");
   const [addSiteOpen, setAddSiteOpen] = useState(false);
   const [newSite, setNewSite] = useState({ name: "", loc: "", stage: "Site prep & earthwork", pm: "Brian Ragaza" });
 
@@ -1534,8 +1535,8 @@ export default function App() {
                 <BuildingTwin3D
                   theme={theme}
                   compact
-                  title="DFW 11.034 · 3D Building Readiness Twin"
-                  subtitle="Interactive 3D volumetric infographic linked to live OFCI packages, MEP X-Ray, and thermal load."
+                  campusId={active3dCampusId}
+                  onCampusChange={setActive3dCampusId}
                   onOpenFull={() => setPage("sites")}
                   openFullLabel="Open Full 3D Sites View →"
                   onInspectZone={(code) => {
@@ -2206,8 +2207,8 @@ export default function App() {
               <section className="brix-card brix-card--3d-bleed">
                 <BuildingTwin3D
                   theme={theme}
-                  title="3D Hyperscale Building Digital Twin · DFW 11.034"
-                  subtitle="Orbit 360°, switch Studio PBR / MEP X-Ray / Thermal modes, explode roof chiller deck, and click any 3D zone."
+                  campusId={active3dCampusId}
+                  onCampusChange={setActive3dCampusId}
                   onInspectZone={(code) => {
                     setSearchQuery(code);
                     setPdPage(1);
@@ -2293,18 +2294,32 @@ export default function App() {
                       <span>{site.gates}</span>
                       <span>PM · {site.pm}</span>
                     </div>
-                    <button
-                      type="button"
-                      className="brix-btn brix-btn--ghost brix-btn--sm"
-                      style={{ marginTop: "auto" }}
-                      onClick={() => {
-                        setProjectId(site.id);
-                        setPdPage(1);
-                        setPage("supply-chain");
-                      }}
-                    >
-                      Open site
-                    </button>
+                    <div style={{ display: "flex", gap: 6, marginTop: "auto" }}>
+                      <button
+                        type="button"
+                        className={`brix-btn brix-btn--sm ${active3dCampusId === site.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                        style={{ flex: 1 }}
+                        onClick={() => {
+                          setActive3dCampusId(site.id);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                          notify(`Loaded 3D Campus Twin for ${site.name}`);
+                        }}
+                      >
+                        View 3D Twin
+                      </button>
+                      <button
+                        type="button"
+                        className="brix-btn brix-btn--ghost brix-btn--sm"
+                        style={{ flex: 1 }}
+                        onClick={() => {
+                          setProjectId(site.id);
+                          setPdPage(1);
+                          setPage("supply-chain");
+                        }}
+                      >
+                        Open Packages
+                      </button>
+                    </div>
                   </article>
                   );
                 })}
