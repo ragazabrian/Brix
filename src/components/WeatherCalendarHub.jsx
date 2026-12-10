@@ -11,6 +11,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { BRIX_SPRING } from "../utils/brixMotion.js";
 import IosWeatherIcon from "./IosWeatherIcon.jsx";
+import WeatherSkyBackdrop from "./WeatherSkyBackdrop.jsx";
 
 const CAL_KEY = "brix_ops_calendar_v1";
 
@@ -207,10 +208,23 @@ export default function WeatherCalendarHub({ onNotify }) {
   const dayEvents = events.filter((e) => e.date === selectedDate);
   const dayHolidays = filteredHolidays.filter((h) => h.date === selectedDate);
 
+  const liveSky = activeW.live
+    ? activeW.icon === "rain"
+      ? "rain"
+      : activeW.icon === "storm"
+        ? "storm"
+        : activeW.icon === "snow"
+          ? "snow"
+          : activeW.icon === "partly-cloudy" || activeW.icon === "fog"
+            ? "partly-cloudy"
+            : activeCampus.sky
+    : activeCampus.sky;
+
   return (
     <section className="brix-section-stack">
       {/* ===================== 1. Brix Atmospheric LIQUID GLASS WEATHER ===================== */}
-      <div className={`brix-ios27-weather brix-ios27-weather--${activeCampus.sky}`}>
+      <div className={`brix-ios27-weather brix-ios27-weather--${liveSky}`}>
+        <WeatherSkyBackdrop sky={liveSky} />
         {/* Campus Selector Glass Pills */}
         <div className="brix-ios27-weather__pills">
           {CAMPUSES.map((c) => {

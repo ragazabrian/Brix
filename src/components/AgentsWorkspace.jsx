@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { BRIX_SPRING, STAGGER_CARD, STAGGER_CONTAINER } from "../utils/brixMotion.js";
 import IosWeatherIcon from "./IosWeatherIcon.jsx";
+import WeatherSkyBackdrop from "./WeatherSkyBackdrop.jsx";
 import BuildingTwin3D from "./BuildingTwin3D.jsx";
 import {
   Add01Icon,
@@ -402,7 +403,8 @@ export default function AgentsWorkspace({
           role="button"
           tabIndex={0}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <WeatherSkyBackdrop sky="sun" compact />
+          <div style={{ position: "relative", zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
               <div style={{ fontSize: 13, fontWeight: 500 }}>Irving, TX · DFW</div>
               <div className="tabular" style={{ fontSize: 44, fontWeight: 300, lineHeight: 1.04, letterSpacing: "-0.04em", marginTop: 2 }}>68°</div>
@@ -413,7 +415,7 @@ export default function AgentsWorkspace({
               <span className="tabular" style={{ fontSize: 11, opacity: 0.78 }}>H:74° L:52° · 11 mph</span>
             </div>
           </div>
-          <div className="brix-widget-weather__strip">
+          <div className="brix-widget-weather__strip" style={{ position: "relative", zIndex: 2 }}>
             {[
               { t: "Now", icon: "sun", deg: "68°" },
               { t: "10AM", icon: "sun", deg: "70°" },
