@@ -1247,11 +1247,16 @@ export default function App() {
           {/* ======================== 1. HOME (EXECUTIVE COMMAND WORKSPACE) ======================== */}
           {page === "home" && (
             <>
-              {/* Compact Executive Greeting Row (Zero Bloated Hero Box) */}
+              {/* Apple-Inspired Two-Line Executive Greeting */}
               <div className="brix-welcome-bar">
-                <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                  <h2 className="brix-h1" style={{ fontSize: 22 }}>Welcome, Brian</h2>
-                  <span className="brix-prov brix-prov--observed">{criticalCount} Critical · {pendingDiffs} Vendor Diffs</span>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <h1 className="brix-greeting__title">
+                    <span className="brix-greeting__line1">Good morning, Brian.</span>
+                    <span className="brix-greeting__line2">Here is what needs your decision.</span>
+                  </h1>
+                  <div>
+                    <span className="brix-prov brix-prov--observed">{criticalCount} Critical · {pendingDiffs} Vendor Diffs</span>
+                  </div>
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                   <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCmdOpen(true)}>
