@@ -10162,3 +10162,131 @@ body,
     padding: 18px !important;
   }
 }
+
+
+/* ==========================================================================
+   Silky-Smooth Apple Hover Choreography (Unified 0.22, 1, 0.36, 1 Spring Curve)
+   Zero Shadow Blowout · GPU-Accelerated · Touch & Reduced-Motion Safe
+   ========================================================================== */
+:root {
+  --brix-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brix-btn,
+.brix-seg__btn,
+.brix-rail__btn,
+.brix-subnav__item,
+.brix-hscroll-btn,
+.brix-ios27-pill,
+.brix-color-block,
+.brix-breadcrumb__btn,
+.brix-breadcrumb__scope,
+.brix-breadcrumb__navbtn,
+.brix-breadcrumb__menu-item,
+.brix-channels-item,
+.brix-peek-chip,
+.brix-peek-pt,
+.brix-peek-action-link {
+  transition:
+    transform 0.24s var(--brix-ease-smooth),
+    background-color 0.22s var(--brix-ease-smooth),
+    color 0.2s var(--brix-ease-smooth),
+    opacity 0.2s var(--brix-ease-smooth),
+    filter 0.22s var(--brix-ease-smooth);
+}
+
+.brix-card,
+.brix-hcard,
+.brix-site-card,
+.brix-kanban-card,
+.brix-ios27-glass-card,
+.brix-inner-row,
+.brix-sprint-row,
+.brix-hcard-row,
+.brix-agent-knowledge-row,
+.brix-agent-task-row,
+.brix-peek-subitem,
+.brix-peek-file-card,
+.brix-peek-update-card,
+.brix-widget-weather__metric {
+  transition:
+    transform 0.28s var(--brix-ease-smooth),
+    background-color 0.24s var(--brix-ease-smooth),
+    filter 0.24s var(--brix-ease-smooth),
+    opacity 0.22s var(--brix-ease-smooth);
+}
+
+@media (hover: hover) {
+  .brix-btn:hover:not(:disabled),
+  .brix-ios27-pill:hover,
+  .brix-hscroll-btn:hover,
+  .brix-breadcrumb__scope:hover,
+  .brix-breadcrumb__navbtn:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+  }
+
+  .brix-btn:active:not(:disabled),
+  .brix-seg__btn:active,
+  .brix-ios27-pill:active,
+  .brix-hscroll-btn:active,
+  .brix-color-block:active {
+    transform: scale(0.975);
+  }
+
+  .brix-hcard:hover,
+  .brix-site-card:hover,
+  .brix-kanban-card:hover,
+  .brix-peek-file-card:hover {
+    transform: translateY(-3px) scale(1.005);
+  }
+
+  .brix-ios27-glass-card:hover,
+  .brix-widget-weather__metric:hover {
+    transform: translateY(-2px);
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .brix-sprint-row:hover,
+  .brix-hcard-row:hover,
+  .brix-agent-knowledge-row:hover,
+  .brix-agent-task-row:hover,
+  .brix-peek-subitem:hover,
+  .brix-channels-item:hover,
+  .brix-subnav__item:hover,
+  .brix-breadcrumb__menu-item:hover {
+    transform: translateX(2px);
+  }
+
+  .brix-color-block:hover {
+    transform: scale(1.035);
+    filter: brightness(1.08);
+  }
+
+  .brix-rail__btn:hover {
+    transform: scale(1.06);
+  }
+
+  .brix-rail__btn:active {
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brix-btn,
+  .brix-seg__btn,
+  .brix-rail__btn,
+  .brix-subnav__item,
+  .brix-hscroll-btn,
+  .brix-ios27-pill,
+  .brix-color-block,
+  .brix-card,
+  .brix-hcard,
+  .brix-site-card,
+  .brix-kanban-card,
+  .brix-sprint-row,
+  .brix-hcard-row,
+  .brix-inner-row {
+    transition: none !important;
+    transform: none !important;
+  }
+}
