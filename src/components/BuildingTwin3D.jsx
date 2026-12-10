@@ -657,8 +657,9 @@ export default function BuildingTwin3D({
     registerPart(craneBoom, "gate-b", "at-risk", 0xfbbf24, { keepColor: true });
     gateGroup.add(craneBoom);
 
-    // ==================== F. PROJECT-SPECIFIC 3D CAMPUS ARCHITECTURE VARIANTS ====================
+    // ==================== F. PROJECT-SPECIFIC 3D CAMPUS ARCHITECTURE & SITE ENVIRONMENTS ====================
     const variantGroups = {
+      "dfw-11": new THREE.Group(),
       "iad-08": new THREE.Group(),
       "cmh-05": new THREE.Group(),
       "phx-03": new THREE.Group(),
@@ -670,77 +671,205 @@ export default function BuildingTwin3D({
       scene.add(vg);
     });
 
-    // IAD 08.112 (Ashburn): 2nd-story stacked glass atrium wing + wooded perimeter canopy
-    const iadAtrium = new THREE.Mesh(
-      new THREE.BoxGeometry(2.6, 3.1, 2.2),
-      new THREE.MeshPhysicalMaterial({ color: 0x1d4ed8, emissive: 0x2563eb, emissiveIntensity: 0.22, metalness: 0.15, roughness: 0.08, transmission: 0.55, clearcoat: 1.0 })
-    );
-    iadAtrium.position.set(0, 1.6, 0.9);
-    variantGroups["iad-08"].add(iadAtrium);
-    [-6.2, -5.8, -6.1, 6.2, 6.0, 5.8].forEach((tx, idx) => {
-      const tz = -3.8 + (idx % 3) * 2.4;
-      const canopy = new THREE.Mesh(
-        new THREE.ConeGeometry(0.65, 1.5, 8),
-        new THREE.MeshPhysicalMaterial({ color: 0x166534, roughness: 0.85, metalness: 0.05 })
-      );
-      canopy.position.set(tx, 0.95, tz);
-      variantGroups["iad-08"].add(canopy);
-    });
-
-    // CMH 05.019 (Columbus): Exposed structural steel frame + dual high-rise luffing tower cranes
     const steelMat = new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.28 });
+    const concreteMat = new THREE.MeshPhysicalMaterial({ color: 0xd6d3d1, roughness: 0.72, metalness: 0.08 });
+    const trunkMat = new THREE.MeshPhysicalMaterial({ color: 0x5c4033, roughness: 0.9, metalness: 0.02 });
+    const animatedCranes = [];
+
+    // 1. DFW 11.034 (Dallas / Irving, TX): Thermal buffer tanks, overhead busway bridge & perimeter security bollards
+    [-6.9, -6.9].forEach((tx, idx) => {
+      const tank = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.72, 0.72, 2.35, 24),
+        new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, metalness: 0.65, roughness: 0.22, clearcoat: 0.45 })
+      );
+      tank.position.set(tx, 1.18, -3.1 + idx * 1.9);
+      tank.castShadow = true;
+      variantGroups["dfw-11"].add(tank);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.1, 24), steelMat);
+      cap.position.set(tx, 2.38, -3.1 + idx * 1.9);
+      variantGroups["dfw-11"].add(cap);
+    });
+    const dfwBridge = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 0.48, 0.95),
+      new THREE.MeshPhysicalMaterial({ color: 0x2563eb, emissive: 0x1d4ed8, emissiveIntensity: 0.25, metalness: 0.5, roughness: 0.25 })
+    );
+    dfwBridge.position.set(-5.8, 1.95, -2.15);
+    variantGroups["dfw-11"].add(dfwBridge);
+    for (let b = -5; b <= 5; b += 1) {
+      const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 10), steelMat);
+      bollard.position.set(b * 1.5, 0.21, 5.8);
+      variantGroups["dfw-11"].add(bollard);
+    }
+
+    // 2. IAD 08.112 (Ashburn, VA · Data Center Alley): 2-story glass atrium, skybridge, architectural fins & Loudoun forest
+    const iadGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x1d4ed8, emissive: 0x2563eb, emissiveIntensity: 0.24, metalness: 0.12, roughness: 0.06, transmission: 0.58, clearcoat: 1.0 });
+    const iadAtrium = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.6, 2.4), iadGlassMat);
+    iadAtrium.position.set(0, 1.8, 0.85);
+    iadAtrium.castShadow = true;
+    variantGroups["iad-08"].add(iadAtrium);
+    const iadSkybridge = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.78, 0.92), iadGlassMat);
+    iadSkybridge.position.set(0, 2.95, -1.35);
+    variantGroups["iad-08"].add(iadSkybridge);
+    for (let f = -1.4; f <= 1.4; f += 0.45) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.65, 0.22), steelMat);
+      fin.position.set(f, 1.82, 2.08);
+      variantGroups["iad-08"].add(fin);
+    }
+    const iadLawn = new THREE.Mesh(
+      new THREE.RingGeometry(8.6, 11.4, 48),
+      new THREE.MeshPhysicalMaterial({ color: 0x15803d, roughness: 0.92, metalness: 0.02, side: THREE.DoubleSide })
+    );
+    iadLawn.rotation.x = -Math.PI / 2;
+    iadLawn.position.y = 0.02;
+    variantGroups["iad-08"].add(iadLawn);
+    for (let i = 0; i < 16; i += 1) {
+      const ang = (i / 16) * Math.PI * 2;
+      const rad = 9.4 + (i % 3) * 0.55;
+      const tx = Math.cos(ang) * rad;
+      const tz = Math.sin(ang) * rad;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.7, 8), trunkMat);
+      trunk.position.set(tx, 0.35, tz);
+      const canopy = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.62 + (i % 2) * 0.18, 0),
+        new THREE.MeshPhysicalMaterial({ color: i % 2 === 0 ? 0x166534 : 0x15803d, roughness: 0.85 })
+      );
+      canopy.position.set(tx, 1.05, tz);
+      variantGroups["iad-08"].add(trunk, canopy);
+    }
+
+    // 3. CMH 05.019 (New Albany / Columbus, OH): Full structural steel skeleton wing + dual animated tower cranes + trailers
     for (let sx = 0; sx < 4; sx += 1) {
       for (let sz = 0; sz < 3; sz += 1) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.2, 0.14), steelMat);
-        col.position.set(5.9 + sx * 0.72, 1.6, -3.5 + sz * 1.35);
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.15, 3.4, 0.15), steelMat);
+        col.position.set(5.9 + sx * 0.85, 1.7, -3.6 + sz * 1.45);
         variantGroups["cmh-05"].add(col);
       }
+      const girder = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 3.05), steelMat);
+      girder.position.set(5.9 + sx * 0.85, 3.35, -2.15);
+      variantGroups["cmh-05"].add(girder);
     }
-    [-5.8, 6.4].forEach((cx, idx) => {
+    for (let sz = 0; sz < 3; sz += 1) {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.16, 0.14), steelMat);
+      beam.position.set(7.18, 3.35, -3.6 + sz * 1.45);
+      variantGroups["cmh-05"].add(beam);
+      const midBeam = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.12, 0.12), steelMat);
+      midBeam.position.set(7.18, 1.8, -3.6 + sz * 1.45);
+      variantGroups["cmh-05"].add(midBeam);
+    }
+    [-6.2, 6.8].forEach((cx, idx) => {
       const mast = new THREE.Mesh(
-        new THREE.BoxGeometry(0.32, 6.2, 0.32),
-        new THREE.MeshPhysicalMaterial({ color: 0xf97316, metalness: 0.55, roughness: 0.3 })
+        new THREE.BoxGeometry(0.36, 6.6, 0.36),
+        new THREE.MeshPhysicalMaterial({ color: 0xf97316, metalness: 0.55, roughness: 0.28 })
       );
-      mast.position.set(cx, 3.1, idx === 0 ? -0.4 : -2.6);
+      mast.position.set(cx, 3.3, idx === 0 ? -0.4 : -2.6);
       variantGroups["cmh-05"].add(mast);
+
+      const jibPivot = new THREE.Group();
+      jibPivot.position.set(cx, 6.45, idx === 0 ? -0.4 : -2.6);
       const jib = new THREE.Mesh(
-        new THREE.BoxGeometry(4.8, 0.22, 0.24),
-        new THREE.MeshPhysicalMaterial({ color: 0xfb923c, metalness: 0.6, roughness: 0.28 })
+        new THREE.BoxGeometry(5.6, 0.24, 0.26),
+        new THREE.MeshPhysicalMaterial({ color: 0xfb923c, metalness: 0.6, roughness: 0.26 })
       );
-      jib.position.set(cx + (idx === 0 ? 1.4 : -1.4), 6.0, idx === 0 ? -0.4 : -2.6);
-      variantGroups["cmh-05"].add(jib);
+      jib.position.x = 1.4;
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 0.55), concreteMat);
+      counter.position.x = -1.45;
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.48), iadGlassMat);
+      cab.position.set(0.35, -0.32, 0.28);
+      jibPivot.add(jib, counter, cab);
+      variantGroups["cmh-05"].add(jibPivot);
+      animatedCranes.push({ pivot: jibPivot, base: idx === 0 ? 0.3 : 2.6, amp: 0.45, speed: 0.32 + idx * 0.11 });
     });
 
-    // PHX 03.008 (Mesa): Angled photovoltaic solar carport arrays across desert yard
-    const solarMat = new THREE.MeshPhysicalMaterial({ color: 0x0f172a, emissive: 0x1e3a8a, emissiveIntensity: 0.25, metalness: 0.78, roughness: 0.14, clearcoat: 1.0 });
-    [-4.2, -1.4, 1.4, 4.2].forEach((px) => {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 1.4), solarMat);
-      panel.position.set(px, 1.25, 4.45);
-      panel.rotation.x = 0.26;
-      variantGroups["phx-03"].add(panel);
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 10), steelMat);
-      post.position.set(px, 0.6, 4.45);
-      variantGroups["phx-03"].add(post);
+    // 4. PHX 03.008 (Mesa, AZ · Sonoran Desert): Photovoltaic solar carports, evaporative cooling towers & desert boulders
+    const solarMat = new THREE.MeshPhysicalMaterial({ color: 0x0c1e4a, emissive: 0x1d4ed8, emissiveIntensity: 0.32, metalness: 0.85, roughness: 0.1, clearcoat: 1.0 });
+    [-4.6, -1.6, 1.6, 4.6].forEach((px) => {
+      [4.7, 6.7].forEach((pz) => {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.08, 1.5), solarMat);
+        panel.position.set(px, 1.32, pz);
+        panel.rotation.x = 0.26;
+        panel.castShadow = true;
+        variantGroups["phx-03"].add(panel);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.25, 10), steelMat);
+        post.position.set(px, 0.62, pz);
+        variantGroups["phx-03"].add(post);
+      });
+    });
+    [-7.2, -7.2].forEach((tx, idx) => {
+      const tower = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.88, 1.15, 2.5, 24),
+        new THREE.MeshPhysicalMaterial({ color: 0xe7e5e4, roughness: 0.55, metalness: 0.15 })
+      );
+      tower.position.set(tx, 1.25, -3.2 + idx * 2.5);
+      variantGroups["phx-03"].add(tower);
+    });
+    const desertMat = new THREE.MeshPhysicalMaterial({ color: 0xb45309, roughness: 0.9, metalness: 0.04 });
+    [[-8.5, 3.2], [8.4, 2.5], [7.8, -5.2], [-8.1, -5.6]].forEach(([bx, bz], idx) => {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 + (idx % 2) * 0.25, 0), desertMat);
+      rock.scale.set(1.4, 0.65, 1.1);
+      rock.position.set(bx, 0.25, bz);
+      variantGroups["phx-03"].add(rock);
     });
 
-    // PDX 02.041 (Hillsboro): High-voltage 345kV hydro-grid transmission gantry towers
-    [0.6, 3.1].forEach((gx) => {
-      const towerL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.1, 0.16), steelMat);
-      towerL.position.set(gx, 2.05, 4.2);
-      const towerR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.1, 0.16), steelMat);
-      towerR.position.set(gx, 2.05, 1.2);
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 3.2), steelMat);
-      beam.position.set(gx, 3.9, 2.7);
+    // 5. PDX 02.041 (Hillsboro, OR · Pacific Northwest Hydro): 345kV gantries, Douglas firs & mass-timber admin wing
+    [0.4, 3.2].forEach((gx) => {
+      const towerL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.6, 0.2), steelMat);
+      towerL.position.set(gx, 2.3, 5.2);
+      const towerR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.6, 0.2), steelMat);
+      towerR.position.set(gx, 2.3, 1.4);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 4.1), steelMat);
+      beam.position.set(gx, 4.35, 3.3);
       variantGroups["pdx-02"].add(towerL, towerR, beam);
     });
-
-    // SLC 04.012 (Salt Lake): Expanded 3rd linear compute hall wing on west flank
-    const slcHall = new THREE.Mesh(
-      new THREE.BoxGeometry(2.8, 2.38, 3.9),
-      new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, metalness: 0.35, roughness: 0.38, clearcoat: 0.25 })
+    [2.1, 3.3, 4.5].forEach((cz) => {
+      const cable = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.025, 0.025, 2.9, 8),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      cable.rotation.z = Math.PI / 2;
+      cable.position.set(1.8, 4.25, cz);
+      variantGroups["pdx-02"].add(cable);
+    });
+    const timberWing = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 1.65, 2.1),
+      new THREE.MeshPhysicalMaterial({ color: 0x92400e, roughness: 0.62, metalness: 0.08 })
     );
-    slcHall.position.set(-7.1, 1.24, -2.1);
+    timberWing.position.set(-7.1, 0.85, 0.8);
+    variantGroups["pdx-02"].add(timberWing);
+    for (let i = 0; i < 14; i += 1) {
+      const ang = -Math.PI * 0.85 + (i / 13) * Math.PI * 1.1;
+      const rad = 9.2 + (i % 2) * 0.9;
+      const fx = Math.cos(ang) * rad;
+      const fz = Math.sin(ang) * rad;
+      const fir = new THREE.Mesh(
+        new THREE.ConeGeometry(0.55, 2.6 + (i % 3) * 0.45, 7),
+        new THREE.MeshPhysicalMaterial({ color: 0x064e3b, roughness: 0.88 })
+      );
+      fir.position.set(fx, 1.4, fz);
+      variantGroups["pdx-02"].add(fir);
+    }
+
+    // 6. SLC 04.012 (West Jordan / Salt Lake, UT): 3-Hall Mega-Wing + Wasatch snow-capped mountain ridge backdrop
+    const slcHall = new THREE.Mesh(
+      new THREE.BoxGeometry(3.1, 2.42, 4.2),
+      new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, metalness: 0.38, roughness: 0.34, clearcoat: 0.3 })
+    );
+    slcHall.position.set(-7.3, 1.24, -2.1);
+    slcHall.castShadow = true;
     variantGroups["slc-04"].add(slcHall);
+    [-6.6, -3.2, 0.4, 3.8, 6.8].forEach((mx, idx) => {
+      const h = 3.2 + (idx % 3) * 1.15;
+      const peak = new THREE.Mesh(
+        new THREE.ConeGeometry(2.3 + (idx % 2) * 0.6, h, 5),
+        new THREE.MeshPhysicalMaterial({ color: 0x64748b, roughness: 0.82, metalness: 0.08 })
+      );
+      peak.position.set(mx, h / 2 - 0.1, -8.2 - (idx % 2) * 0.7);
+      const snowCap = new THREE.Mesh(
+        new THREE.ConeGeometry(0.95, h * 0.36, 5),
+        new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.45, metalness: 0.05 })
+      );
+      snowCap.position.set(mx, h * 0.82 - 0.1, -8.2 - (idx % 2) * 0.7);
+      variantGroups["slc-04"].add(peak, snowCap);
+    });
 
     // Raycaster & Smooth Controls
     const raycaster = new THREE.Raycaster();
@@ -895,13 +1024,24 @@ export default function BuildingTwin3D({
       }
 
       fanMeshes.forEach((b, i) => { b.rotation.y += 0.18 + (i % 3) * 0.03; });
+      animatedCranes.forEach((cr) => {
+        cr.pivot.rotation.y = cr.base + Math.sin(tick * cr.speed) * cr.amp;
+      });
       ledMeshes.forEach((l) => {
         l.mesh.visible = Math.sin(tick * 3.2 + l.phase) > -0.65;
       });
 
       const isLight = st.theme === "light";
-      plinthMat.color.setHex(isLight ? 0xe5e9f2 : 0x12161f);
-      hemiLight.intensity = isLight ? 1.05 : 0.72;
+      const campusPlinthHex = {
+        "dfw-11": isLight ? 0xe6e3dc : 0x16181f,
+        "iad-08": isLight ? 0xdfe8e2 : 0x101815,
+        "cmh-05": isLight ? 0xe7dfd6 : 0x1a1715,
+        "phx-03": isLight ? 0xead8c5 : 0x261d17,
+        "pdx-02": isLight ? 0xdbe5e1 : 0x0f181a,
+        "slc-04": isLight ? 0xe4e8ee : 0x151821
+      };
+      plinthMat.color.setHex(campusPlinthHex[st.campusId] || (isLight ? 0xe5e9f2 : 0x12161f));
+      hemiLight.intensity = isLight ? 1.08 : 0.78;
 
       const isXray = st.viewMode === "xray";
       partMaterials.forEach((pm) => {
