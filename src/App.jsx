@@ -65,6 +65,7 @@ import InteractiveInfographics from "./components/InteractiveInfographics.jsx";
 import BrixStudioDocs from "./components/BrixStudioDocs.jsx";
 import BrixCommunicationsHub from "./components/BrixCommunicationsHub.jsx";
 import DashboardBuilder from "./components/DashboardBuilder.jsx";
+import IndustryCommandSuite from "./components/IndustryCommandSuite.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -97,6 +98,7 @@ const NAV_GROUPS = [
     items: [
       { id: "home", label: "Overview" },
       { id: "sites", label: "Sites & 3D Twin", badge: "6" },
+      { id: "industry-suite", label: "Command Suite", badge: "4-in-1" },
       { id: "dash-builder", label: "Dashboard Builder", badge: "AI" },
       { id: "studio-docs", label: "Docs & Vault", badge: "New" },
       { id: "comms-hub", label: "Messenger & Apps", badge: "Live" },
@@ -3049,6 +3051,10 @@ export default function App() {
           {page === "presentations" && <PresentationsView onDownload={downloadFile} onNotify={notify} />}
           {page === "commissioning" && <CommissioningView onNotify={notify} />}
           {page === "evals" && <AiEvalsView onNotify={notify} />}
+          {page === "industry-suite" && (
+            <IndustryCommandSuite onNotify={notify} onAskAi={handleSendAi} />
+          )}
+
           {page === "dash-builder" && (
             <DashboardBuilder onNotify={notify} />
           )}
