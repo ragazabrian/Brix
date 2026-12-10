@@ -169,4 +169,10 @@ describe("Brix Production QA Gates", () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it("verifies BuildingTwin3D attaches Three.js variant groups to scene, never DOM root", () => {
+    const twinSource = fs.readFileSync(path.join(srcRoot, "components", "BuildingTwin3D.jsx"), "utf8");
+    expect(twinSource).not.toContain("root.add(");
+    expect(twinSource).toContain("scene.add(vg)");
+  });
 });

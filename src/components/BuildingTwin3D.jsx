@@ -667,7 +667,7 @@ export default function BuildingTwin3D({
     };
     Object.values(variantGroups).forEach((vg) => {
       vg.visible = false;
-      root.add(vg);
+      scene.add(vg);
     });
 
     // IAD 08.112 (Ashburn): 2nd-story stacked glass atrium wing + wooded perimeter canopy
