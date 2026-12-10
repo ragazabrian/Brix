@@ -807,8 +807,8 @@ export default function EditableDatabase({
                     COUNT: <strong>{filteredCount.toLocaleString()}</strong> · CRITICAL: <strong>{summaryStats.critPct}%</strong>
                   </td>
                   <td className="tabular" style={{ fontSize: 12 }}>AVG FLOAT</td>
-                  <td className="tabular" style={{ fontWeight: 700, fontSize: 12.5 }}>{summaryStats.avgFloat}d</td>
-                  <td className="tabular" style={{ fontWeight: 700, fontSize: 12.5, color: "var(--brix-accent)" }}>
+                  <td className="tabular" style={{ fontWeight: 500, fontSize: 12.5 }}>{summaryStats.avgFloat}d</td>
+                  <td className="tabular" style={{ fontWeight: 500, fontSize: 12.5, color: "var(--brix-accent)" }}>
                     {formatMoney(summaryStats.totalVal)}
                   </td>
                   <td colSpan={2 + customColumns.length} style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>
@@ -899,7 +899,7 @@ export default function EditableDatabase({
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
                         <span className="brix-prov tabular">{card.code}</span>
-                        <span className="tabular" style={{ fontSize: 11.5, fontWeight: 700, color: col.color }}>
+                        <span className="tabular" style={{ fontSize: 11.5, fontWeight: 500, color: col.color }}>
                           {card.floatDays > 0 ? `+${card.floatDays}d` : `${card.floatDays}d`}
                         </span>
                       </div>

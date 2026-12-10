@@ -148,7 +148,7 @@ export default function IndustryCommandSuite({ onNotify, onAskAi }) {
                       <strong style={{ fontSize: 14 }}>{h.name}</strong>
                       <span className={`brix-status brix-status--${h.status === "Normal" ? "on-track" : "at-risk"}`}>{h.status}</span>
                     </div>
-                    <div className="tabular" style={{ fontSize: 24, fontWeight: 700 }}>
+                    <div className="tabular" style={{ fontSize: 24, fontWeight: 500 }}>
                       {h.mwLoad} <span style={{ fontSize: 13, fontWeight: 500, color: "var(--brix-muted)" }}>/ {h.mwCap} MW ({pct}%)</span>
                     </div>
                     <div className="brix-bar-track">

@@ -520,7 +520,7 @@ export default function BrixStudioDocs({ onNotify, onAskAi }) {
                       const val = e.target.value;
                       setDocs((prev) => prev.map((d) => (d.id === activeDoc.id ? { ...d, title: val, updated: "Saved" } : d)));
                     }}
-                    style={{ flex: "1 1 280px", fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", border: "1px solid var(--brix-border)", borderRadius: 10, padding: "8px 12px", background: "var(--brix-surface-2)", color: "var(--brix-ink)" }}
+                    style={{ flex: "1 1 280px", fontSize: 20, fontWeight: 500, letterSpacing: "-0.02em", border: "1px solid var(--brix-border)", borderRadius: 10, padding: "8px 12px", background: "var(--brix-surface-2)", color: "var(--brix-ink)" }}
                   />
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     {[
@@ -575,7 +575,7 @@ export default function BrixStudioDocs({ onNotify, onAskAi }) {
                 type="text"
                 value={sheet.title}
                 onChange={(e) => setSheet((prev) => ({ ...prev, title: e.target.value }))}
-                style={{ flex: "1 1 260px", fontSize: 17, fontWeight: 700, border: "1px solid var(--brix-border)", borderRadius: 10, padding: "7px 12px", background: "var(--brix-surface-2)", color: "var(--brix-ink)" }}
+                style={{ flex: "1 1 260px", fontSize: 17, fontWeight: 500, border: "1px solid var(--brix-border)", borderRadius: 10, padding: "7px 12px", background: "var(--brix-surface-2)", color: "var(--brix-ink)" }}
               />
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <button

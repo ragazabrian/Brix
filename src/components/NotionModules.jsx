@@ -163,7 +163,7 @@ export function BudgetsView({ onDownload, onNotify }) {
                   </td>
                   <td className="tabular">{fmtM(r.original)}</td>
                   <td className="tabular" style={{ fontWeight: 600 }}>{fmtM(r.current)}</td>
-                  <td className="tabular" style={{ fontWeight: 700 }}>{fmtM(r.projected)}</td>
+                  <td className="tabular" style={{ fontWeight: 500 }}>{fmtM(r.projected)}</td>
                   <td className="tabular" style={{ color: r.variance > 0 ? "var(--brix-critical)" : "var(--brix-track)", fontWeight: 600 }}>
                     {r.variance >= 0 ? `+${fmtM(r.variance)}` : fmtM(r.variance)} ({r.pct.toFixed(1)}%)
                   </td>
@@ -534,14 +534,14 @@ export function PresentationsView({ onDownload, onNotify }) {
               type="text"
               value={cur.title}
               onChange={(e) => updateSlide({ title: e.target.value })}
-              style={{ background: "transparent", border: "none", color: "var(--brix-ink)", fontSize: presenting ? 30 : 22, fontWeight: 700, letterSpacing: "-0.025em", outline: "none", fontFamily: "inherit" }}
+              style={{ background: "transparent", border: "none", color: "var(--brix-ink)", fontSize: presenting ? 30 : 22, fontWeight: 500, letterSpacing: "-0.025em", outline: "none", fontFamily: "inherit" }}
             />
             <input
               type="text"
               value={cur.metric}
               onChange={(e) => updateSlide({ metric: e.target.value })}
               className="tabular"
-              style={{ background: "transparent", border: "none", color: "var(--brix-accent)", fontSize: presenting ? 22 : 17, fontWeight: 700, outline: "none", fontFamily: "inherit" }}
+              style={{ background: "transparent", border: "none", color: "var(--brix-accent)", fontSize: presenting ? 22 : 17, fontWeight: 500, outline: "none", fontFamily: "inherit" }}
             />
             <textarea
               rows={3}
@@ -836,7 +836,7 @@ export function RfiAndOutlierView({ onNotify }) {
                       {b.quoteQty} / {b.scopeQty} units {qtyMismatch ? "(Mismatch)" : ""}
                     </td>
                     <td className="tabular" style={{ fontWeight: 600 }}>{fmtM(b.quote)}</td>
-                    <td className="tabular" style={{ color: isOutlier ? "var(--brix-critical)" : "var(--brix-track)", fontWeight: 700 }}>
+                    <td className="tabular" style={{ color: isOutlier ? "var(--brix-critical)" : "var(--brix-track)", fontWeight: 500 }}>
                       {pct >= 0 ? `+${pct.toFixed(1)}%` : `${pct.toFixed(1)}%`}
                     </td>
                     <td>

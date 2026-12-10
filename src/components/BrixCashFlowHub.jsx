@@ -508,7 +508,7 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
               <div style={{ display: "flex", alignItems: "flex-end", gap: 16, height: 185, paddingTop: 12 }}>
                 {monthlyForecast.map((m) => (
                   <div key={m.month} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, height: "100%", justifyContent: "flex-end" }}>
-                    <span className="tabular" style={{ fontSize: 12, fontWeight: 700 }}>${m.total.toFixed(1)}M</span>
+                    <span className="tabular" style={{ fontSize: 12, fontWeight: 500 }}>${m.total.toFixed(1)}M</span>
                     <div style={{ width: "100%", maxWidth: 68, display: "flex", flexDirection: "column-reverse", gap: 2, height: `${Math.max(12, Math.round((m.total / maxMonthly) * 130))}px` }}>
                       {m.committed > 0 && (
                         <motion.div
@@ -769,7 +769,7 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
             </div>
             {activeCitation && (
               <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 8, background: "var(--brix-surface-2)" }}>
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: "var(--brix-accent)" }}>SOURCE PDF CITATION · {activeCitation.citation}</div>
+                <div style={{ fontSize: 11.5, fontWeight: 500, color: "var(--brix-accent)" }}>SOURCE PDF CITATION · {activeCitation.citation}</div>
                 <blockquote style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, borderLeft: "3px solid var(--brix-accent)", paddingLeft: 10 }}>
                   &ldquo;{activeCitation.quote}&rdquo;
                 </blockquote>

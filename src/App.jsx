@@ -2366,7 +2366,7 @@ export default function App() {
                     aria-label="Simulate delivery date shift in days"
                     onChange={(e) => setSimShiftDays(Number(e.target.value))}
                   />
-                  <div className="tabular" style={{ fontWeight: 700, fontSize: 13.5 }}>
+                  <div className="tabular" style={{ fontWeight: 500, fontSize: 13.5 }}>
                     Shift: {simShiftDays > 0 ? `+${simShiftDays}d` : `${simShiftDays}d`} · Projected Float:{" "}
                     {simulatedFloat > 0 ? `+${simulatedFloat}d` : `${simulatedFloat}d`}
                   </div>
@@ -3134,7 +3134,7 @@ export default function App() {
                       {LEAD_TIME_INDEX.map((row) => (
                         <tr key={row.equipment}>
                           <td><strong>{row.equipment}</strong></td>
-                          <td className="tabular" style={{ fontWeight: 700 }}>{row.currentWks} weeks</td>
+                          <td className="tabular" style={{ fontWeight: 500 }}>{row.currentWks} weeks</td>
                           <td className="tabular">{row.delta}</td>
                           <td className="tabular" style={{ color: "var(--brix-muted)" }}>{row.p90}</td>
                           <td><StatusBadge status={row.risk} /></td>
