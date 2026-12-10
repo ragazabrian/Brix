@@ -277,6 +277,8 @@ export default function App() {
   const [activePipeIdx, setActivePipeIdx] = useState(2);
   const [selectedDelivery, setSelectedDelivery] = useState(null);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [createTab, setCreateTab] = useState("package");
@@ -446,8 +448,14 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+        return;
+      }
       if (e.key === "Escape") {
         setAiOpen(false);
+        setCmdOpen(false);
         setSelectedDelivery(null);
         setProfileOpen(false);
         setCreateOpen(false);
@@ -1264,13 +1272,21 @@ export default function App() {
               <HugeiconsIcon icon={Search01Icon} size={15} strokeWidth={1.8} />
               <input
                 type="search"
-                placeholder="Search 1,000 packages, CSI, OEM..."
+                placeholder="Search 1,000 packages or press ⌘K..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setPdPage(1);
                 }}
               />
+              <button
+                type="button"
+                className="brix-kbd-pill"
+                aria-label="Open Command Palette"
+                onClick={() => setCmdOpen(true)}
+              >
+                ⌘K
+              </button>
             </label>
             <button
               type="button"
@@ -1298,14 +1314,34 @@ export default function App() {
             <>
               <section className="brix-hero-banner">
                 <div>
-                  <h2 className="brix-hero-banner__title">Good to see you, Brian Jess Ragaza</h2>
+                  <h2 className="brix-hero-banner__title">Good morning, Brian. Here is what needs your decision.</h2>
                   <p className="brix-hero-banner__sub">
-                    {criticalCount} critical packages need action across {pdItems.length.toLocaleString()} tracked records. UPS Switchgear
-                    (OFCI-EL-0001) slipped 15 days in Eaton Log v14 and is driving critical path on DFW 11.034.
+                    {criticalCount} critical packages across {pdItems.length.toLocaleString()} active records.
+                    UPS Switchgear (OFCI-EL-0001) slipped 15 days in Eaton Log v14 and is pacing DFW 11.034 energization.
                   </p>
+                  {/* Zeigarnik & Goal-Gradient Daily Priority Strip */}
+                  {(() => {
+                    const resolvedDiffs = vendorChanges.filter((c) => c.status !== "pending").length;
+                    const resolvedGates = deliveries.filter((d) => !d.conflict).length;
+                    const resolvedRedlines = contractClauses.filter((c) => c.resolved).length;
+                    const totalActions = vendorChanges.length + deliveries.length + contractClauses.length;
+                    const doneActions = resolvedDiffs + resolvedGates + resolvedRedlines;
+                    const pct = totalActions ? Math.round((doneActions / totalActions) * 100) : 100;
+                    return (
+                      <div style={{ margin: "12px 0 14px", maxWidth: 460 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 5 }}>
+                          <span style={{ color: "var(--brix-muted)" }}>Daily decision queue</span>
+                          <strong className="tabular">{doneActions} of {totalActions} resolved ({pct}%)</strong>
+                        </div>
+                        <div className="brix-bar-track" style={{ height: 6 }}>
+                          <div className="brix-bar-fill" style={{ width: `${pct}%`, background: "#296ef1" }} />
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    <button type="button" className="brix-btn brix-btn--primary" onClick={() => setAiOpen(true)}>
-                      <span>Ask Brix AI</span>
+                    <button type="button" className="brix-btn brix-btn--primary" onClick={() => setPage("vendor-logs")}>
+                      <span>Review {pendingDiffs} Vendor Diffs</span>
                       <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.2} />
                     </button>
                     <button
@@ -1313,7 +1349,14 @@ export default function App() {
                       className="brix-btn brix-btn--ghost"
                       onClick={() => setPage("supply-chain")}
                     >
-                      Browse 1,000 Packages
+                      Open Editable P&amp;D Sheet
+                    </button>
+                    <button
+                      type="button"
+                      className="brix-btn brix-btn--ghost"
+                      onClick={() => setCmdOpen(true)}
+                    >
+                      Quick Jump (⌘K)
                     </button>
                   </div>
                 </div>
@@ -3406,6 +3449,76 @@ export default function App() {
                 <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Add campus</button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Global Command Palette (⌘K / Ctrl+K · Hick's Law & Doherty Threshold Instant Jump) */}
+      {cmdOpen && (
+        <div
+          className="brix-drawer-backdrop"
+          style={{ justifyContent: "center", alignItems: "flex-start", paddingTop: "12vh", paddingLeft: 16, paddingRight: 16 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick Command Palette"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCmdOpen(false);
+          }}
+        >
+          <div className="brix-card" style={{ maxWidth: 540, width: "100%", padding: 14, gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid var(--brix-border)", paddingBottom: 10 }}>
+              <HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={2} />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Jump to any module, package, or action..."
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                style={{ flex: 1, border: "none", background: "transparent", color: "var(--brix-ink)", font: "inherit", fontSize: 14, outline: "none" }}
+              />
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCmdOpen(false)}>Esc</button>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 320, overflowY: "auto" }}>
+              {NAV_ITEMS.filter((n) => n.label.toLowerCase().includes(cmdQuery.trim().toLowerCase())).slice(0, 8).map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  className="brix-subnav__item"
+                  onClick={() => {
+                    setAiOpen(false);
+                    setPage(n.id);
+                    setCmdOpen(false);
+                    setCmdQuery("");
+                  }}
+                >
+                  <span>Go to {n.label}</span>
+                  <span className="brix-prov">View</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className="brix-subnav__item"
+                onClick={() => {
+                  setAiOpen(true);
+                  setCmdOpen(false);
+                  setCmdQuery("");
+                }}
+              >
+                <span>Open Brix AI Assistant</span>
+                <span className="brix-prov brix-prov--observed">AI</span>
+              </button>
+              <button
+                type="button"
+                className="brix-subnav__item"
+                onClick={() => {
+                  exportFilteredCsv();
+                  setCmdOpen(false);
+                }}
+              >
+                <span>Export Master P&amp;D Log to CSV</span>
+                <span className="brix-prov">Action</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

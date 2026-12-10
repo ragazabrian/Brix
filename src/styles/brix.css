@@ -2110,3 +2110,24 @@ a {
   0% { transform: scale(0.6); opacity: 0.65; }
   100% { transform: scale(2.1); opacity: 0; }
 }
+
+
+/* Command Palette ⌘K Keycap Pill */
+.brix-kbd-pill {
+  border: 1px solid var(--brix-border-strong);
+  background: var(--brix-panel);
+  color: var(--brix-muted);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.brix-kbd-pill:hover {
+  color: var(--brix-ink);
+  border-color: var(--brix-accent);
+}
