@@ -63,7 +63,8 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
   const [search, setSearch] = useState("");
   const [showLabels, setShowLabels] = useState(true);
   const [physicsPaused, setPhysicsPaused] = useState(false);
-  const [selectedNodeId, setSelectedNodeId] = useState("p-el1");
+  const [selectedNodeId, setSelectedNodeId] = useState("dfw");
+  const [revealedIds, setRevealedIds] = useState(() => new Set(["dfw", "iad", "cmh", "phx", "p-el1", "p-me2", "p-el4"]));
   const [zoom, setZoom] = useState(1);
 
   const simRef = useRef({
@@ -75,14 +76,24 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
     panning: false,
     lastX: 0,
     lastY: 0,
-    moved: false
+    moved: false,
+    energy: 0.4
   });
 
-  // Initialize deterministic spiral positions once
+  // Initialize well-spaced non-overlapping constellation positions once
   useEffect(() => {
+    const CAMPUS_POS = {
+      dfw: { x: -165, y: -75 },
+      iad: { x: 165, y: -75 },
+      cmh: { x: -165, y: 85 },
+      phx: { x: 165, y: 85 }
+    };
     simRef.current.nodes = GRAPH_NODES.map((n, i) => {
-      const angle = i * 0.92;
-      const rad = 55 + i * 7.5;
+      if (CAMPUS_POS[n.id]) {
+        return { ...n, x: CAMPUS_POS[n.id].x, y: CAMPUS_POS[n.id].y, vx: 0, vy: 0 };
+      }
+      const angle = (i / GRAPH_NODES.length) * Math.PI * 2;
+      const rad = 140 + (i % 3) * 48;
       return {
         ...n,
         x: Math.cos(angle) * rad,
@@ -91,18 +102,20 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
         vy: 0
       };
     });
+    simRef.current.energy = 0.5;
   }, []);
 
   const visibleIds = useMemo(() => {
     const q = search.trim().toLowerCase();
     return new Set(
       GRAPH_NODES.filter((n) => {
+        if (!q && typeFilter === "all" && !revealedIds.has(n.id)) return false;
         if (typeFilter !== "all" && n.type !== typeFilter) return false;
         if (q && !n.label.toLowerCase().includes(q) && !n.meta.toLowerCase().includes(q)) return false;
         return true;
       }).map((n) => n.id)
     );
-  }, [typeFilter, search]);
+  }, [typeFilter, search, revealedIds]);
 
   const adjacency = useMemo(() => {
     const map = new Map();
@@ -123,29 +136,34 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
 
     const stepPhysics = () => {
       const nodes = simRef.current.nodes;
-      if (physicsPaused || nodes.length === 0) return;
+      if (physicsPaused || nodes.length === 0 || simRef.current.energy <= 0.01) return;
 
-      // Repulsion
-      for (let i = 0; i < nodes.length; i += 1) {
-        for (let j = i + 1; j < nodes.length; j += 1) {
-          const a = nodes[i];
-          const b = nodes[j];
+      const activeNodes = nodes.filter((n) => visibleIds.has(n.id));
+      const energy = simRef.current.energy;
+
+      // Strong collision repulsion so nodes spread cleanly and never clump in center
+      for (let i = 0; i < activeNodes.length; i += 1) {
+        for (let j = i + 1; j < activeNodes.length; j += 1) {
+          const a = activeNodes[i];
+          const b = activeNodes[j];
           const dx = b.x - a.x;
           const dy = b.y - a.y;
-          const distSq = dx * dx + dy * dy + 16;
-          const force = 2600 / distSq;
-          const dist = Math.sqrt(distSq);
-          const fx = (dx / dist) * force;
-          const fy = (dy / dist) * force;
-          a.vx -= fx * 0.04;
-          a.vy -= fy * 0.04;
-          b.vx += fx * 0.04;
-          b.vy += fy * 0.04;
+          const dist = Math.hypot(dx, dy) || 1;
+          const minDist = 108;
+          if (dist < minDist) {
+            const push = ((minDist - dist) / minDist) * 2.4 * energy;
+            const fx = (dx / dist) * push;
+            const fy = (dy / dist) * push;
+            a.vx -= fx;
+            a.vy -= fy;
+            b.vx += fx;
+            b.vy += fy;
+          }
         }
       }
 
-      // Spring attraction on edges
-      const byId = new Map(nodes.map((n) => [n.id, n]));
+      // Gentle edge spring to keep expanded children neatly tethered around parent
+      const byId = new Map(activeNodes.map((n) => [n.id, n]));
       GRAPH_EDGES.forEach(([aid, bid]) => {
         const a = byId.get(aid);
         const b = byId.get(bid);
@@ -153,8 +171,8 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const dist = Math.hypot(dx, dy) || 1;
-        const target = 105;
-        const k = (dist - target) * 0.0085;
+        const target = 128;
+        const k = (dist - target) * 0.012 * energy;
         const fx = (dx / dist) * k;
         const fy = (dy / dist) * k;
         a.vx += fx;
@@ -163,20 +181,21 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
         b.vy -= fy;
       });
 
-      // Center gravity + damping
-      nodes.forEach((n) => {
+      // Heavy damping & zero center-orbit pull so graph settles calmly in place
+      activeNodes.forEach((n) => {
         if (simRef.current.dragNode === n) {
           n.vx = 0;
           n.vy = 0;
           return;
         }
-        n.vx += -n.x * 0.0018;
-        n.vy += -n.y * 0.0018;
-        n.vx *= 0.86;
-        n.vy *= 0.86;
-        n.x += n.vx;
-        n.y += n.vy;
+        n.vx *= 0.72;
+        n.vy *= 0.72;
+        n.x += Math.max(-6, Math.min(6, n.vx));
+        n.y += Math.max(-6, Math.min(6, n.vy));
       });
+
+      // Smoothly cool energy to 0 so dots never circle or jitter
+      simRef.current.energy *= 0.965;
     };
 
     const draw = () => {
@@ -345,7 +364,36 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
     simRef.current.hoverId = hit ? hit.id : null;
   };
 
+  const expandNodeNeighbors = (node) => {
+    const neighbors = Array.from(adjacency.get(node.id) || []);
+    const hiddenNeighbors = neighbors.filter((nid) => !revealedIds.has(nid));
+    if (hiddenNeighbors.length > 0) {
+      // Place newly expanded child nodes radially outward around the clicked node
+      const byId = new Map(simRef.current.nodes.map((n) => [n.id, n]));
+      hiddenNeighbors.forEach((nid, idx) => {
+        const child = byId.get(nid);
+        if (child) {
+          const angle = (idx / Math.max(hiddenNeighbors.length, 1)) * Math.PI * 2 - Math.PI / 4;
+          const dist = 122;
+          child.x = node.x + Math.cos(angle) * dist;
+          child.y = node.y + Math.sin(angle) * dist;
+          child.vx = 0;
+          child.vy = 0;
+        }
+      });
+      setRevealedIds((prev) => {
+        const next = new Set(prev);
+        hiddenNeighbors.forEach((nid) => next.add(nid));
+        return next;
+      });
+      simRef.current.energy = 0.85;
+    }
+  };
+
   const handlePointerUp = () => {
+    if (simRef.current.dragNode && !simRef.current.moved) {
+      expandNodeNeighbors(simRef.current.dragNode);
+    }
     simRef.current.dragNode = null;
     simRef.current.panning = false;
   };
@@ -379,6 +427,27 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
           ))}
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+          <button
+            type="button"
+            className="brix-btn brix-btn--ghost brix-btn--sm"
+            onClick={() => {
+              setRevealedIds(new Set(GRAPH_NODES.map((n) => n.id)));
+              simRef.current.energy = 0.9;
+            }}
+          >
+            Expand All
+          </button>
+          <button
+            type="button"
+            className="brix-btn brix-btn--ghost brix-btn--sm"
+            onClick={() => {
+              setRevealedIds(new Set(["dfw", "iad", "cmh", "phx"]));
+              setSelectedNodeId("dfw");
+              simRef.current.energy = 0.4;
+            }}
+          >
+            Collapse
+          </button>
           <input
             type="search"
             placeholder="Filter graph nodes..."
