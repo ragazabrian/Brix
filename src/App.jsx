@@ -57,7 +57,8 @@ const NAV_GROUPS = [
     icon: Home01Icon,
     items: [
       { id: "home", label: "Executive Overview" },
-      { id: "sites", label: "Sites & Campus Map", badge: "6" }
+      { id: "sites", label: "Sites & Campus Map", badge: "6" },
+      { id: "safety-capture", label: "Safety & Reality Capture", badge: "Live" }
     ]
   },
   {
@@ -77,6 +78,7 @@ const NAV_GROUPS = [
     icon: Briefcase01Icon,
     items: [
       { id: "procure", label: "Bid Leveling Matrix" },
+      { id: "contract-risk", label: "Contract & Scope Risk", badge: "3" },
       { id: "knowledge", label: "Lead Time & OCP Graph" }
     ]
   },
@@ -94,7 +96,8 @@ const NAV_GROUPS = [
     label: "Analytics",
     icon: Chart01Icon,
     items: [
-      { id: "analytics", label: "KPI Dashboards" }
+      { id: "analytics", label: "KPI Dashboards" },
+      { id: "carbon-lca", label: "Embodied Carbon & EPD" }
     ]
   },
   {
@@ -192,6 +195,18 @@ export default function App() {
     { id: "fm-1", channel: "#dfw-electrical", author: "M. Reyes", time: "08:42", text: "@Brian Eaton Greenwood confirmed busbar test passed. Ready to move OFCI-EL-0004 crates to Level 2.", seen: "Seen by 4", moveReq: "Move Request #MR-88: Shift 14 Busway crates Gate A -> Hall 4 L2", approved: false },
     { id: "fm-2", channel: "#gate-logistics", author: "Site Security", time: "09:05", text: "Carrier Barnhart Heavy Haul checked in at Gate A via QR Pass MP-2041 (OTP 482-910 verified).", seen: "Seen by 6", moveReq: null, approved: false },
     { id: "fm-3", channel: "#submittal-approvals", author: "D. Patel", time: "09:18", text: "@L.Chen Trane Rev C acoustic response uploaded. Awaiting final sign-off before Tuesday.", seen: "Seen by 3", moveReq: null, approved: false }
+  ]);
+
+  // Top-50 ConTech Modules: Contract Risk, Safety/Reality Capture, Embodied Carbon LCA
+  const [contractClauses, setContractClauses] = useState([
+    { id: "cr-1", pkg: "PKG-204 · Eaton Power Systems", clause: "Clause 11.2 · Warranty Commencement", risk: "critical", issue: "Starts 18 months from factory shipment instead of site energization.", redline: "Amend to 24 months from Substantial Completion / Commissioning.", resolved: false },
+    { id: "cr-2", pkg: "PKG-204 · Mitsubishi Electric", clause: "Exceptions Row 3 · Seismic Zone 4", risk: "at-risk", issue: "Vendor excludes IBC Seismic Design Category D anchorage calculations.", redline: "Require PE-stamped seismic calcs included in base lump sum.", resolved: false },
+    { id: "cr-3", pkg: "OFCI-ME-0002 · Trane Mission Critical", clause: "Clause 7.4 · Copper & Tariff Escalation", risk: "at-risk", issue: "Uncapped material escalation pass-through after 90 days.", redline: "Cap escalation at 3% indexed to LME Copper with 30-day notice.", resolved: false }
+  ]);
+  const [safetyZones, setSafetyZones] = useState([
+    { id: "sz-1", zone: "Hall 4 · 60t Mobile Crane Pad", ppe: "98.8%", bimDelta: "+2.4% ahead", alert: "Proximity warning: unauthorized personnel near crane swing radius", status: "at-risk", ack: false },
+    { id: "sz-2", zone: "Gate B · Structural Steel & Concrete", ppe: "99.4%", bimDelta: "On schedule", alert: null, status: "on-track", ack: true },
+    { id: "sz-3", zone: "Roof Level · Chiller & Cooling Pad", ppe: "97.9%", bimDelta: "-1.1% behind", alert: "Harness tie-off check flagged on West parapet edge", status: "critical", ack: false }
   ]);
 
   // Brix AI Drawer (BetterGov Chat UI + 3-State Mascot)
@@ -1684,6 +1699,160 @@ export default function App() {
                 <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Send</button>
               </form>
             </section>
+          )}
+
+          {/* ======================== 3c. JOBSITE SAFETY & REALITY CAPTURE ======================== */}
+          {page === "safety-capture" && (
+            <section className="brix-card">
+              <div className="brix-card__head">
+                <div>
+                  <h2 className="brix-card__title">Jobsite Safety &amp; 360° Reality Capture</h2>
+                  <p className="brix-card__sub">
+                    AI video analytics for PPE compliance, crane exclusion monitoring, and BIM-vs-Field progress verification.
+                  </p>
+                </div>
+                <span className="brix-prov brix-prov--confirmed">98.7% Portfolio PPE Compliance</span>
+              </div>
+              <div className="brix-grid-3">
+                {safetyZones.map((z) => (
+                  <article key={z.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <strong style={{ fontSize: 14 }}>{z.zone}</strong>
+                      <StatusBadge status={z.ack ? "on-track" : z.status} />
+                    </div>
+                    <div style={{ display: "flex", gap: 14, fontSize: 12.5 }}>
+                      <span>PPE: <strong className="tabular">{z.ppe}</strong></span>
+                      <span>BIM vs Field: <strong className="tabular">{z.bimDelta}</strong></span>
+                    </div>
+                    {z.alert && !z.ack ? (
+                      <>
+                        <div style={{ fontSize: 12.5, color: "var(--brix-risk)", fontWeight: 600 }}>{z.alert}</div>
+                        <button
+                          type="button"
+                          className="brix-btn brix-btn--primary brix-btn--sm"
+                          onClick={() => {
+                            setSafetyZones((prev) => prev.map((x) => (x.id === z.id ? { ...x, ack: true } : x)));
+                            notify(`Safety alert acknowledged for ${z.zone}`);
+                          }}
+                        >
+                          Acknowledge &amp; Dispatch Lead
+                        </button>
+                      </>
+                    ) : (
+                      <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>All visual checks cleared · 360° LiDAR synced 9m ago</div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ======================== 5b. AI CONTRACT & SCOPE RISK ANALYZER ======================== */}
+          {page === "contract-risk" && (
+            <section className="brix-card">
+              <div className="brix-card__head">
+                <div>
+                  <h2 className="brix-card__title">AI Contract Risk &amp; Scope Gap Analyzer</h2>
+                  <p className="brix-card__sub">
+                    Automated legal and commercial clause extraction flagging warranty traps, escalation clauses, and spec exceptions.
+                  </p>
+                </div>
+                <span className="brix-prov brix-prov--observed">
+                  {contractClauses.filter((c) => !c.resolved).length} open redlines
+                </span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                {contractClauses.map((c) => (
+                  <div key={c.id} className="brix-inner-row" style={{ flexWrap: "wrap", alignItems: "flex-start" }}>
+                    <div style={{ flex: "1 1 340px", display: "flex", flexDirection: "column", gap: 6 }}>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                        <strong>{c.pkg}</strong>
+                        <span className="brix-prov">{c.clause}</span>
+                        <StatusBadge status={c.resolved ? "on-track" : c.risk} />
+                      </div>
+                      <div style={{ fontSize: 13.5 }}><strong>Risk:</strong> {c.issue}</div>
+                      <div style={{ fontSize: 13, color: "var(--brix-accent)" }}><strong>Recommended Redline:</strong> {c.redline}</div>
+                    </div>
+                    <div>
+                      {c.resolved ? (
+                        <StatusBadge status="on-track" />
+                      ) : (
+                        <button
+                          type="button"
+                          className="brix-btn brix-btn--primary brix-btn--sm"
+                          onClick={() => {
+                            setContractClauses((prev) => prev.map((x) => (x.id === c.id ? { ...x, resolved: true } : x)));
+                            notify(`Applied redline for ${c.clause}`);
+                          }}
+                        >
+                          Accept Redline
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ======================== 8b. EMBODIED CARBON & EPD LEDGER ======================== */}
+          {page === "carbon-lca" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <div className="brix-grid-4">
+                {[
+                  { title: "Portfolio Embodied Carbon", val: "42,180 tCO2e", sub: "-14.2% vs baseline", status: "on-track" },
+                  { title: "Verified EPDs Linked", val: "784 / 1,000", sub: "78.4% package coverage", status: "on-track" },
+                  { title: "Low-Carbon Concrete Mix", val: "68%", sub: "Graphene & SCM blended", status: "on-track" },
+                  { title: "Circular Waste Diverted", val: "84.6%", sub: "Steel, copper & packaging", status: "on-track" }
+                ].map((m) => (
+                  <article key={m.title} className="brix-card">
+                    <div className="brix-card__head">
+                      <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--brix-muted)" }}>{m.title}</span>
+                      <StatusBadge status={m.status} />
+                    </div>
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 28 }}>{m.val}</div>
+                    <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{m.sub}</div>
+                  </article>
+                ))}
+              </div>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">Scope 3 Material EPD Ledger (A1–A3 Cradle-to-Gate)</h2>
+                    <p className="brix-card__sub">Automated Life Cycle Assessment tracking across high-impact structural and electrical OFCI packages.</p>
+                  </div>
+                </div>
+                <div className="brix-table-wrap">
+                  <table className="brix-table">
+                    <thead>
+                      <tr>
+                        <th>Material / Package</th>
+                        <th>Supplier</th>
+                        <th>Embodied Carbon</th>
+                        <th>vs Baseline</th>
+                        <th>EPD Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        { item: "Graphene-Enhanced Structural Concrete (Hall 4)", vendor: "Universal Mix Supply", co2: "8,420 tCO2e", delta: "-24% lower", status: "on-track" },
+                        { item: "Medium-Voltage Copper Busway & Switchgear", vendor: "Eaton Power Systems", co2: "6,190 tCO2e", delta: "-8% lower", status: "on-track" },
+                        { item: "Tier-4F Diesel Standby Generators (4x)", vendor: "Caterpillar Critical Power", co2: "11,340 tCO2e", delta: "+3% over", status: "at-risk" },
+                        { item: "Recycled EAF Structural Steel Framing", vendor: "Nucor Data Infra", co2: "9,810 tCO2e", delta: "-19% lower", status: "on-track" }
+                      ].map((row) => (
+                        <tr key={row.item}>
+                          <td><strong>{row.item}</strong></td>
+                          <td>{row.vendor}</td>
+                          <td className="tabular" style={{ fontWeight: 600 }}>{row.co2}</td>
+                          <td className="tabular">{row.delta}</td>
+                          <td><StatusBadge status={row.status} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
           )}
 
           {/* ======================== 5. PROCURE ======================== */}
