@@ -497,9 +497,12 @@ export const INITIAL_RUNS = [
 ];
 
 export const INITIAL_CONNECTORS = [
-  { id: "bc", name: "BidPulse + ACC", category: "Procurement & Specs", status: "connected", account: "ops@brix-dc.io", detail: "Full import mode (ACC specs + proposals)", scopes: { read: true, write: false } },
+  { id: "bc", name: "BidPulse + ModelSync", category: "Procurement & Specs", status: "connected", account: "ops@brix-dc.io", detail: "Full import mode (BIM specs + bid proposals)", scopes: { read: true, write: false } },
   { id: "procore", name: "FieldCore Submittals", category: "Construction ERP", status: "connected", account: "DFW-11 & IAD-08", detail: "Synced 14m ago · Submittals & RFIs", scopes: { read: true, write: true } },
-  { id: "p6", name: "Chronos Schedule Schedule", category: "Schedule Intelligence", status: "connected", account: "BigQuery DataGrid", detail: "Baseline rev 12 · Float engine active", scopes: { read: true, write: false } },
-  { id: "outlook", name: "Microsoft Brix Mail", category: "Mailbox & Connect", status: "reconnect", account: "procurement@brix-dc.io", detail: "Refresh token expired · Re-authorize to resume RFP watch", scopes: { read: true, write: false } },
-  { id: "slack", name: "Brix Channels Workspace", category: "Recaps & Approvals", status: "not-connected", account: "Not linked", detail: "Enable interactive approval buttons and meeting recaps", scopes: { read: false, write: false } }
+  { id: "p6", name: "Chronos Schedule", category: "Schedule Intelligence", status: "connected", account: "Brix DataGrid", detail: "Baseline rev 12 · Float engine active", scopes: { read: true, write: false } },
+  { id: "outlook", name: "Brix Mail Connect", category: "Mailbox & Connect", status: "reconnect", account: "procurement@brix-dc.io", detail: "Refresh token expired · Re-authorize to resume RFP watch", scopes: { read: true, write: false } },
+  { id: "slack", name: "Brix Channels Workspace", category: "Recaps & Approvals", status: "connected", account: "Brix Ops HQ", detail: "Live channels, huddles, and approval actions active", scopes: { read: true, write: true } },
+  { id: "bim", name: "ModelSync BIM", category: "3D & Clash Detection", status: "connected", account: "LOD 400 Live", detail: "Synced 18m ago · MEP busway & cooling geometry", scopes: { read: true, write: false } },
+  { id: "cx", name: "Brix Commissioning", category: "L1-L5 Readiness", status: "connected", account: "Cx Live Stream", detail: "Real-time IST checklists and FAT witness logs", scopes: { read: true, write: true } },
+  { id: "erp", name: "LedgerFlow ERP", category: "Capital & PO Ledger", status: "connected", account: "Enterprise Treasury", detail: "PO commitments, 3-way match, and cash forecast sync", scopes: { read: true, write: false } }
 ];

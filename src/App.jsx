@@ -79,6 +79,7 @@ import SqlDatabaseStudio from "./components/SqlDatabaseStudio.jsx";
 import IssueTracker from "./components/IssueTracker.jsx";
 import BrixCashFlowHub from "./components/BrixCashFlowHub.jsx";
 import EngineeringStudio from "./components/EngineeringStudio.jsx";
+import ConnectorLogo from "./components/ConnectorLogo.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -2684,9 +2685,12 @@ export default function App() {
               {connectors.map((conn) => (
                 <article key={conn.id} className="brix-card">
                   <div className="brix-card__head">
-                    <div>
-                      <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{conn.category}</div>
-                      <h2 className="brix-card__title">{conn.name}</h2>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                      <ConnectorLogo id={conn.id} size={40} />
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{conn.category}</div>
+                        <h2 className="brix-card__title">{conn.name}</h2>
+                      </div>
                     </div>
                     <StatusBadge
                       status={conn.status === "connected" ? "on-track" : conn.status === "reconnect" ? "at-risk" : "pending"}
