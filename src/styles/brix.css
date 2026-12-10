@@ -8903,3 +8903,56 @@ body,
     font-size: 9.5px !important;
   }
 }
+
+
+/* ==========================================================================
+   Overview macOS / iOS Glanceable Desktop Widgets (Weather, Calendar, Rings, Power)
+   ========================================================================== */
+.brix-widget--weather {
+  background: linear-gradient(155deg, #1b4b9c 0%, #2b6fd6 55%, #4fa3f7 100%) !important;
+  color: #ffffff !important;
+}
+
+.brix-widget-weather__strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.brix-widget-weather__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.brix-widget-cal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--brix-surface-2);
+  border-left: 3px solid #296ef1;
+  font-size: 12px;
+}
+
+.brix-widget-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 44px;
+}
+
+.brix-widget-bars span {
+  width: 9px;
+  border-radius: 999px;
+  background: rgba(41, 110, 241, 0.28);
+}

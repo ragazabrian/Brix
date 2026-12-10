@@ -5,6 +5,7 @@ import React, { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { BRIX_SPRING, STAGGER_CARD, STAGGER_CONTAINER } from "../utils/brixMotion.js";
+import IosWeatherIcon from "./IosWeatherIcon.jsx";
 import {
   Add01Icon,
   ArrowLeft01Icon,
@@ -376,6 +377,135 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify, onExpor
             <div>
               <strong>{tab.docCard.docTitle}</strong>
               <span>{tab.docCard.docMeta}</span>
+            </div>
+          </div>
+        </motion.article>
+
+        {/* WIDGET A: macOS / iOS Live Campus Weather Widget */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.985 }}
+          transition={BRIX_SPRING.snappy}
+          className="brix-agent-card brix-hcard brix-widget--weather"
+          onClick={() => onNavigate?.("weather-cal")}
+          role="button"
+          tabIndex={0}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 500 }}>Irving, TX · DFW</div>
+              <div className="tabular" style={{ fontSize: 44, fontWeight: 300, lineHeight: 1.04, letterSpacing: "-0.04em", marginTop: 2 }}>68°</div>
+            </div>
+            <div style={{ textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+              <IosWeatherIcon kind="sun" size={28} />
+              <span style={{ fontSize: 12, opacity: 0.92 }}>Mostly Clear</span>
+              <span className="tabular" style={{ fontSize: 11, opacity: 0.78 }}>H:74° L:52° · 11 mph</span>
+            </div>
+          </div>
+          <div className="brix-widget-weather__strip">
+            {[
+              { t: "Now", icon: "sun", deg: "68°" },
+              { t: "10AM", icon: "sun", deg: "70°" },
+              { t: "12PM", icon: "partly-cloudy", deg: "73°" },
+              { t: "2PM", icon: "partly-cloudy", deg: "74°" }
+            ].map((h) => (
+              <div key={h.t} className="brix-widget-weather__col">
+                <span>{h.t}</span>
+                <IosWeatherIcon kind={h.icon} size={18} />
+                <span className="tabular">{h.deg}</span>
+              </div>
+            ))}
+          </div>
+        </motion.article>
+
+        {/* WIDGET B: macOS / iOS Today's Calendar Widget */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.985 }}
+          transition={BRIX_SPRING.snappy}
+          className="brix-agent-card brix-hcard brix-widget--calendar"
+          onClick={() => onNavigate?.("weather-cal")}
+          role="button"
+          tabIndex={0}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div>
+              <div style={{ fontSize: 11, letterSpacing: "0.06em", color: "#ff3b30", fontWeight: 500 }}>FRIDAY · DEC</div>
+              <div className="tabular" style={{ fontSize: 36, fontWeight: 400, lineHeight: 1.05, letterSpacing: "-0.03em" }}>11</div>
+            </div>
+            <span className="brix-prov brix-prov--observed">2 Events Today</span>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <div className="brix-widget-cal-row" style={{ borderLeftColor: "#ff3b30" }}>
+              <span>Gate B 60t Crane Lift</span>
+              <span className="tabular" style={{ opacity: 0.7 }}>09:30</span>
+            </div>
+            <div className="brix-widget-cal-row" style={{ borderLeftColor: "#296ef1" }}>
+              <span>CryoCore PKG-204 RTA</span>
+              <span className="tabular" style={{ opacity: 0.7 }}>14:00</span>
+            </div>
+          </div>
+        </motion.article>
+
+        {/* WIDGET C: macOS / iOS Campus Readiness Activity Rings Widget */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.985 }}
+          transition={BRIX_SPRING.snappy}
+          className="brix-agent-card brix-hcard"
+          onClick={() => onNavigate?.("sites")}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="brix-agent-side-card__head">
+            <span>Campus Readiness</span>
+            <span className="brix-prov">3D Twin →</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <svg width="78" height="78" viewBox="0 0 80 80" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(41,110,241,0.16)" strokeWidth="7" />
+              <circle cx="40" cy="40" r="33" fill="none" stroke="#296ef1" strokeWidth="7" strokeDasharray="195 208" strokeLinecap="round" transform="rotate(-90 40 40)" />
+              <circle cx="40" cy="40" r="24" fill="none" stroke="rgba(34,197,94,0.16)" strokeWidth="7" />
+              <circle cx="40" cy="40" r="24" fill="none" stroke="#22c55e" strokeWidth="7" strokeDasharray="118 151" strokeLinecap="round" transform="rotate(-90 40 40)" />
+              <circle cx="40" cy="40" r="15" fill="none" stroke="rgba(249,115,22,0.16)" strokeWidth="7" />
+              <circle cx="40" cy="40" r="15" fill="none" stroke="#f97316" strokeWidth="7" strokeDasharray="88 94" strokeLinecap="round" transform="rotate(-90 40 40)" />
+            </svg>
+            <div style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12.5 }}>
+              <div><span style={{ color: "#296ef1" }}>●</span> DFW Readiness <span className="tabular">94%</span></div>
+              <div><span style={{ color: "#22c55e" }}>●</span> Cx L1-L5 <span className="tabular">78%</span></div>
+              <div><span style={{ color: "#f97316" }}>●</span> PUE Efficiency <span className="tabular">1.14</span></div>
+            </div>
+          </div>
+        </motion.article>
+
+        {/* WIDGET D: macOS / iOS Power & Capital Forecast Widget */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.985 }}
+          transition={BRIX_SPRING.snappy}
+          className="brix-agent-card brix-hcard"
+          onClick={() => onNavigate?.("cash-forecast")}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="brix-agent-side-card__head">
+            <span>Power &amp; Capital</span>
+            <span className="brix-prov">Forecast →</span>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+            <div>
+              <div className="tabular" style={{ fontSize: 28, fontWeight: 500, letterSpacing: "-0.03em" }}>1.27 GW</div>
+              <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>$5.35B OFCI · 6 Campuses</div>
+            </div>
+            <div className="brix-widget-bars" aria-hidden="true">
+              <span style={{ height: 22 }} />
+              <span style={{ height: 34 }} />
+              <span style={{ height: 28 }} />
+              <span style={{ height: 42, background: "#296ef1" }} />
             </div>
           </div>
         </motion.article>
