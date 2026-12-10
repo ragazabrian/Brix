@@ -3366,7 +3366,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 10px 12px 10px 14px;
   border-radius: 12px;
   background: #17171c;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -3374,10 +3374,240 @@ select {
   color: rgba(244, 244, 246, 0.45);
 }
 
+.brix-login-mini-composer__left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .brix-login-mini-composer__icons {
   display: flex;
   gap: 8px;
   color: rgba(244, 244, 246, 0.62);
+}
+
+.brix-login-mini-composer__send {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #d4ff1f;
+  color: #0d0d0f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  align-self: flex-end;
+}
+
+/* Step 2: Join a Workspace (Left-Aligned Editorial Flow) */
+.brix-login-ws-wrap {
+  width: 100%;
+  max-width: 400px;
+  text-align: left;
+  animation: brixFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes brixFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.brix-login-ws-h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.brix-login-ws-sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: rgba(244, 244, 246, 0.56);
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-sub {
+  color: rgba(17, 17, 20, 0.56);
+}
+
+.brix-login-ws-desc {
+  margin: 18px 0 18px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(244, 244, 246, 0.68);
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-desc {
+  color: rgba(17, 17, 20, 0.68);
+}
+
+.brix-login-ws-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.brix-login-ws-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-row {
+  background: #ffffff;
+  border-color: rgba(17, 17, 20, 0.12);
+}
+
+.brix-login-ws-row:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-row:hover:not(:disabled) {
+  background: #f2f2f5;
+  border-color: rgba(17, 17, 20, 0.26);
+}
+
+.brix-login-ws-row__left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brix-login-ws-row__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-row__icon {
+  background: rgba(17, 17, 20, 0.06);
+}
+
+.brix-login-ws-row__name {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brix-login-ws-row__meta {
+  font-size: 11.5px;
+  color: rgba(244, 244, 246, 0.52);
+  margin-top: 2px;
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-row__meta {
+  color: rgba(17, 17, 20, 0.54);
+}
+
+.brix-login-ws-row__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(244, 244, 246, 0.72);
+  white-space: nowrap;
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-row__action {
+  color: rgba(17, 17, 20, 0.72);
+}
+
+.brix-login-ws-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.09);
+  margin: 22px 0;
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-divider {
+  background: rgba(17, 17, 20, 0.1);
+}
+
+.brix-login-ws-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brix-login-ws-alt__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.brix-login-ws-alt__sub {
+  font-size: 12px;
+  color: rgba(244, 244, 246, 0.52);
+  margin-top: 2px;
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-alt__sub {
+  color: rgba(17, 17, 20, 0.54);
+}
+
+.brix-login-ws-logout {
+  border: 0;
+  background: transparent;
+  color: rgba(244, 244, 246, 0.72);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 4px 2px;
+  transition: color 0.18s ease;
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-logout {
+  color: rgba(17, 17, 20, 0.72);
+}
+
+.brix-login-ws-logout:hover {
+  color: #ffffff;
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-logout:hover {
+  color: #111114;
+}
+
+.brix-login-ws-signed {
+  margin-top: 44px;
+  font-size: 12px;
+  color: rgba(244, 244, 246, 0.45);
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-signed {
+  color: rgba(17, 17, 20, 0.5);
+}
+
+.brix-login-ws-signed strong {
+  color: rgba(244, 244, 246, 0.78);
+  font-weight: 500;
+}
+
+.brix-login-shell[data-theme="light"] .brix-login-ws-signed strong {
+  color: #111114;
 }
 
 .brix-login-mini-side {

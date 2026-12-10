@@ -5,6 +5,8 @@ import React, { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
+  ArrowRight01Icon,
+  ArrowUp01Icon,
   Cancel01Icon,
   Chart01Icon,
   Database01Icon,
@@ -64,9 +66,11 @@ function GoogleMark() {
 }
 
 export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
+  const [step, setStep] = useState("signin"); // "signin" | "workspace"
+  const [pendingUser, setPendingUser] = useState(null);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
-  const [loadingMode, setLoadingMode] = useState(""); // "" | "google" | "email"
+  const [loadingMode, setLoadingMode] = useState(""); // "" | "google" | "email" | "enter"
   const [activeInfo, setActiveInfo] = useState(null);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState({
@@ -74,10 +78,16 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
     email: "ragazabrian@gmail.com",
     role: "Workspace Owner"
   });
+  const [inviteRequested, setInviteRequested] = useState(false);
 
   const ACCOUNTS = [
     { name: "Brian Jess", email: "ragazabrian@gmail.com", role: "Workspace Owner" },
     { name: "Brian Ragaza", email: "brian@brix.build", role: "Enterprise Admin" }
+  ];
+
+  const WORKSPACES = [
+    { id: "ws-brix-os", name: "Brix Hyperscale OS", meta: "6 Campuses · 42 Active Agents", role: "Owner" },
+    { id: "ws-dfw-11", name: "DFW 11.034 Delivery Program", meta: "Irving, TX · Phase 2 Electrical", role: "Admin" }
   ];
 
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -86,13 +96,14 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
     setError("");
     setLoadingMode("google");
     setTimeout(() => {
-      onSignIn({
+      setLoadingMode("");
+      setPendingUser({
         name: selectedAccount.name,
         email: selectedAccount.email,
-        provider: "google",
-        signedInAt: new Date().toISOString()
+        provider: "google"
       });
-    }, 340);
+      setStep("workspace");
+    }, 280);
   }
 
   function handleEmailSubmit(e) {
@@ -113,13 +124,33 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
       .replace(/[._-]+/g, " ")
       .replace(/\b\w/g, (c) => c.toUpperCase());
     setTimeout(() => {
-      onSignIn({
+      setLoadingMode("");
+      setPendingUser({
         name: derivedName || "Brian Jess",
         email: cleaned,
-        provider: "work-email",
+        provider: "work-email"
+      });
+      setStep("workspace");
+    }, 280);
+  }
+
+  function handleEnterWorkspace(ws) {
+    setLoadingMode("enter");
+    setTimeout(() => {
+      onSignIn({
+        name: pendingUser?.name || "Brian Jess",
+        email: pendingUser?.email || "ragazabrian@gmail.com",
+        provider: pendingUser?.provider || "google",
+        workspace: ws.name,
         signedInAt: new Date().toISOString()
       });
-    }, 340);
+    }, 220);
+  }
+
+  function handleLogoutToSignIn() {
+    setPendingUser(null);
+    setInviteRequested(false);
+    setStep("signin");
   }
 
   const infoContent = activeInfo ? INFO_MODALS[activeInfo] : null;
@@ -140,17 +171,19 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
           <img src="./brix-logo.svg" alt="Brix" className="brix-login-brand__mark" />
         </a>
 
-        <nav className="brix-login-pillnav" aria-label="Sign in navigation">
-          <button type="button" className={`brix-login-pillnav__item ${activeInfo === "overview" ? "is-active" : ""}`} onClick={() => setActiveInfo("overview")}>
-            Overview
-          </button>
-          <button type="button" className={`brix-login-pillnav__item ${activeInfo === "privacy" ? "is-active" : ""}`} onClick={() => setActiveInfo("privacy")}>
-            Privacy and terms
-          </button>
-          <button type="button" className={`brix-login-pillnav__item ${activeInfo === "faq" ? "is-active" : ""}`} onClick={() => setActiveInfo("faq")}>
-            FAQ
-          </button>
-        </nav>
+        {step === "signin" && (
+          <nav className="brix-login-pillnav" aria-label="Sign in navigation">
+            <button type="button" className={`brix-login-pillnav__item ${activeInfo === "overview" ? "is-active" : ""}`} onClick={() => setActiveInfo("overview")}>
+              Overview
+            </button>
+            <button type="button" className={`brix-login-pillnav__item ${activeInfo === "privacy" ? "is-active" : ""}`} onClick={() => setActiveInfo("privacy")}>
+              Privacy and terms
+            </button>
+            <button type="button" className={`brix-login-pillnav__item ${activeInfo === "faq" ? "is-active" : ""}`} onClick={() => setActiveInfo("faq")}>
+              FAQ
+            </button>
+          </nav>
+        )}
 
         <button
           type="button"
@@ -166,7 +199,8 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
       {/* Main Split Stage */}
       <main className="brix-login-stage">
         {/* Left Auth Column */}
-        <section className="brix-login-left" aria-label="Sign in to Brix">
+        <section className="brix-login-left" aria-label={step === "signin" ? "Sign in to Brix" : "Join a Brix workspace"}>
+          {step === "signin" ? (
           <div className="brix-login-form-wrap">
             <h1 className="brix-login-h1">Welcome to Brix</h1>
             <p className="brix-login-sub">Your AI agent for work</p>
@@ -278,6 +312,76 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
               <button type="button" className="brix-login-legal__link" onClick={() => setActiveInfo("privacy")}>Cookie Notice</button>.
             </p>
           </div>
+          ) : (
+            <div className="brix-login-ws-wrap">
+              <h1 className="brix-login-ws-h1">Welcome to Brix Agents</h1>
+              <p className="brix-login-ws-sub">Join a workspace</p>
+              <p className="brix-login-ws-desc">
+                Select an authorized workspace below to launch your live supply chain, 3D twin, and procurement agents.
+              </p>
+
+              <div className="brix-login-ws-list">
+                {WORKSPACES.map((ws) => (
+                  <button
+                    key={ws.id}
+                    type="button"
+                    className="brix-login-ws-row"
+                    onClick={() => handleEnterWorkspace(ws)}
+                    disabled={loadingMode === "enter"}
+                  >
+                    <div className="brix-login-ws-row__left">
+                      <span className="brix-login-ws-row__icon">
+                        <img src="./brix-logo.svg" alt="" width="15" height="15" />
+                      </span>
+                      <div>
+                        <div className="brix-login-ws-row__name">{ws.name}</div>
+                        <div className="brix-login-ws-row__meta">{ws.meta}</div>
+                      </div>
+                    </div>
+                    <span className="brix-login-ws-row__action">
+                      <span>{loadingMode === "enter" ? "Opening..." : ws.role}</span>
+                      <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="brix-login-ws-divider" />
+
+              <div className="brix-login-ws-alt">
+                <div>
+                  <div className="brix-login-ws-alt__title">Not seeing your workspace?</div>
+                  <div className="brix-login-ws-alt__sub">
+                    {inviteRequested
+                      ? "Workspace access request sent to admin."
+                      : "Try logging in with a different email"}
+                  </div>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  {!inviteRequested && (
+                    <button
+                      type="button"
+                      className="brix-login-ws-logout"
+                      onClick={() => setInviteRequested(true)}
+                    >
+                      Request invite
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="brix-login-ws-logout"
+                    onClick={handleLogoutToSignIn}
+                  >
+                    Log out
+                  </button>
+                </div>
+              </div>
+
+              <div className="brix-login-ws-signed">
+                Signed in as <strong>{pendingUser?.email || "ragazabrian@gmail.com"}</strong>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Right 3D Tilted Hardware Showcase Stage */}
@@ -406,12 +510,17 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
 
                     {/* Floating Bottom AI Composer inside Laptop */}
                     <div className="brix-login-mini-composer">
-                      <span>Ask Brix AI anything...</span>
-                      <div className="brix-login-mini-composer__icons">
-                        <HugeiconsIcon icon={File01Icon} size={11} />
-                        <HugeiconsIcon icon={Mic01Icon} size={11} />
-                        <HugeiconsIcon icon={SparklesIcon} size={11} />
+                      <div className="brix-login-mini-composer__left">
+                        <span>Ask Brix AI anything...</span>
+                        <div className="brix-login-mini-composer__icons">
+                          <HugeiconsIcon icon={File01Icon} size={11} />
+                          <HugeiconsIcon icon={Mic01Icon} size={11} />
+                          <HugeiconsIcon icon={SparklesIcon} size={11} />
+                        </div>
                       </div>
+                      <span className="brix-login-mini-composer__send" aria-hidden="true">
+                        <HugeiconsIcon icon={ArrowUp01Icon} size={11} strokeWidth={2.5} />
+                      </span>
                     </div>
                   </div>
 
