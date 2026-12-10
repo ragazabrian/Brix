@@ -62,6 +62,7 @@ import RealQrCode from "./components/RealQrCode.jsx";
 import AgentsWorkspace from "./components/AgentsWorkspace.jsx";
 import AppleSettingsModal from "./components/AppleSettingsModal.jsx";
 import InteractiveInfographics from "./components/InteractiveInfographics.jsx";
+import BrixStudioDocs from "./components/BrixStudioDocs.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -94,6 +95,7 @@ const NAV_GROUPS = [
     items: [
       { id: "home", label: "Overview" },
       { id: "sites", label: "Sites & 3D Twin", badge: "6" },
+      { id: "studio-docs", label: "Docs & Vault", badge: "New" },
       { id: "safety-capture", label: "Safety & Capture", badge: "Live" }
     ]
   },
@@ -3043,6 +3045,10 @@ export default function App() {
           {page === "presentations" && <PresentationsView onDownload={downloadFile} onNotify={notify} />}
           {page === "commissioning" && <CommissioningView onNotify={notify} />}
           {page === "evals" && <AiEvalsView onNotify={notify} />}
+          {page === "studio-docs" && (
+            <BrixStudioDocs onNotify={notify} onAskAi={handleSendAi} />
+          )}
+
           {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} onNavigate={setPage} />}
 
           {/* ======================== 10. CONNECTORS ======================== */}
