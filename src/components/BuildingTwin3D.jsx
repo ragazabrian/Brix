@@ -326,7 +326,7 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
       registerPart(upsRight, "interior-ups", "critical", 0x1e293b, { keepColor: true });
       interiorGroup.add(upsRight);
 
-      // Amber/Red status indicator bar on UPS cabinet doors
+      // Warning/Critical status indicator bar on UPS cabinet doors
       const ind = new THREE.Mesh(
         new THREE.BoxGeometry(0.04, 0.14, 0.28),
         new THREE.MeshBasicMaterial({ color: u === 0 ? 0xef4444 : 0x22c55e })
