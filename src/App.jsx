@@ -61,6 +61,7 @@ import BrixLogin from "./components/BrixLogin.jsx";
 import RealQrCode from "./components/RealQrCode.jsx";
 import AgentsWorkspace from "./components/AgentsWorkspace.jsx";
 import AppleSettingsModal from "./components/AppleSettingsModal.jsx";
+import InteractiveInfographics from "./components/InteractiveInfographics.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -1548,6 +1549,17 @@ export default function App() {
                 />
               </section>
 
+              {/* Interactive Executive Infographics Suite (Sankey, CxAlloy Rings, MW Bubble Matrix, OEM Dumbbell) */}
+              <InteractiveInfographics
+                onInspectCampus={(cid) => {
+                  const mapped = cid.includes("-") ? cid : cid === "dfw" ? "dfw-11" : cid === "iad" ? "iad-08" : cid === "cmh" ? "cmh-05" : cid === "phx" ? "phx-03" : cid === "pdx" ? "pdx-02" : "slc-04";
+                  setActive3dCampusId(mapped);
+                  setPage("sites");
+                }}
+                onAskAi={handleSendAi}
+                onNavigate={setPage}
+              />
+
               {/* Figma 810:19568 Signature Row: Delivery Pipeline + Committed Spend */}
               <div className="brix-grid-2">
                 <section className="brix-card">
@@ -2906,6 +2918,15 @@ export default function App() {
           {/* ======================== 8. ANALYTICS ======================== */}
           {page === "analytics" && (
             <>
+              <InteractiveInfographics
+                onInspectCampus={(cid) => {
+                  const mapped = cid.includes("-") ? cid : cid === "dfw" ? "dfw-11" : cid === "iad" ? "iad-08" : cid === "cmh" ? "cmh-05" : cid === "phx" ? "phx-03" : cid === "pdx" ? "pdx-02" : "slc-04";
+                  setActive3dCampusId(mapped);
+                  setPage("sites");
+                }}
+                onAskAi={handleSendAi}
+                onNavigate={setPage}
+              />
               <ExecutiveAnalytics
                 onExportReport={(tf, s) => {
                   const rows = [

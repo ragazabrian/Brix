@@ -5664,6 +5664,147 @@ textarea:focus-visible,
   padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
+/* ============================================================================
+   INTERACTIVE EXECUTIVE INFOGRAPHICS (SANKEY, RINGS, BUBBLE MATRIX, DUMBBELL)
+   ============================================================================ */
+.brix-infog-svg-wrap {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--brix-surface-2);
+  border: 1px solid var(--brix-border);
+  padding: 10px;
+  overflow: hidden;
+}
+
+.brix-infog-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--brix-ink);
+}
+
+.brix-rings-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.brix-rings-svg {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  color: var(--brix-ink);
+}
+
+.brix-rings-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.brix-ring-row {
+  width: 100%;
+  border: 1px solid transparent;
+  background: var(--brix-surface-2);
+  color: var(--brix-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.brix-ring-row:hover,
+.brix-ring-row.is-active {
+  border-color: var(--brix-border-strong);
+  background: rgba(41, 110, 241, 0.1);
+}
+
+.brix-dumbbell-row {
+  width: 100%;
+  border: 1px solid var(--brix-border);
+  background: var(--brix-surface-2);
+  color: var(--brix-ink);
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.brix-dumbbell-row:hover,
+.brix-dumbbell-row.is-active {
+  border-color: rgba(41, 110, 241, 0.45);
+  background: rgba(41, 110, 241, 0.08);
+}
+
+.brix-dumbbell-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brix-dumbbell-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.brix-dumbbell-target {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--brix-ink);
+  opacity: 0.65;
+  z-index: 3;
+}
+
+.brix-dumbbell-bar {
+  position: absolute;
+  top: 4px;
+  height: 6px;
+  border-radius: 999px;
+  transition: left 0.25s ease, width 0.25s ease;
+}
+
+.brix-dumbbell-dot {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.brix-dumbbell-dot--p50 {
+  background: #ffffff;
+  border: 2px solid #296ef1;
+}
+
+@container brixmain (max-width: 720px) {
+  .brix-rings-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 @container brixmain (max-width: 960px) {
   .brix-agents-layout {
     grid-template-columns: 1fr;
