@@ -207,7 +207,16 @@ function statusHex(status, mode) {
   return null;
 }
 
-export default function BuildingTwin3D({ theme = "dark", compact = false, onInspectZone, onAskAi }) {
+export default function BuildingTwin3D({
+  theme = "dark",
+  compact = false,
+  onInspectZone,
+  onAskAi,
+  title = "DFW 11.034 · 3D Building Readiness Twin",
+  subtitle = "Interactive 3D volumetric infographic linked to live OFCI packages, MEP X-Ray, and thermal load.",
+  onOpenFull,
+  openFullLabel = "Open Full 3D Sites View →"
+}) {
   const mountRef = useRef(null);
   const [viewMode, setViewMode] = useState("arch");
   const [explodePct, setExplodePct] = useState(0);
@@ -852,144 +861,150 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
 
   return (
     <div className="brix-3d-shell">
-      <div className="brix-3d-toolbar">
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          <button
-            type="button"
-            className={`brix-btn brix-btn--sm ${insideMode ? "brix-btn--primary" : "brix-btn--ghost"}`}
-            onClick={() => (insideMode ? exitToExterior() : enterInteriorSpot(INTERIOR_SPOTS[0]))}
-          >
-            {insideMode ? "← Exit to Exterior" : "Visit Inside Halls"}
-          </button>
-          {[
-            { id: "arch", label: "Studio PBR" },
-            { id: "xray", label: "MEP X-Ray" },
-            { id: "thermal", label: "Thermal" }
-          ].map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className={`brix-btn brix-btn--sm ${viewMode === m.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
-              onClick={() => setViewMode(m.id)}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--brix-muted)" }}>
-            <span>Explode</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={explodePct}
-              aria-label="Explode 3D building parts"
-              onChange={(e) => setExplodePct(Number(e.target.value))}
-              style={{ width: 92, accentColor: "#296ef1" }}
-            />
-            <strong className="tabular" style={{ minWidth: 32, color: "var(--brix-ink)" }}>{explodePct}%</strong>
-          </label>
-          <button
-            type="button"
-            className="brix-btn brix-btn--ghost brix-btn--sm"
-            onClick={() => setExplodePct((v) => (v > 0 ? 0 : 100))}
-          >
-            {explodePct > 0 ? "Assemble" : "Explode All"}
-          </button>
-          {!insideMode && (
-            <button
-              type="button"
-              className="brix-btn brix-btn--ghost brix-btn--sm"
-              onClick={() => setAutoSpin((v) => !v)}
-            >
-              {autoSpin ? "Pause Orbit" : "Orbit"}
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-          {[
-            { id: "roof", label: "Roof Chillers" },
-            { id: "shell", label: "Walls / Shell" },
-            { id: "mep", label: "MEP Busway" },
-            { id: "interior", label: "GPU Racks & UPS" },
-            { id: "yard", label: "Substation & Yard" }
-          ].map((ly) => (
-            <button
-              key={ly.id}
-              type="button"
-              className={`brix-btn brix-btn--sm ${layers[ly.id] ? "brix-btn--ghost" : "brix-btn--danger"}`}
-              style={{ fontSize: 11, minHeight: 26, padding: "0 9px", opacity: layers[ly.id] ? 1 : 0.65 }}
-              onClick={() => setLayers((prev) => ({ ...prev, [ly.id]: !prev[ly.id] }))}
-            >
-              {layers[ly.id] ? "●" : "○"} {ly.label}
-            </button>
-          ))}
-        </div>
-
-        {insideMode && (
-          <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-            {INTERIOR_SPOTS.map((sp) => (
-              <button
-                key={sp.id}
-                type="button"
-                className={`brix-btn brix-btn--sm ${insideSpotId === sp.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                style={{ fontSize: 11, minHeight: 26, padding: "0 9px" }}
-                onClick={() => enterInteriorSpot(sp)}
-              >
-                {sp.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
       <div className={`brix-3d-stage ${compact ? "is-compact" : ""}`}>
         <div ref={mountRef} className="brix-3d-canvas" />
-        <div className="brix-3d-hint">
-          {insideMode
-            ? "Inside Hall · Drag to look 360° · WASD / Scroll to walk · Click any rack, UPS, or busway"
-            : "Studio PBR WebGL · Drag to orbit · Scroll to zoom · Explode slider separates all parts"}
-        </div>
-      </div>
 
-      {selectedPart && (
-        <div className="brix-inner-row" style={{ flexWrap: "wrap", gap: 12 }}>
-          <div style={{ flex: "1 1 260px" }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 4 }}>
-              <strong style={{ fontSize: 14 }}>{selectedPart.name}</strong>
-              <span className="brix-prov brix-prov--observed">{selectedPart.code}</span>
-              <span className="brix-prov tabular">{selectedPart.mw}</span>
-              <span className="brix-prov tabular">{selectedPart.readiness}% ready</span>
+        {/* Floating Top Liquid Glass HUD INSIDE the 3D Viewport */}
+        <div className="brix-3d-hud-top">
+          <div className="brix-3d-hud-bar">
+            <div className="brix-3d-hud-title">
+              <strong>{title}</strong>
+              {subtitle && <span>{subtitle}</span>}
             </div>
-            <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{selectedPart.detail}</div>
+            <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+              {onOpenFull && (
+                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={onOpenFull}>
+                  {openFullLabel}
+                </button>
+              )}
+              <button
+                type="button"
+                className={`brix-btn brix-btn--sm ${insideMode ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                onClick={() => (insideMode ? exitToExterior() : enterInteriorSpot(INTERIOR_SPOTS[0]))}
+              >
+                {insideMode ? "← Exit to Exterior" : "Visit Inside Halls"}
+              </button>
+            </div>
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            {onInspectZone && (
+
+          <div className="brix-3d-hud-controls">
+            <div style={{ display: "flex", gap: 5, flexWrap: "wrap", alignItems: "center" }}>
+              {[
+                { id: "arch", label: "Studio PBR" },
+                { id: "xray", label: "MEP X-Ray" },
+                { id: "thermal", label: "Thermal" }
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={`brix-btn brix-btn--sm ${viewMode === m.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                  onClick={() => setViewMode(m.id)}
+                >
+                  {m.label}
+                </button>
+              ))}
+              <label className="brix-3d-explode-pill">
+                <span>Explode</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={explodePct}
+                  aria-label="Explode 3D building parts"
+                  onChange={(e) => setExplodePct(Number(e.target.value))}
+                  style={{ width: 82, accentColor: "#296ef1" }}
+                />
+                <strong className="tabular" style={{ minWidth: 30 }}>{explodePct}%</strong>
+              </label>
               <button
                 type="button"
                 className="brix-btn brix-btn--ghost brix-btn--sm"
-                onClick={() => onInspectZone(selectedPart.code)}
+                onClick={() => setExplodePct((v) => (v > 0 ? 0 : 100))}
               >
-                Filter Package
+                {explodePct > 0 ? "Assemble" : "Explode All"}
               </button>
-            )}
-            {onAskAi && (
-              <button
-                type="button"
-                className="brix-btn brix-btn--primary brix-btn--sm"
-                onClick={() => onAskAi(`Inspect 3D assembly ${selectedPart.name} (${selectedPart.code})`)}
-              >
-                Ask Brix AI
-              </button>
-            )}
+              {!insideMode && (
+                <button
+                  type="button"
+                  className="brix-btn brix-btn--ghost brix-btn--sm"
+                  onClick={() => setAutoSpin((v) => !v)}
+                >
+                  {autoSpin ? "Pause Orbit" : "Orbit"}
+                </button>
+              )}
+            </div>
+
+            <div style={{ display: "flex", gap: 5, flexWrap: "wrap", alignItems: "center" }}>
+              {[
+                { id: "roof", label: "Roof Chillers" },
+                { id: "shell", label: "Walls / Shell" },
+                { id: "mep", label: "MEP Busway" },
+                { id: "interior", label: "GPU Racks & UPS" },
+                { id: "yard", label: "Substation & Yard" }
+              ].map((ly) => (
+                <button
+                  key={ly.id}
+                  type="button"
+                  className={`brix-btn brix-btn--sm ${layers[ly.id] ? "brix-btn--ghost" : "brix-btn--danger"}`}
+                  style={{ fontSize: 11, minHeight: 24, padding: "0 8px", opacity: layers[ly.id] ? 1 : 0.65 }}
+                  onClick={() => setLayers((prev) => ({ ...prev, [ly.id]: !prev[ly.id] }))}
+                >
+                  {layers[ly.id] ? "●" : "○"} {ly.label}
+                </button>
+              ))}
+              {insideMode &&
+                INTERIOR_SPOTS.map((sp) => (
+                  <button
+                    key={sp.id}
+                    type="button"
+                    className={`brix-btn brix-btn--sm ${insideSpotId === sp.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                    style={{ fontSize: 11, minHeight: 24, padding: "0 8px" }}
+                    onClick={() => enterInteriorSpot(sp)}
+                  >
+                    {sp.label}
+                  </button>
+                ))}
+            </div>
           </div>
         </div>
-      )}
+
+        {/* Floating Bottom Liquid Glass Inspector INSIDE the 3D Viewport */}
+        <div className="brix-3d-hud-bottom">
+          {selectedPart && (
+            <div className="brix-3d-hud-inspector">
+              <div style={{ flex: "1 1 240px", minWidth: 0 }}>
+                <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 3 }}>
+                  <strong style={{ fontSize: 13 }}>{selectedPart.name}</strong>
+                  <span className="brix-prov brix-prov--observed">{selectedPart.code}</span>
+                  <span className="brix-prov tabular">{selectedPart.mw}</span>
+                  <span className="brix-prov tabular">{selectedPart.readiness}% ready</span>
+                </div>
+                <div style={{ fontSize: 11.5, color: "var(--brix-muted)", lineHeight: 1.4 }}>{selectedPart.detail}</div>
+              </div>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", flexShrink: 0 }}>
+                {onInspectZone && (
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--ghost brix-btn--sm"
+                    onClick={() => onInspectZone(selectedPart.code)}
+                  >
+                    Filter Package
+                  </button>
+                )}
+                {onAskAi && (
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--primary brix-btn--sm"
+                    onClick={() => onAskAi(`Inspect 3D assembly ${selectedPart.name} (${selectedPart.code})`)}
+                  >
+                    Ask Brix AI
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

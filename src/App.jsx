@@ -1516,20 +1516,15 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Interactive 3D Building Readiness Infographic */}
-              <section className="brix-card">
-                <div className="brix-card__head">
-                  <div>
-                    <h3 className="brix-card__title">DFW 11.034 · 3D Building Readiness Twin</h3>
-                    <p className="brix-card__sub">Interactive 3D volumetric infographic linked to live OFCI packages, MEP X-Ray, and thermal load.</p>
-                  </div>
-                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setPage("sites")}>
-                    Open Full 3D Sites View →
-                  </button>
-                </div>
+              {/* Interactive 3D Building Readiness Infographic (Full-Bleed HUD Inside Viewport) */}
+              <section className="brix-card brix-card--3d-bleed">
                 <BuildingTwin3D
                   theme={theme}
                   compact
+                  title="DFW 11.034 · 3D Building Readiness Twin"
+                  subtitle="Interactive 3D volumetric infographic linked to live OFCI packages, MEP X-Ray, and thermal load."
+                  onOpenFull={() => setPage("sites")}
+                  openFullLabel="Open Full 3D Sites View →"
                   onInspectZone={(code) => {
                     setSearchQuery(code);
                     setPdPage(1);
@@ -2195,16 +2190,11 @@ export default function App() {
           {/* ======================== 3b. SITES PORTFOLIO & 3D DIGITAL TWIN ======================== */}
           {page === "sites" && (
             <>
-              <section className="brix-card">
-                <div className="brix-card__head">
-                  <div>
-                    <h2 className="brix-card__title">3D Hyperscale Building Digital Twin · DFW 11.034</h2>
-                    <p className="brix-card__sub">Orbit 360°, switch Architectural / MEP X-Ray / Thermal modes, explode roof chiller deck, and click any 3D zone.</p>
-                  </div>
-                  <span className="brix-prov brix-prov--confirmed">Live BIM Telemetry</span>
-                </div>
+              <section className="brix-card brix-card--3d-bleed">
                 <BuildingTwin3D
                   theme={theme}
+                  title="3D Hyperscale Building Digital Twin · DFW 11.034"
+                  subtitle="Orbit 360°, switch Studio PBR / MEP X-Ray / Thermal modes, explode roof chiller deck, and click any 3D zone."
                   onInspectZone={(code) => {
                     setSearchQuery(code);
                     setPdPage(1);

@@ -4186,3 +4186,126 @@ select {
   font-size: 12px;
   max-width: 360px;
 }
+
+/* Full-Bleed 3D Viewport with Floating Liquid Glass HUD Inside Canvas */
+.brix-card--3d-bleed {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.brix-card--3d-bleed .brix-3d-shell {
+  gap: 0;
+}
+
+.brix-card--3d-bleed .brix-3d-stage {
+  height: 640px;
+  min-height: 540px;
+  border: 0;
+  border-radius: 0;
+}
+
+.brix-card--3d-bleed .brix-3d-stage.is-compact {
+  height: 540px;
+  min-height: 480px;
+}
+
+.brix-3d-hud-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.brix-3d-hud-bar,
+.brix-3d-hud-controls,
+.brix-3d-hud-inspector {
+  pointer-events: auto;
+  border-radius: 12px;
+  background: rgba(14, 15, 19, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14), 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="light"] .brix-3d-hud-bar,
+:root[data-theme="light"] .brix-3d-hud-controls,
+:root[data-theme="light"] .brix-3d-hud-inspector {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.9), 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+
+.brix-3d-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+}
+
+.brix-3d-hud-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brix-3d-hud-title strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--brix-ink);
+  line-height: 1.25;
+}
+
+.brix-3d-hud-title span {
+  font-size: 11.5px;
+  color: var(--brix-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brix-3d-hud-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px;
+}
+
+.brix-3d-explode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--brix-muted);
+  padding: 0 8px;
+  min-height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--brix-border);
+}
+
+.brix-3d-hud-bottom {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.brix-3d-hud-inspector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+}
