@@ -907,7 +907,7 @@ export default function App() {
   };
 
   return (
-    <div className={`brix-shell ${aiOpen ? "is-ai-docked" : !subnavOpen ? "is-subnav-collapsed" : ""}`}>
+    <div className={`brix-shell ${subnavOpen ? "" : "is-subnav-collapsed"} ${aiOpen ? "is-ai-docked" : ""}`}>
       {/* Strictly Icon-Only Left Rail (Hugeicons, No Text Labels) */}
       <aside className="brix-rail" aria-label="Brix primary navigation">
         <a
@@ -938,9 +938,7 @@ export default function App() {
                 onClick={() => {
                   if (grp.isMascot) {
                     setAiOpen((v) => !v);
-                    setSubnavOpen(true);
                   } else {
-                    setAiOpen(false);
                     setSubnavOpen(true);
                     if (activeGroup.id !== grp.id) setPage(grp.items[0].id);
                   }
@@ -978,226 +976,8 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Docked BetterGov AI Chat Subnav Panel (Full BetterGov Chat UI: Composer Bloom, 3-State Bot, Voice Wave, Beam Card, Checklist, Chips) */}
-      {aiOpen ? (
-        <aside
-          className={`brix-subnav brix-subnav--chat bg-composer ${aiBotState === "thinking" || micListening ? "is-bloom-active" : ""}`}
-          aria-label="Brix AI Chat"
-        >
-          <div className="brix-subnav__head" style={{ paddingBottom: 10, borderBottom: "1px solid var(--brix-border)", position: "relative", zIndex: 2 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-              <img
-                src={
-                  aiBotState === "thinking"
-                    ? "./ai/bot-thinking.svg"
-                    : aiBotState === "done"
-                      ? "./ai/bot-done.svg"
-                      : "./ai/bot-idle.svg"
-                }
-                alt="Brix AI Mascot"
-                className={`bg-bot bg-bot--${aiBotState}`}
-                style={{ width: 34, height: 34, objectFit: "contain", flexShrink: 0 }}
-              />
-              <div style={{ minWidth: 0 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <h2 className="brix-subnav__title">Brix AI Assistant</h2>
-                  <span className="bg-badge bg-badge--blue" style={{ textTransform: "capitalize", fontSize: 10.5, padding: "2px 7px" }}>
-                    {micListening ? "Listening" : aiBotState}
-                  </span>
-                </div>
-                <div style={{ fontSize: 11, color: "var(--brix-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {currentPageTitle} · {filteredPdItems.length.toLocaleString()} pkgs
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="brix-subnav__collapse"
-              aria-label="Close Brix AI panel"
-              title="Back to menu"
-              onClick={() => setAiOpen(false)}
-            >
-              <HugeiconsIcon icon={SidebarLeft01Icon} size={17} strokeWidth={1.8} />
-            </button>
-          </div>
-
-          {/* Quick Brix AI Sub-Section Pills */}
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", position: "relative", zIndex: 2 }}>
-            {[
-              { id: "runs", label: "Runs" },
-              { id: "evals", label: "Evals v2" },
-              { id: "qa-uat", label: "QA & Outcomes" },
-              { id: "integrations", label: "Connectors" }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className={`bg-chip ${page === tab.id ? "is-active" : ""}`}
-                style={{ fontSize: 11.5, padding: "4px 10px" }}
-                onClick={() => setPage(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* BetterGov 3-Step Pipeline Tracker */}
-          <div style={{ position: "relative", zIndex: 2 }}>
-            <div className="bg-step-indicator" style={{ marginBottom: 4 }}>
-              <div className="bg-step-indicator__seg is-done" />
-              <div className={`bg-step-indicator__seg ${aiBotState !== "idle" || aiMessages.length > 1 ? "is-done" : ""}`} />
-              <div className={`bg-step-indicator__seg ${aiBotState === "done" ? "is-done" : ""}`} />
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: "var(--brix-muted)", fontWeight: 600 }}>
-              <span>Indexed</span><span>Grounded</span><span>Verified</span>
-            </div>
-          </div>
-
-          {/* BetterGov Voice Glow & Waveform when Mic Listening */}
-          {micListening && (
-            <div className="bg-voice-glow-card" style={{ padding: 12, position: "relative", zIndex: 2, "--vg-level": voiceLevel }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-                <span style={{ fontSize: 12, fontWeight: 600 }}>Listening to voice command...</span>
-                <div className="bg-voice-wave is-active" aria-label="Voice waveform">
-                  <span /><span /><span /><span /><span />
-                </div>
-              </div>
-              <div className="bg-voice-glow-bar" aria-hidden="true" />
-            </div>
-          )}
-
-          {/* BetterGov Chat Thread */}
-          <div className="bg-chat-thread brix-subnav-chat__body" aria-live="polite" style={{ position: "relative", zIndex: 2 }}>
-            {aiMessages.map((m, i) => (
-              <div
-                key={i}
-                className={`bg-chat-msg ${m.role === "user" ? "bg-chat-msg--user" : "bg-chat-msg--bot"}`}
-              >
-                {m.role === "ai" && m.tag && (
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5, gap: 8 }}>
-                    <span className={`brix-prov brix-prov--${m.tag}`}>{m.tag}</span>
-                    <button
-                      type="button"
-                      aria-label="Copy response"
-                      style={{ background: "none", border: "none", color: "var(--brix-muted)", fontSize: 11, cursor: "pointer", padding: 0, display: "inline-flex", alignItems: "center", gap: 4 }}
-                      onClick={() => {
-                        navigator.clipboard?.writeText(m.text);
-                        notify("Copied Brix AI response");
-                      }}
-                    >
-                      <HugeiconsIcon icon={Copy01Icon} size={12} /> Copy
-                    </button>
-                  </div>
-                )}
-                <div>
-                  {m.text}
-                  {m.role === "ai" && i === aiMessages.length - 1 && streamingIdx !== -1 && (
-                    <span className="brix-stream-cursor" aria-hidden="true" />
-                  )}
-                </div>
-              </div>
-            ))}
-
-            {/* BetterGov Processing Beam Card while Thinking */}
-            {aiBotState === "thinking" && streamingIdx === -1 && (
-              <div className="bg-beam-card" style={{ padding: 12, borderRadius: 14 }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <img src="./ai/bot-thinking.svg" alt="" className="bg-bot bg-bot--thinking" style={{ width: 24, height: 24 }} />
-                    <span style={{ fontSize: 12.5, fontWeight: 600 }}>Querying live portfolio...</span>
-                  </div>
-                  <div className="bg-voice-wave is-active" aria-hidden="true">
-                    <span /><span /><span /><span /><span />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* BetterGov Interactive AI Checklist */}
-            <div className="bg-checklist" style={{ padding: 12, marginTop: 4 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <strong style={{ fontSize: 12.5 }}>Brix AI To-dos</strong>
-                <span className="tabular" style={{ fontSize: 11, color: "var(--brix-muted)", fontWeight: 600 }}>
-                  {aiTodos.filter((t) => t.done).length} of {aiTodos.length} done
-                </span>
-              </div>
-              {aiTodos.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`bg-checklist__row ${t.done ? "is-checked" : ""}`}
-                  style={{ width: "100%", textAlign: "left", padding: "6px 8px", border: "none", background: "transparent", cursor: "pointer" }}
-                  onClick={() => setAiTodos((prev) => prev.map((x) => x.id === t.id ? { ...x, done: !x.done } : x))}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span className="bg-checklist__check">
-                      {t.done && <HugeiconsIcon icon={Tick02Icon} size={11} strokeWidth={2.5} />}
-                    </span>
-                    <span className="bg-checklist__text" style={{ fontSize: 12, fontWeight: 500 }}>{t.label}</span>
-                  </div>
-                  <span className="bg-badge bg-badge--neutral" style={{ fontSize: 10 }}>{t.done ? "Done" : t.badge}</span>
-                </button>
-              ))}
-            </div>
-            <div ref={chatEndRef} />
-          </div>
-
-          {/* BetterGov Suggested Prompt Chips */}
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", position: "relative", zIndex: 2 }}>
-            {[
-              "Why did OFCI-EL-0001 slip?",
-              "Compare Vertiv vs Eaton",
-              "Check Gate B conflict"
-            ].map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                className="bg-chip"
-                style={{ fontSize: 11.5, padding: "5px 10px" }}
-                onClick={() => handleSendAi(prompt)}
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-
-          {/* BetterGov Chat Composer Bar with Mic + Send */}
-          <form
-            className="bg-chat-bar"
-            style={{ position: "relative", zIndex: 2, margin: 0 }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSendAi();
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Ask Brix AI about any package or gate..."
-              value={aiInput}
-              onChange={(e) => setAiInput(e.target.value)}
-              autoComplete="off"
-            />
-            <button
-              type="button"
-              className={`bg-chat-action ${micListening ? "is-listening" : ""}`}
-              aria-label="Voice input"
-              onClick={toggleVoiceMic}
-            >
-              <HugeiconsIcon icon={Mic01Icon} size={16} strokeWidth={2} />
-            </button>
-            <button
-              type="submit"
-              className="bg-chat-action is-primary"
-              aria-label="Send message"
-            >
-              <HugeiconsIcon icon={ArrowUp01Icon} size={16} strokeWidth={2.2} />
-            </button>
-          </form>
-
-          {/* BetterGov Anchored Ambient Bottom Bloom */}
-          <div className="bg-composer__bloom" aria-hidden="true" />
-        </aside>
-      ) : subnavOpen && (
+      {/* Collapsible BetterGov-Style Sub-Navigation Panel (Left) */}
+      {subnavOpen && (
         <aside className="brix-subnav" aria-label={`${activeGroup.label} sub-navigation`}>
           <div className="brix-subnav__head">
             <h2 className="brix-subnav__title">{activeGroup.label}</h2>
@@ -2919,6 +2699,218 @@ export default function App() {
           </div>
         </main>
       </div>
+
+      {/* Docked Right-Side BetterGov AI Chat Panel */}
+      {aiOpen && (
+        <aside
+          className={`brix-subnav brix-subnav--chat bg-composer ${aiBotState === "thinking" || micListening ? "is-bloom-active" : ""}`}
+          aria-label="Brix AI Chat"
+        >
+          <div className="brix-subnav__head" style={{ paddingBottom: 10, borderBottom: "1px solid var(--brix-border)", position: "relative", zIndex: 2 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+              <img
+                src={
+                  aiBotState === "thinking"
+                    ? "./ai/bot-thinking.svg"
+                    : aiBotState === "done"
+                      ? "./ai/bot-done.svg"
+                      : "./ai/bot-idle.svg"
+                }
+                alt="Brix AI Mascot"
+                className={`bg-bot bg-bot--${aiBotState}`}
+                style={{ width: 34, height: 34, objectFit: "contain", flexShrink: 0 }}
+              />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <h2 className="brix-subnav__title">Brix AI Assistant</h2>
+                  <span className="bg-badge bg-badge--blue" style={{ textTransform: "capitalize", fontSize: 10.5, padding: "2px 7px" }}>
+                    {micListening ? "Listening" : aiBotState}
+                  </span>
+                </div>
+                <div style={{ fontSize: 11, color: "var(--brix-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {currentPageTitle} · {filteredPdItems.length.toLocaleString()} pkgs
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="brix-subnav__collapse"
+              aria-label="Close Brix AI panel"
+              title="Close Brix AI"
+              onClick={() => setAiOpen(false)}
+            >
+              <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={1.9} />
+            </button>
+          </div>
+
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", position: "relative", zIndex: 2 }}>
+            {[
+              { id: "runs", label: "Runs" },
+              { id: "evals", label: "Evals v2" },
+              { id: "qa-uat", label: "QA & Outcomes" },
+              { id: "integrations", label: "Connectors" }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`bg-chip ${page === tab.id ? "is-active" : ""}`}
+                style={{ fontSize: 11.5, padding: "4px 10px" }}
+                onClick={() => setPage(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ position: "relative", zIndex: 2 }}>
+            <div className="bg-step-indicator" style={{ marginBottom: 4 }}>
+              <div className="bg-step-indicator__seg is-done" />
+              <div className={`bg-step-indicator__seg ${aiBotState !== "idle" || aiMessages.length > 1 ? "is-done" : ""}`} />
+              <div className={`bg-step-indicator__seg ${aiBotState === "done" ? "is-done" : ""}`} />
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: "var(--brix-muted)", fontWeight: 600 }}>
+              <span>Indexed</span><span>Grounded</span><span>Verified</span>
+            </div>
+          </div>
+
+          {micListening && (
+            <div className="bg-voice-glow-card" style={{ padding: 12, position: "relative", zIndex: 2, "--vg-level": voiceLevel }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
+                <span style={{ fontSize: 12, fontWeight: 600 }}>Listening to voice command...</span>
+                <div className="bg-voice-wave is-active" aria-label="Voice waveform">
+                  <span /><span /><span /><span /><span />
+                </div>
+              </div>
+              <div className="bg-voice-glow-bar" aria-hidden="true" />
+            </div>
+          )}
+
+          <div className="bg-chat-thread brix-subnav-chat__body" aria-live="polite" style={{ position: "relative", zIndex: 2 }}>
+            {aiMessages.map((m, i) => (
+              <div
+                key={i}
+                className={`bg-chat-msg ${m.role === "user" ? "bg-chat-msg--user" : "bg-chat-msg--bot"}`}
+              >
+                {m.role === "ai" && m.tag && (
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5, gap: 8 }}>
+                    <span className={`brix-prov brix-prov--${m.tag}`}>{m.tag}</span>
+                    <button
+                      type="button"
+                      aria-label="Copy response"
+                      style={{ background: "none", border: "none", color: "var(--brix-muted)", fontSize: 11, cursor: "pointer", padding: 0, display: "inline-flex", alignItems: "center", gap: 4 }}
+                      onClick={() => {
+                        navigator.clipboard?.writeText(m.text);
+                        notify("Copied Brix AI response");
+                      }}
+                    >
+                      <HugeiconsIcon icon={Copy01Icon} size={12} /> Copy
+                    </button>
+                  </div>
+                )}
+                <div>
+                  {m.text}
+                  {m.role === "ai" && i === aiMessages.length - 1 && streamingIdx !== -1 && (
+                    <span className="brix-stream-cursor" aria-hidden="true" />
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {aiBotState === "thinking" && streamingIdx === -1 && (
+              <div className="bg-beam-card" style={{ padding: 12, borderRadius: 14 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <img src="./ai/bot-thinking.svg" alt="" className="bg-bot bg-bot--thinking" style={{ width: 24, height: 24 }} />
+                    <span style={{ fontSize: 12.5, fontWeight: 600 }}>Querying live portfolio...</span>
+                  </div>
+                  <div className="bg-voice-wave is-active" aria-hidden="true">
+                    <span /><span /><span /><span /><span />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="bg-checklist" style={{ padding: 12, marginTop: 4 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <strong style={{ fontSize: 12.5 }}>Brix AI To-dos</strong>
+                <span className="tabular" style={{ fontSize: 11, color: "var(--brix-muted)", fontWeight: 600 }}>
+                  {aiTodos.filter((t) => t.done).length} of {aiTodos.length} done
+                </span>
+              </div>
+              {aiTodos.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`bg-checklist__row ${t.done ? "is-checked" : ""}`}
+                  style={{ width: "100%", textAlign: "left", padding: "6px 8px", border: "none", background: "transparent", cursor: "pointer" }}
+                  onClick={() => setAiTodos((prev) => prev.map((x) => x.id === t.id ? { ...x, done: !x.done } : x))}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span className="bg-checklist__check">
+                      {t.done && <HugeiconsIcon icon={Tick02Icon} size={11} strokeWidth={2.5} />}
+                    </span>
+                    <span className="bg-checklist__text" style={{ fontSize: 12, fontWeight: 500 }}>{t.label}</span>
+                  </div>
+                  <span className="bg-badge bg-badge--neutral" style={{ fontSize: 10 }}>{t.done ? "Done" : t.badge}</span>
+                </button>
+              ))}
+            </div>
+            <div ref={chatEndRef} />
+          </div>
+
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", position: "relative", zIndex: 2 }}>
+            {[
+              "Why did OFCI-EL-0001 slip?",
+              "Compare Vertiv vs Eaton",
+              "Check Gate B conflict"
+            ].map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                className="bg-chip"
+                style={{ fontSize: 11.5, padding: "5px 10px" }}
+                onClick={() => handleSendAi(prompt)}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+
+          <form
+            className="bg-chat-bar"
+            style={{ position: "relative", zIndex: 2, margin: 0 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSendAi();
+            }}
+          >
+            <input
+              type="text"
+              placeholder="Ask Brix AI about any package or gate..."
+              value={aiInput}
+              onChange={(e) => setAiInput(e.target.value)}
+              autoComplete="off"
+            />
+            <button
+              type="button"
+              className={`bg-chat-action ${micListening ? "is-listening" : ""}`}
+              aria-label="Voice input"
+              onClick={toggleVoiceMic}
+            >
+              <HugeiconsIcon icon={Mic01Icon} size={16} strokeWidth={2} />
+            </button>
+            <button
+              type="submit"
+              className="bg-chat-action is-primary"
+              aria-label="Send message"
+            >
+              <HugeiconsIcon icon={ArrowUp01Icon} size={16} strokeWidth={2.2} />
+            </button>
+          </form>
+
+          <div className="bg-composer__bloom" aria-hidden="true" />
+        </aside>
+      )}
 
       {/* Delivery Detail & Interactive Site Plan Drawer (Figma 810:19568) */}
       {selectedDelivery && (

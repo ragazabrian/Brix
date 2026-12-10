@@ -1898,7 +1898,11 @@ a {
    DOCKED BRIX AI CHAT SUBNAV PANEL (SIDE-BY-SIDE WITH MAIN CANVAS)
    ============================================================================ */
 .brix-shell.is-ai-docked {
-  grid-template-columns: 60px 340px minmax(0, 1fr);
+  grid-template-columns: 60px 236px minmax(0, 1fr) 356px;
+}
+
+.brix-shell.is-subnav-collapsed.is-ai-docked {
+  grid-template-columns: 60px minmax(0, 1fr) 356px;
 }
 
 .brix-subnav--chat {
@@ -1986,7 +1990,7 @@ a {
 @keyframes brixChatPanelIn {
   from {
     opacity: 0;
-    transform: translateX(-16px) scale(0.985);
+    transform: translateX(18px) scale(0.985);
   }
   to {
     opacity: 1;
