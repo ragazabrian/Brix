@@ -1889,11 +1889,31 @@ a {
 }
 
 .brix-subnav--chat {
-  padding: 14px 12px 12px;
+  position: relative;
+  padding: 14px 12px 12px !important;
+  border-radius: var(--brix-radius-shell) !important;
+  height: 100%;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.brix-subnav--chat .bg-chat-thread {
+  max-height: none;
+  margin-bottom: 0;
+}
+
+.brix-subnav--chat .bg-chat-msg {
+  font-size: 13px;
+  line-height: 1.48;
+  padding: 10px 12px;
+}
+
+.brix-subnav--chat .bg-chip.is-active {
+  background: var(--brix-accent);
+  color: #ffffff;
+  border-color: var(--brix-accent);
 }
 
 .brix-subnav-chat__body {
