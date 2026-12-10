@@ -61,6 +61,8 @@ import {
   BudgetsView,
   CommissioningView,
   PresentationsView,
+  QaUatView,
+  RfiAndOutlierView,
   RfpBuilderView,
   SupplierDirectoryView
 } from "./components/NotionModules.jsx";
@@ -95,6 +97,7 @@ const NAV_GROUPS = [
     items: [
       { id: "procure", label: "Bid Leveling Matrix" },
       { id: "budgets", label: "Budgets vs. Quotes", badge: "6-Stg" },
+      { id: "rfi-outliers", label: "RFI Routing & Outliers", badge: "±15%" },
       { id: "rfp-builder", label: "Flexible RFP Builder" },
       { id: "directory", label: "OEM & Sub Directory", badge: "5" },
       { id: "contract-risk", label: "Contract & Scope Risk", badge: "3" },
@@ -128,6 +131,7 @@ const NAV_GROUPS = [
     items: [
       { id: "runs", label: "Autonomous Runs", badge: "2" },
       { id: "evals", label: "AI Evals & Traces", badge: "v2" },
+      { id: "qa-uat", label: "QA, UAT & Outcomes", badge: "Gate" },
       { id: "integrations", label: "Connectors & Scopes", badge: "5" }
     ]
   }
@@ -988,8 +992,9 @@ export default function App() {
           {/* Quick Brix AI Sub-Section Pills */}
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", position: "relative", zIndex: 2 }}>
             {[
-              { id: "runs", label: "Autonomous Runs" },
+              { id: "runs", label: "Runs" },
               { id: "evals", label: "Evals v2" },
+              { id: "qa-uat", label: "QA & Outcomes" },
               { id: "integrations", label: "Connectors" }
             ].map((tab) => (
               <button
@@ -2769,11 +2774,13 @@ export default function App() {
           )}
 
           {page === "budgets" && <BudgetsView onDownload={downloadFile} onNotify={notify} />}
+          {page === "rfi-outliers" && <RfiAndOutlierView onNotify={notify} />}
           {page === "rfp-builder" && <RfpBuilderView onDownload={downloadFile} onNotify={notify} />}
           {page === "directory" && <SupplierDirectoryView onNotify={notify} />}
           {page === "presentations" && <PresentationsView onDownload={downloadFile} onNotify={notify} />}
           {page === "commissioning" && <CommissioningView onNotify={notify} />}
           {page === "evals" && <AiEvalsView onNotify={notify} />}
+          {page === "qa-uat" && <QaUatView onNotify={notify} />}
 
           {/* ======================== 10. CONNECTORS ======================== */}
           {page === "integrations" && (

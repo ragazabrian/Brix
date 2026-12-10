@@ -402,6 +402,8 @@ const INITIAL_SLIDES = [
 
 export function PresentationsView({ onDownload, onNotify }) {
   const [slides, setSlides] = useState(() => loadModState("slides", INITIAL_SLIDES));
+  const [history, setHistory] = useState([]);
+  const [deckTheme, setDeckTheme] = useState("mono"); // mono | blue | board
   const [idx, setIdx] = useState(0);
   const [presenting, setPresenting] = useState(false);
 
@@ -409,15 +411,55 @@ export function PresentationsView({ onDownload, onNotify }) {
 
   const cur = slides[idx] || slides[0];
 
+  const commitSlides = (nextSlides) => {
+    setHistory((h) => [slides, ...h].slice(0, 8));
+    setSlides(nextSlides);
+  };
+
   const updateSlide = (patch) => {
     setSlides((prev) => prev.map((s, i) => i === idx ? { ...s, ...patch } : s));
   };
 
   const addSlide = () => {
     const next = { id: `sl-${Date.now()}`, tag: "CUSTOM SLIDE", title: "New Executive Update", metric: "Live Metric", body: "Click to edit commentary grounded in Brix live data." };
-    setSlides((prev) => [...prev, next]);
+    commitSlides([...slides, next]);
     setIdx(slides.length);
     onNotify?.("Added new slide to deck");
+  };
+
+  const duplicateSlide = () => {
+    const copy = { ...cur, id: `sl-${Date.now()}`, title: `${cur.title} (Copy)` };
+    const next = [...slides.slice(0, idx + 1), copy, ...slides.slice(idx + 1)];
+    commitSlides(next);
+    setIdx(idx + 1);
+    onNotify?.("Duplicated current slide");
+  };
+
+  const removeSlide = () => {
+    if (slides.length <= 1) return;
+    const next = slides.filter((_, i) => i !== idx);
+    commitSlides(next);
+    setIdx(Math.max(0, idx - 1));
+    onNotify?.("Removed slide (Undo available)");
+  };
+
+  const moveSlide = (dir) => {
+    const target = idx + dir;
+    if (target < 0 || target >= slides.length) return;
+    const next = [...slides];
+    const [item] = next.splice(idx, 1);
+    next.splice(target, 0, item);
+    commitSlides(next);
+    setIdx(target);
+  };
+
+  const undoSlides = () => {
+    if (history.length === 0) return;
+    const [prev, ...rest] = history;
+    setSlides(prev);
+    setHistory(rest);
+    setIdx(0);
+    onNotify?.("Restored previous deck version");
   };
 
   const exportDeck = () => {
@@ -426,24 +468,53 @@ export function PresentationsView({ onDownload, onNotify }) {
     onNotify?.("Exported Executive Presentation (brix-executive-deck.md)");
   };
 
+  const themeBg =
+    deckTheme === "blue"
+      ? "linear-gradient(135deg, rgba(41,110,241,0.16), var(--brix-surface-2))"
+      : deckTheme === "board"
+        ? "var(--brix-panel)"
+        : "var(--brix-surface-2)";
+
   return (
     <section className="brix-card">
       <div className="brix-card__head">
         <div>
-          <h2 className="brix-card__title">Presentations Studio · Live Executive Deck</h2>
-          <p className="brix-card__sub">Edit slides inline, present full-screen to leadership, or export grounded deck markdown.</p>
+          <h2 className="brix-card__title">Presentations Studio v2 · Full Deck Editor</h2>
+          <p className="brix-card__sub">Inline editing, reorder, duplicate, remove, version undo, live themes, and full-screen present mode.</p>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={addSlide}><HugeiconsIcon icon={Add01Icon} size={14} /> Add Slide</button>
-          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={exportDeck}>Export Deck ↓</button>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={addSlide}><HugeiconsIcon icon={Add01Icon} size={14} /> Add</button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={duplicateSlide}>Duplicate</button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={slides.length <= 1} onClick={removeSlide}>Remove</button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={history.length === 0} onClick={undoSlides}>Undo ({history.length})</button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={exportDeck}>Export ↓</button>
           <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setPresenting((v) => !v)}>
-            <HugeiconsIcon icon={PlayIcon} size={13} /> {presenting ? "Exit Present" : "Present Mode"}
+            <HugeiconsIcon icon={PlayIcon} size={13} /> {presenting ? "Exit" : "Present"}
           </button>
         </div>
       </div>
 
+      {/* Live Theme Switcher & Reorder Controls */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {[
+            { id: "mono", label: "Executive Mono" },
+            { id: "blue", label: "Civic Blue" },
+            { id: "board", label: "Boardroom Crisp" }
+          ].map((t) => (
+            <button key={t.id} type="button" className={`brix-btn brix-btn--sm ${deckTheme === t.id ? "brix-btn--primary" : "brix-btn--ghost"}`} onClick={() => setDeckTheme(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: "flex", gap: 6 }}>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={idx === 0} onClick={() => moveSlide(-1)}>← Move Left</button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={idx >= slides.length - 1} onClick={() => moveSlide(1)}>Move Right →</button>
+        </div>
+      </div>
+
       <div className={presenting ? "brix-drawer-backdrop" : ""} style={presenting ? { justifyContent: "center", alignItems: "center", padding: 24 } : undefined}>
-        <div className="brix-card" style={{ width: "100%", maxWidth: presenting ? 920 : "none", minHeight: presenting ? 440 : 280, justifyContent: "space-between", background: "var(--brix-surface-2)" }}>
+        <div className="brix-card" style={{ width: "100%", maxWidth: presenting ? 920 : "none", minHeight: presenting ? 440 : 280, justifyContent: "space-between", background: themeBg }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span className="brix-prov brix-prov--observed">{cur.tag}</span>
             <span className="brix-prov tabular">Slide {idx + 1} / {slides.length}</span>
@@ -634,5 +705,273 @@ export function AiEvalsView({ onNotify }) {
         ))}
       </div>
     </section>
+  );
+}
+
+
+/* ============================================================================
+   7. RFI ROUTING & +-15% BID OUTLIER CHECKER
+   ============================================================================ */
+const INITIAL_RFIS = [
+  { id: "RFI-104", pkg: "PKG-204 · Switchgear", vendor: "Vertiv Critical Power", question: "Confirm IBC Seismic Design Category D anchorage bolt pattern for Hall 4 pad.", eor: "M. Reyes (EoR)", status: "open", publishMode: null },
+  { id: "RFI-105", pkg: "OFCI-ME-0002 · Chillers", vendor: "Trane Mission Critical", question: "Verify glycol concentration (30% vs 35%) for roof condenser coil rating.", eor: "D. Patel (Mech)", status: "open", publishMode: null },
+  { id: "RFI-106", pkg: "OFCI-EL-0004 · Busway", vendor: "Schneider Electric", question: "Clarify tap-off box lug size for 4000A copper riser feed.", eor: "L. Chen (Elec)", status: "answered", publishMode: "Published to All Bidders" }
+];
+
+const OUTLIER_BIDS = [
+  { scope: "13.8kV Main-Tie-Main Switchgear", scopeQty: 4, quoteQty: 4, vendor: "Vertiv Critical Power", quote: 4610000, avg: 4725000 },
+  { scope: "13.8kV Main-Tie-Main Switchgear", scopeQty: 4, quoteQty: 4, vendor: "Eaton Power Systems", quote: 4820000, avg: 4725000 },
+  { scope: "13.8kV Main-Tie-Main Switchgear", scopeQty: 4, quoteQty: 3, vendor: "Regional Switchgear Co.", quote: 3820000, avg: 4725000 },
+  { scope: "2,200T Centrifugal Chiller Set", scopeQty: 6, quoteQty: 6, vendor: "Trane Mission Critical", quote: 5490000, avg: 4680000 }
+];
+
+export function RfiAndOutlierView({ onNotify }) {
+  const [rfis, setRfis] = useState(() => loadModState("rfis", INITIAL_RFIS));
+  const [newQ, setNewQ] = useState("");
+  const [newVendor, setNewVendor] = useState("Eaton Power Systems");
+
+  useEffect(() => { saveModState("rfis", rfis); }, [rfis]);
+
+  const routeRfi = (id, mode) => {
+    setRfis((prev) => prev.map((r) => r.id === id ? { ...r, status: "answered", publishMode: mode } : r));
+    onNotify?.(`${id}: ${mode}`);
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <section className="brix-card">
+        <div className="brix-card__head">
+          <div>
+            <h2 className="brix-card__title">RFI Routing &amp; Bidder Distribution</h2>
+            <p className="brix-card__sub">Route vendor questions to the Engineer of Record and reply to the original bidder or publish to all bidders.</p>
+          </div>
+          <span className="brix-prov brix-prov--observed">{rfis.filter((r) => r.status === "open").length} Open RFIs</span>
+        </div>
+
+        <form
+          style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!newQ.trim()) return;
+            const id = `RFI-${107 + rfis.length}`;
+            setRfis((prev) => [{ id, pkg: "PKG-204 · Switchgear", vendor: newVendor, question: newQ.trim(), eor: "B. Ragaza (EoR)", status: "open", publishMode: null }, ...prev]);
+            setNewQ("");
+            onNotify?.(`Logged ${id} from ${newVendor}`);
+          }}
+        >
+          <input type="text" placeholder="Log incoming vendor RFI question..." value={newQ} onChange={(e) => setNewQ(e.target.value)} style={{ flex: "1 1 240px", minHeight: 36, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }} />
+          <input type="text" value={newVendor} onChange={(e) => setNewVendor(e.target.value)} style={{ minHeight: 36, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }} />
+          <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">+ Log RFI</button>
+        </form>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {rfis.map((r) => (
+            <div key={r.id} className="brix-inner-row" style={{ flexWrap: "wrap", alignItems: "flex-start" }}>
+              <div style={{ flex: "1 1 300px" }}>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 4 }}>
+                  <strong>{r.id}</strong>
+                  <span className="brix-prov">{r.vendor}</span>
+                  <span style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{r.pkg} · {r.eor}</span>
+                </div>
+                <div style={{ fontSize: 13 }}>{r.question}</div>
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                {r.status === "open" ? (
+                  <>
+                    <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => routeRfi(r.id, "Replied to Original Vendor")}>
+                      Reply Vendor Only
+                    </button>
+                    <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => routeRfi(r.id, "Published to All Bidders")}>
+                      Publish to All Bidders
+                    </button>
+                  </>
+                ) : (
+                  <span className="brix-status brix-status--on-track">{r.publishMode}</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="brix-card">
+        <div className="brix-card__head">
+          <div>
+            <h3 className="brix-card__title">±15% Bid Outlier &amp; Scope Quantity Verification</h3>
+            <p className="brix-card__sub">Automatically flags vendor quotes exceeding ±15% of average or missing required scope quantities.</p>
+          </div>
+          <span className="brix-prov brix-prov--observed">Auto-Outlier Guard</span>
+        </div>
+        <div className="brix-table-wrap">
+          <table className="brix-table">
+            <thead>
+              <tr>
+                <th>Equipment Scope</th>
+                <th>Vendor</th>
+                <th>Scope vs Quote Qty</th>
+                <th>Vendor Quote</th>
+                <th>Delta vs Avg</th>
+                <th>Guard</th>
+              </tr>
+            </thead>
+            <tbody>
+              {OUTLIER_BIDS.map((b, i) => {
+                const pct = ((b.quote - b.avg) / b.avg) * 100;
+                const isOutlier = Math.abs(pct) > 15;
+                const qtyMismatch = b.scopeQty !== b.quoteQty;
+                return (
+                  <tr key={i}>
+                    <td><strong>{b.scope}</strong></td>
+                    <td>{b.vendor}</td>
+                    <td className="tabular" style={{ color: qtyMismatch ? "var(--brix-critical)" : "inherit", fontWeight: qtyMismatch ? 700 : 400 }}>
+                      {b.quoteQty} / {b.scopeQty} units {qtyMismatch ? "(Mismatch)" : ""}
+                    </td>
+                    <td className="tabular" style={{ fontWeight: 600 }}>{fmtM(b.quote)}</td>
+                    <td className="tabular" style={{ color: isOutlier ? "var(--brix-critical)" : "var(--brix-track)", fontWeight: 700 }}>
+                      {pct >= 0 ? `+${pct.toFixed(1)}%` : `${pct.toFixed(1)}%`}
+                    </td>
+                    <td>
+                      <span className={`brix-status ${isOutlier || qtyMismatch ? "brix-status--critical" : "brix-status--on-track"}`}>
+                        {isOutlier ? "Outlier >15%" : qtyMismatch ? "Qty Gap" : "Aligned"}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ============================================================================
+   8. QA / UAT RELEASE RISK SCORER & SESSION-OUTCOME FAILURE DETECTOR
+   ============================================================================ */
+const RISK_FACTORS = [
+  { id: "perms", label: "Permissions / RBAC", weight: 2 },
+  { id: "migrations", label: "DB Migrations", weight: 2 },
+  { id: "money", label: "Money / Budget Formulas", weight: 2 },
+  { id: "ai", label: "AI Agent Tool Calls", weight: 2 },
+  { id: "integrations", label: "3rd-Party Connectors", weight: 1 },
+  { id: "diff", label: "Large UI Diff", weight: 1 }
+];
+
+const INITIAL_UAT_ROWS = [
+  { id: "UAT-01", area: "Budgets 6-Stage Bridge", check: "Original budget remains locked after revision logged", status: "Pass" },
+  { id: "UAT-02", area: "Editable CRM Sheet", check: "Inline cell edit + custom column persists across reload", status: "Pass" },
+  { id: "UAT-03", area: "Brix AI Session Detector", check: "Failed session promoted to golden eval set with tenant isolation", status: "Outstanding" },
+  { id: "UAT-04", area: "Last-Mile Gate Reroute", check: "Gate B conflict reroutes to Gate A and copies carrier pass", status: "Pass" }
+];
+
+const INITIAL_SESSIONS = [
+  { id: "SES-891", outcome: "resolved", signal: "Accepted RTA export", code: "OK_TASK_COMPLETE", promoted: false },
+  { id: "SES-892", outcome: "failed", signal: "User stopped & retried 2x", code: "ERR_TOOL_SCHEMA_MISS", promoted: false },
+  { id: "SES-893", outcome: "partial", signal: "Clarifying question answered", code: "PARTIAL_SCOPE_GAP", promoted: false },
+  { id: "SES-894", outcome: "abandoned", signal: "Closed during long log diff", code: "ABANDON_LATENCY", promoted: false }
+];
+
+export function QaUatView({ onNotify }) {
+  const [factors, setFactors] = useState({ perms: false, migrations: false, money: true, ai: true, integrations: true, diff: false });
+  const [uatRows, setUatRows] = useState(() => loadModState("uatRows", INITIAL_UAT_ROWS));
+  const [sessions, setSessions] = useState(() => loadModState("outcomeSessions", INITIAL_SESSIONS));
+
+  useEffect(() => { saveModState("uatRows", uatRows); }, [uatRows]);
+  useEffect(() => { saveModState("outcomeSessions", sessions); }, [sessions]);
+
+  const riskScore = RISK_FACTORS.reduce((s, f) => s + (factors[f.id] ? f.weight : 0), 0);
+  const manualRequired = riskScore >= 5;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <div className="brix-grid-2" style={{ alignItems: "start" }}>
+        <section className="brix-card">
+          <div className="brix-card__head">
+            <div>
+              <h2 className="brix-card__title">Release Risk Scorer &amp; UAT Gate</h2>
+              <p className="brix-card__sub">Score &gt;= 5 triggers Manual UAT checklist; below 5 routes to Automated E2E.</p>
+            </div>
+            <span className={`brix-status ${manualRequired ? "brix-status--critical" : "brix-status--on-track"}`}>
+              Score {riskScore} · {manualRequired ? "UAT: Manual" : "UAT: Automated"}
+            </span>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {RISK_FACTORS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`brix-btn brix-btn--sm ${factors[f.id] ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                onClick={() => setFactors((prev) => ({ ...prev, [f.id]: !prev[f.id] }))}
+              >
+                {f.label} (+{f.weight})
+              </button>
+            ))}
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 6 }}>
+            {uatRows.map((row) => (
+              <div key={row.id} className="brix-inner-row" style={{ flexWrap: "wrap" }}>
+                <div style={{ flex: "1 1 200px" }}>
+                  <strong style={{ fontSize: 12.5 }}>{row.id} · {row.area}</strong>
+                  <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{row.check}</div>
+                </div>
+                <select
+                  value={row.status}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setUatRows((prev) => prev.map((x) => x.id === row.id ? { ...x, status: next } : x));
+                    onNotify?.(`${row.id} marked ${next}`);
+                  }}
+                  style={{ minHeight: 30, padding: "0 10px", borderRadius: 999, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 11.5, fontWeight: 600 }}
+                >
+                  {["Outstanding", "Pass", "Fail", "Blocked", "Retest"].map((st) => <option key={st} value={st}>{st}</option>)}
+                </select>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="brix-card">
+          <div className="brix-card__head">
+            <div>
+              <h2 className="brix-card__title">Session-Outcome Failure Detector</h2>
+              <p className="brix-card__sub">Calibrated behavioral failure classifier (TPR 0.94 &gt;= 0.90 · Kappa 0.78 &gt;= 0.70 · Tenant Isolated).</p>
+            </div>
+            <span className="brix-prov brix-prov--confirmed">Calibrated</span>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {sessions.map((s) => (
+              <div key={s.id} className="brix-inner-row" style={{ flexWrap: "wrap" }}>
+                <div style={{ flex: "1 1 210px" }}>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <strong>{s.id}</strong>
+                    <span className="brix-prov">{s.code}</span>
+                  </div>
+                  <div style={{ fontSize: 12, color: "var(--brix-muted)", marginTop: 2 }}>{s.signal}</div>
+                </div>
+                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <span className={`brix-status ${s.outcome === "resolved" ? "brix-status--on-track" : s.outcome === "failed" ? "brix-status--critical" : "brix-status--at-risk"}`}>
+                    {s.outcome}
+                  </span>
+                  {s.outcome !== "resolved" && (
+                    <button
+                      type="button"
+                      className={`brix-btn brix-btn--sm ${s.promoted ? "brix-btn--ghost" : "brix-btn--primary"}`}
+                      disabled={s.promoted}
+                      onClick={() => {
+                        setSessions((prev) => prev.map((x) => x.id === s.id ? { ...x, promoted: true } : x));
+                        onNotify?.(`Promoted ${s.id} to Tenant Golden Eval Set`);
+                      }}
+                    >
+                      {s.promoted ? "In Eval Set ✓" : "Promote to Evals"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }
