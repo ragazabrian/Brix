@@ -6339,6 +6339,55 @@ textarea:focus-visible,
   }
 }
 
+/* ============================================================================
+   LINEAR / JIRA ISSUE & TICKET KANBAN BOARD
+   ============================================================================ */
+.brix-issue-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(220px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.brix-issue-col {
+  background: var(--brix-surface-2);
+  border: 1px solid var(--brix-border);
+  border-radius: 14px;
+  padding: 12px;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brix-issue-col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--brix-border);
+}
+
+.brix-issue-card {
+  background: var(--brix-surface);
+  border: 1px solid var(--brix-border);
+  border-radius: 11px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: grab;
+  transition: border-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+}
+
+.brix-issue-card:hover {
+  border-color: var(--brix-border-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
 @container brixmain (max-width: 960px) {
   .brix-agents-layout {
     grid-template-columns: 1fr;

@@ -68,6 +68,7 @@ import DashboardBuilder from "./components/DashboardBuilder.jsx";
 import IndustryCommandSuite from "./components/IndustryCommandSuite.jsx";
 import WeatherCalendarHub from "./components/WeatherCalendarHub.jsx";
 import SqlDatabaseStudio from "./components/SqlDatabaseStudio.jsx";
+import IssueTracker from "./components/IssueTracker.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -106,6 +107,7 @@ const NAV_GROUPS = [
       { id: "comms-hub", label: "Messenger & Apps", badge: "Live" },
       { id: "weather-cal", label: "Weather & Calendar", badge: "Live" },
       { id: "sql-db", label: "SQL Database", badge: "SQL" },
+      { id: "issues", label: "Tickets & Sprints", badge: "BRX" },
       { id: "safety-capture", label: "Safety & Capture", badge: "Live" }
     ]
   },
@@ -3077,6 +3079,10 @@ export default function App() {
 
           {page === "sql-db" && (
             <SqlDatabaseStudio onNotify={notify} />
+          )}
+
+          {page === "issues" && (
+            <IssueTracker onNotify={notify} onAskAi={handleSendAi} />
           )}
 
           {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} onNavigate={setPage} />}
