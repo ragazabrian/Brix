@@ -78,6 +78,7 @@ import WeatherCalendarHub from "./components/WeatherCalendarHub.jsx";
 import SqlDatabaseStudio from "./components/SqlDatabaseStudio.jsx";
 import IssueTracker from "./components/IssueTracker.jsx";
 import BrixCashFlowHub from "./components/BrixCashFlowHub.jsx";
+import EngineeringStudio from "./components/EngineeringStudio.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -163,6 +164,7 @@ const NAV_GROUPS = [
     icon: Chart01Icon,
     items: [
       { id: "analytics", label: "KPI Analytics" },
+      { id: "engineering-lab", label: "Engineering Lab", badge: "14 Books" },
       { id: "presentations", label: "Presentations", badge: "v2" },
       { id: "carbon-lca", label: "Carbon & EPD" }
     ]
@@ -3373,6 +3375,10 @@ export default function App() {
 
           {page === "cash-forecast" && (
             <BrixCashFlowHub onNotify={notify} onAskAi={handleSendAi} onNavigate={setPage} />
+          )}
+
+          {page === "engineering-lab" && (
+            <EngineeringStudio onNotify={notify} onAskAi={handleSendAi} />
           )}
 
           {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} onNavigate={setPage} />}

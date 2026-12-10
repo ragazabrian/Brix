@@ -20,6 +20,18 @@ import {
   LAST_MILE_DELIVERIES,
   PROJECTS
 } from "../data/brixData.js";
+import {
+  ENGINEERING_CORPUS,
+  computeBimCoordination,
+  computeConstructionEvm,
+  computeDigitalRedundancy,
+  computeElectrical3Phase,
+  computeFluidCooling,
+  computeFractureSafety,
+  computeStructuralDesign,
+  computeTrafficLogistics,
+  searchEngineeringCorpus
+} from "../services/engineeringEngine.js";
 
 describe("Brix Relational SQL Engine (CSP-Safe Zero-Eval)", () => {
   it("lists seeded tables and queries campuses with WHERE and ORDER BY", () => {
@@ -174,5 +186,49 @@ describe("Brix Production QA Gates", () => {
     const twinSource = fs.readFileSync(path.join(srcRoot, "components", "BuildingTwin3D.jsx"), "utf8");
     expect(twinSource).not.toContain("root.add(");
     expect(twinSource).toContain("scene.add(vg)");
+  });
+});
+
+describe("Brix 14-Book Engineering Computation Kernel", () => {
+  it("indexes all 14 open-access engineering textbooks and retrieves relevant RAG matches", () => {
+    expect(ENGINEERING_CORPUS.length).toBe(14);
+    const hits = searchEngineeringCorpus("darcy weisbach liquid cooling");
+    expect(hits.length).toBeGreaterThanOrEqual(1);
+    expect(hits[0].id).toBe("book-fluid");
+  });
+
+  it("computes accurate Electrical 3-Phase, Fluid Cooling, Structural, Fracture, EVM, Traffic, Digital, and BIM formulas", () => {
+    const elec = computeElectrical3Phase({ voltageKv: 13.8, currentAmps: 180, powerFactor: 0.85, targetPf: 0.96, cableLengthM: 180 });
+    expect(elec.apparentKva).toBeGreaterThan(4000);
+    expect(elec.capBankKvar).toBeGreaterThan(900);
+    expect(elec.necPass).toBe(true);
+
+    const fluid = computeFluidCooling({ itLoadKw: 1500, deltaTC: 10, pipeDiameterMm: 150, pipeLengthM: 120 });
+    expect(fluid.flowGpm).toBeGreaterThan(500);
+    expect(fluid.regime).toBe("Turbulent");
+
+    const struct = computeStructuralDesign({ massKg: 18500, stiffnessKnM: 6200, spanM: 9.0, uniformLoadKnM: 28 });
+    expect(struct.freqHz).toBeGreaterThan(2);
+    expect(struct.maxMomentKnm).toBeCloseTo(283.5, 1);
+
+    const frac = computeFractureSafety({ appliedStressMpa: 165, crackLengthMm: 8.0, toughnessKicMpaRootM: 55 });
+    expect(frac.safetyFactor).toBeGreaterThan(1.5);
+    expect(frac.safePass).toBe(true);
+
+    const evm = computeConstructionEvm({ bacMusd: 940, plannedPct: 68, earnedPct: 64, actualCostMusd: 615 });
+    expect(evm.cpi).toBeGreaterThan(0.95);
+    expect(evm.avgQueueTrucks).toBeGreaterThan(0);
+
+    const traf = computeTrafficLogistics({ freeFlowKmh: 35, jamDensityVehKm: 120, currentDensityVehKm: 48 });
+    expect(traf.maxCapacityVehHr).toBe(1050);
+    expect(traf.p90Wks).toBeGreaterThan(traf.p50Wks);
+
+    const digi = computeDigitalRedundancy({ decimalValue: 255, sensorA: true, sensorB: true, sensorC: false });
+    expect(digi.hex).toBe("0x00FF");
+    expect(digi.trip2oo3).toBe(true);
+
+    const bim = computeBimCoordination({ itMw: 148, whiteSpaceSqFt: 220000, lodLevel: 400, mepClearanceMm: 32 });
+    expect(bim.clashFree).toBe(true);
+    expect(bim.coolingClass).toContain("Liquid");
   });
 });

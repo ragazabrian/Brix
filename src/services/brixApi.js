@@ -3,6 +3,7 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import { checkRateLimit, sanitizeText } from "./security.js";
+import { searchEngineeringCorpus } from "./engineeringEngine.js";
 
 const CAMPUS_COORDS = {
   all: { lat: 32.8998, lon: -97.0403, label: "Irving, TX" },
@@ -203,8 +204,21 @@ export async function queryBrixKnowledgeAi(rawPrompt, ctx) {
     };
   }
 
+  // Grounded 14-Volume Engineering Textbook RAG (DC/AC/Digital, Fluid, Structural, Fracture, Traffic, BIM, CM, IE)
+  const engMatches = searchEngineeringCorpus(prompt);
+  if (engMatches.length > 0 && /formula|calc|voltage|phase|amp|power factor|cdu|gpm|reynolds|darcy|head loss|pump|beam|deflection|seismic|frequency|damping|fracture|crack|evm|cpi|spi|little|traffic|greenshields|bim|lod|revit|textbook|engineering|modbus|plc|voting/i.test(lower)) {
+    const top = engMatches[0];
+    return {
+      tag: "source-derived",
+      text: `[${top.title}] Key formulas: ${top.formulas.join(" | ")}. Applied in Brix for: ${top.brixUsage} Open Analytics -> Engineering Lab to run live interactive computations.`
+    };
+  }
+
   // Open-ended hyperscale construction / procurement knowledge query via free zero-key AI API
-  const systemContext = `You are Brix AI, an executive hyperscale data center construction supply chain assistant. Be concise (max 2 sentences, no em-dashes). Live workspace state on ${pageLabel}: ${totalPackages} OFCI packages (${onTrack} on track, ${atRisk} at risk, ${critical} critical), ${gateConflicts} gate conflicts, ${openRedlines} open contract redlines, ${openSafety} open safety alerts.`;
+  const corpusHint = engMatches.length > 0
+    ? ` Grounded engineering references: ${engMatches.slice(0, 2).map((b) => `${b.title} (${b.formulas[0]})`).join("; ")}.`
+    : "";
+  const systemContext = `You are Brix AI, an executive hyperscale data center construction & multi-discipline engineering assistant trained on 14 open-access engineering textbooks (DC/AC/Digital Circuits, Structural Dynamics, Fluid Mechanics, Fracture Mechanics, Traffic Flow, Industrial Engineering, BIM/Revit, Construction & Infrastructure Management). Be concise (max 2 sentences, no em-dashes). Live workspace state on ${pageLabel}: ${totalPackages} OFCI packages (${onTrack} on track, ${atRisk} at risk, ${critical} critical), ${gateConflicts} gate conflicts, ${openRedlines} open contract redlines, ${openSafety} open safety alerts.${corpusHint}`;
   try {
     const url = `https://text.pollinations.ai/${encodeURIComponent(`${systemContext}\nUser: ${prompt}`)}?model=openai`;
     const res = await fetch(url, { signal: AbortSignal.timeout(6500) });
