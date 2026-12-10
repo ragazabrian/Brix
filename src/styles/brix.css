@@ -9825,3 +9825,103 @@ body,
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Apple Generous Section Rhythm & Breathable Spacing System
+   Prevents any sections, grids, or cards from clumping together
+   ========================================================================== */
+.brix-section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 28px !important;
+  min-width: 0;
+}
+
+.brix-view-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 28px !important;
+}
+
+.brix-view-stage.is-home-overview-stage {
+  gap: 18px !important;
+}
+
+.brix-content {
+  padding: 24px 28px 40px !important;
+  gap: 28px !important;
+}
+
+.brix-grid-2,
+.brix-grid-3,
+.brix-grid-4,
+.brix-sites-grid,
+.brix-ios27-cal-grid,
+.brix-ios27-weather__grid,
+.brix-ios27-bento {
+  gap: 20px !important;
+}
+
+.brix-card {
+  padding: 22px 24px !important;
+  gap: 16px !important;
+}
+
+.brix-ios27-weather {
+  padding: 28px !important;
+  gap: 22px !important;
+}
+
+.brix-agents-hscroll {
+  gap: 18px !important;
+  padding: 6px 2px 14px !important;
+}
+
+.brix-sprint-group {
+  gap: 12px !important;
+}
+
+.brix-sprint-rows {
+  gap: 10px !important;
+}
+
+.brix-kanban-scroll {
+  gap: 18px !important;
+}
+
+.brix-welcome-bar {
+  padding: 4px 2px 6px !important;
+  gap: 18px !important;
+}
+
+@media (max-width: 768px) {
+  .brix-section-stack,
+  .brix-view-stage {
+    gap: 20px !important;
+  }
+
+  .brix-content {
+    padding: 16px 16px 96px !important;
+    gap: 20px !important;
+  }
+
+  .brix-grid-2,
+  .brix-grid-3,
+  .brix-grid-4,
+  .brix-sites-grid,
+  .brix-ios27-cal-grid,
+  .brix-ios27-weather__grid,
+  .brix-ios27-bento {
+    gap: 14px !important;
+  }
+
+  .brix-card {
+    padding: 18px 18px !important;
+  }
+
+  .brix-ios27-weather {
+    padding: 20px !important;
+    gap: 16px !important;
+  }
+}
