@@ -3552,6 +3552,7 @@ export default function App() {
         <motion.button
           type="button"
           className={`brix-mobile-tab brix-mobile-tab--mascot ${aiOpen ? "is-active" : ""}`}
+          whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.92 }}
           onClick={() => setAiOpen((v) => !v)}
           aria-label="Brix AI Assistant"
@@ -3559,8 +3560,9 @@ export default function App() {
           <motion.img
             src="./ai/bot-idle.svg"
             alt="Brix AI"
-            style={{ width: 34, height: 34, objectFit: "contain" }}
-            animate={{ y: [0, -2, 0] }}
+            className="brix-mobile-mascot__img"
+            style={{ width: 48, height: 48, objectFit: "contain" }}
+            animate={{ y: [0, -3, 0], scale: [1, 1.05, 1] }}
             transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
           />
         </motion.button>

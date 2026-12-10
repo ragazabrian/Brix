@@ -8713,3 +8713,193 @@ tr.is-row-drop-target td {
   --brix-surface: #ffffff;
   --brix-surface-2: #f2f2f5;
 }
+
+
+/* ==========================================================================
+   Full Multi-Breakpoint Responsiveness (320px -> 1920px+) & Enlarged Mobile Bot
+   ========================================================================== */
+html,
+body,
+#root,
+.brix-shell,
+.brix-main {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+/* Laptop / Small Desktop (<= 1280px) */
+@media (max-width: 1280px) {
+  .brix-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .brix-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .brix-agents-hscroll {
+    grid-auto-columns: minmax(280px, 320px) !important;
+  }
+}
+
+/* Tablet / iPad (<= 1024px) */
+@media (max-width: 1024px) {
+  .brix-topbar {
+    padding: 10px 16px !important;
+    gap: 8px !important;
+  }
+
+  .brix-content {
+    padding: 16px !important;
+  }
+
+  .brix-grid-2,
+  .brix-ios27-cal-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .brix-search {
+    min-width: 180px !important;
+  }
+}
+
+/* Mobile & Compact Tablet (<= 900px): Floating Tab Bar + Enlarged Hero Bot + Full-Screen AI Sheet */
+@media (max-width: 900px) {
+  .brix-topbar {
+    padding: 10px 14px !important;
+  }
+
+  .brix-topbar__left,
+  .brix-topbar__right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .brix-search {
+    flex: 1;
+    min-width: 0 !important;
+  }
+
+  .brix-floating-pop {
+    width: min(92vw, 350px) !important;
+    right: 0 !important;
+  }
+
+  .brix-subnav--chat {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 120 !important;
+    border-radius: 0 !important;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .brix-apple-settings {
+    grid-template-columns: 1fr !important;
+    width: 96vw !important;
+    height: 90dvh !important;
+  }
+
+  .brix-apple-settings__nav {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--brix-border);
+    max-height: 160px;
+    overflow-y: auto;
+  }
+
+  /* Enlarged Elevated Brix AI Bot in Mobile Bottom Navbar */
+  .brix-mobile-tabbar {
+    overflow: visible !important;
+    padding: 6px 10px !important;
+  }
+
+  .brix-mobile-tab--mascot {
+    position: relative;
+    margin-top: -20px;
+    width: 58px;
+    height: 58px;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 999px !important;
+    background: linear-gradient(145deg, rgba(41, 110, 241, 0.18), rgba(56, 189, 248, 0.22)) !important;
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    box-shadow: 0 8px 22px rgba(41, 110, 241, 0.34);
+  }
+
+  .brix-mobile-mascot__img {
+    filter: drop-shadow(0 4px 12px rgba(41, 110, 241, 0.42));
+  }
+}
+
+/* Phones (<= 640px) */
+@media (max-width: 640px) {
+  .brix-grid-4,
+  .brix-grid-3,
+  .brix-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .brix-greeting__title,
+  .brix-page-h1 {
+    font-size: clamp(24px, 7vw, 32px) !important;
+  }
+
+  .brix-overview-studio__head {
+    gap: 8px !important;
+  }
+
+  .brix-agents-hscroll {
+    grid-template-rows: 1fr !important;
+    grid-auto-columns: 84vw !important;
+    gap: 12px !important;
+  }
+
+  .brix-hscroll-arrows {
+    display: none !important;
+  }
+
+  .brix-agents-composer__row {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+  }
+
+  .brix-card {
+    padding: 16px !important;
+    border-radius: 20px !important;
+  }
+
+  .brix-ios27-weather {
+    padding: 18px 14px !important;
+    border-radius: 22px !important;
+  }
+
+  .brix-ios27-hourly {
+    display: flex !important;
+    gap: 14px !important;
+    overflow-x: auto !important;
+    padding-bottom: 4px;
+  }
+
+  .brix-ios27-hourly__item {
+    flex: 0 0 54px;
+  }
+
+  .brix-db-toolbar-row {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+}
+
+/* Narrow Phones (<= 430px) */
+@media (max-width: 430px) {
+  .brix-ios27-bento {
+    grid-template-columns: 1fr !important;
+  }
+
+  .brix-mobile-tab {
+    font-size: 9.5px !important;
+  }
+}
