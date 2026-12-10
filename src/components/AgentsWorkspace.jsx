@@ -7,6 +7,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { BRIX_SPRING, STAGGER_CARD, STAGGER_CONTAINER } from "../utils/brixMotion.js";
 import IosWeatherIcon from "./IosWeatherIcon.jsx";
 import WeatherSkyBackdrop from "./WeatherSkyBackdrop.jsx";
+import { useRealTimeClock } from "../hooks/useRealTimeClock.js";
+import { WEATHER_CAMPUSES, useLiveCampusWeather } from "../services/liveWeatherService.js";
 
 const BuildingTwin3D = lazy(() => import("./BuildingTwin3D.jsx"));
 import {
@@ -160,9 +162,15 @@ export default function AgentsWorkspace({
   active3dCampusId = "dfw-11",
   onCampusChange
 }) {
+  const clock = useRealTimeClock(1000);
+  const { weatherMap } = useLiveCampusWeather(300000);
   const [activeTabId, setActiveTabId] = useState("for-you");
   const [prompt, setPrompt] = useState("");
   const railRef = useRef(null);
+  const activeWeatherCampus = WEATHER_CAMPUSES.find((c) => c.id === active3dCampusId) || WEATHER_CAMPUSES[0];
+  const liveW = weatherMap[activeWeatherCampus.id] || activeWeatherCampus.fallback;
+  const craneClear = liveW.windMph < 20;
+  const pourClear = liveW.tempF >= 40 && liveW.precip < 45;
   const [taskState, setTaskState] = useState(() => {
     const map = {};
     AGENT_TABS.forEach((tab) => {
@@ -393,67 +401,63 @@ export default function AgentsWorkspace({
           </div>
         </motion.article>
 
-        {/* WIDGET A: Enlarged macOS / iOS Live Campus Weather Widget */}
+        {/* WIDGET A: Enlarged Live Real-Time Campus Weather Widget */}
         <motion.article
           variants={STAGGER_CARD}
           whileHover={{ y: -4 }}
           whileTap={{ scale: 0.985 }}
           transition={BRIX_SPRING.snappy}
-          className="brix-agent-card brix-hcard brix-hcard--tall brix-widget--weather brix-widget--weather-lg"
+          className={`brix-agent-card brix-hcard brix-hcard--tall brix-widget--weather brix-widget--weather-lg brix-ios27-weather--${liveW.sky || "sun"}`}
           onClick={() => onNavigate?.("weather-cal")}
           role="button"
           tabIndex={0}
         >
-          <WeatherSkyBackdrop sky="sun" />
+          <WeatherSkyBackdrop sky={liveW.sky || "sun"} />
           <div style={{ position: "relative", zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 14 }}>
             <div>
-              <div style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.015em" }}>Irving, TX</div>
-              <div style={{ fontSize: 13.5, opacity: 0.85, marginTop: 2 }}>DFW 11.034 Campus</div>
-              <div className="tabular" style={{ fontSize: 72, fontWeight: 300, lineHeight: 0.98, letterSpacing: "-0.045em", marginTop: 12 }}>68°</div>
+              <div style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.015em" }}>{activeWeatherCampus.city}</div>
+              <div style={{ fontSize: 13, opacity: 0.85, marginTop: 2 }}>
+                {activeWeatherCampus.code} · {liveW.live ? `Live ${liveW.updatedAt || clock.timeShort}` : clock.timeShort}
+              </div>
+              <div className="tabular" style={{ fontSize: 72, fontWeight: 300, lineHeight: 0.98, letterSpacing: "-0.045em", marginTop: 12 }}>{liveW.tempF}°</div>
             </div>
             <div style={{ textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-              <IosWeatherIcon kind="sun" size={48} />
-              <span style={{ fontSize: 16, fontWeight: 500, opacity: 0.96 }}>Mostly Clear</span>
-              <span className="tabular" style={{ fontSize: 14, opacity: 0.86 }}>H:74° &nbsp; L:52°</span>
+              <IosWeatherIcon kind={liveW.icon || "sun"} size={48} />
+              <span style={{ fontSize: 16, fontWeight: 500, opacity: 0.96 }}>{liveW.cond}</span>
+              <span className="tabular" style={{ fontSize: 14, opacity: 0.86 }}>H:{liveW.highF}° &nbsp; L:{liveW.lowF}°</span>
             </div>
           </div>
 
           <div className="brix-widget-weather__metrics" style={{ position: "relative", zIndex: 2 }}>
             <div className="brix-widget-weather__metric">
               <span>WIND / CRANE</span>
-              <strong className="tabular">11 mph</strong>
-              <small>OSHA Lift Clear</small>
+              <strong className="tabular">{liveW.windMph} mph</strong>
+              <small>{craneClear ? "OSHA Lift Clear" : "High Wind Hold"}</small>
             </div>
             <div className="brix-widget-weather__metric">
               <span>HUMIDITY</span>
-              <strong className="tabular">44%</strong>
-              <small>Dew Point 45°</small>
+              <strong className="tabular">{liveW.humidity}%</strong>
+              <small>Dew Point {liveW.dewF ?? 42}°</small>
             </div>
             <div className="brix-widget-weather__metric">
               <span>PRECIP / POUR</span>
-              <strong className="tabular">10%</strong>
-              <small>Concrete Clear</small>
+              <strong className="tabular">{liveW.precip}%</strong>
+              <small>{pourClear ? "Concrete Clear" : "Pour Advisory"}</small>
             </div>
           </div>
 
           <div className="brix-widget-weather__strip" style={{ position: "relative", zIndex: 2 }}>
-            {[
-              { t: "Now", icon: "sun", deg: "68°" },
-              { t: "10AM", icon: "sun", deg: "70°" },
-              { t: "12PM", icon: "partly-cloudy", deg: "73°" },
-              { t: "2PM", icon: "partly-cloudy", deg: "74°" },
-              { t: "4PM", icon: "sun", deg: "71°" }
-            ].map((h) => (
-              <div key={h.t} className="brix-widget-weather__col">
-                <span style={{ fontSize: 12.5, opacity: 0.88 }}>{h.t}</span>
+            {(liveW.hourly || []).slice(0, 5).map((h) => (
+              <div key={h.label} className="brix-widget-weather__col">
+                <span style={{ fontSize: 12.5, opacity: 0.88 }}>{h.label}</span>
                 <IosWeatherIcon kind={h.icon} size={26} />
-                <span className="tabular" style={{ fontSize: 15, fontWeight: 500 }}>{h.deg}</span>
+                <span className="tabular" style={{ fontSize: 15, fontWeight: 500 }}>{h.temp}°</span>
               </div>
             ))}
           </div>
         </motion.article>
 
-        {/* WIDGET B: macOS / iOS Today's Calendar Widget */}
+        {/* WIDGET B: Real-Time Live Calendar & Clock Widget */}
         <motion.article
           variants={STAGGER_CARD}
           whileHover={{ y: -4 }}
@@ -466,10 +470,14 @@ export default function AgentsWorkspace({
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
-              <div style={{ fontSize: 11, letterSpacing: "0.06em", color: "#ff3b30", fontWeight: 500 }}>FRIDAY · DEC</div>
-              <div className="tabular" style={{ fontSize: 36, fontWeight: 400, lineHeight: 1.05, letterSpacing: "-0.03em" }}>11</div>
+              <div style={{ fontSize: 11, letterSpacing: "0.06em", color: "#ff3b30", fontWeight: 500 }}>
+                {clock.weekdayLong.toUpperCase()} · {clock.monthShort}
+              </div>
+              <div className="tabular" style={{ fontSize: 36, fontWeight: 400, lineHeight: 1.05, letterSpacing: "-0.03em" }}>
+                {clock.day}
+              </div>
             </div>
-            <span className="brix-prov brix-prov--observed">2 Events Today</span>
+            <span className="brix-prov brix-prov--observed tabular">{clock.timeWithSeconds}</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <div className="brix-widget-cal-row" style={{ borderLeftColor: "#ff3b30" }}>

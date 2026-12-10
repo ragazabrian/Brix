@@ -26,6 +26,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { BRIX_SPRING } from "../utils/brixMotion.js";
 import FileTypeLogo from "./FileTypeLogo.jsx";
+import { isoOffsetDays } from "../hooks/useRealTimeClock.js";
 
 const ISSUES_KEY = "brix_issues_v1";
 
@@ -328,8 +329,8 @@ export default function IssueTracker({ onNotify, onAskAi }) {
       campus: "DFW 11.034",
       assignee: "Brian Ragaza",
       points: 3,
-      startDate: "2026-12-11",
-      dueDate: "2026-12-18",
+      startDate: isoOffsetDays(0),
+      dueDate: isoOffsetDays(7),
       starred: false,
       cycle: cycleName,
       labels: ["OFCI"],

@@ -64,6 +64,7 @@ import BrixLogin from "./components/BrixLogin.jsx";
 import RealQrCode from "./components/RealQrCode.jsx";
 import AgentsWorkspace from "./components/AgentsWorkspace.jsx";
 import ConnectorLogo from "./components/ConnectorLogo.jsx";
+import { useRealTimeClock } from "./hooks/useRealTimeClock.js";
 
 // Route-Level Code-Split Lazy Modules (Each page loads in its own independent JS chunk)
 const BuildingTwin3D = lazy(() => import("./components/BuildingTwin3D.jsx"));
@@ -304,6 +305,7 @@ function StatusBadge({ status }) {
 }
 
 export default function App() {
+  const clock = useRealTimeClock(1000);
   const [page, setPageState] = useState("home");
   const [navHistory, setNavHistory] = useState({ stack: ["home"], idx: 0 });
   const [crumbMenu, setCrumbMenu] = useState(null); // "group" | "campus" | null
@@ -1779,11 +1781,14 @@ export default function App() {
               <div className="brix-overview-studio__head">
                 <div>
                   <h1 className="brix-greeting__title">
-                    <span className="brix-greeting__line1">Good morning, Brian.</span>
+                    <span className="brix-greeting__line1">{clock.greeting}, Brian.</span>
                     <span className="brix-greeting__line2">Here is what needs your decision.</span>
                   </h1>
                 </div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <span className="brix-prov tabular" title="Live system clock">
+                    {clock.weekdayShort}, {clock.monthShort} {clock.day} · {clock.timeWithSeconds}
+                  </span>
                   <span className="brix-prov brix-prov--observed">{criticalCount} Critical · {pendingDiffs} Vendor Diffs</span>
                   <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCmdOpen(true)}>
                     Quick Jump (⌘K)

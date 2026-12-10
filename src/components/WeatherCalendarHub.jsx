@@ -12,17 +12,10 @@ import {
 import { BRIX_SPRING } from "../utils/brixMotion.js";
 import IosWeatherIcon from "./IosWeatherIcon.jsx";
 import WeatherSkyBackdrop from "./WeatherSkyBackdrop.jsx";
+import { isoOffsetDays, useRealTimeClock } from "../hooks/useRealTimeClock.js";
+import { WEATHER_CAMPUSES as CAMPUSES, useLiveCampusWeather } from "../services/liveWeatherService.js";
 
-const CAL_KEY = "brix_ops_calendar_v1";
-
-const CAMPUSES = [
-  { id: "dfw-11", code: "DFW 11.034", city: "Irving, TX", lat: 32.8998, lon: -97.0403, sky: "dusk", fallback: { tempF: 68, highF: 74, lowF: 52, windMph: 11, precip: 10, humidity: 44, cond: "Mostly Clear", icon: "sun" } },
-  { id: "iad-08", code: "IAD 08.112", city: "Ashburn, VA", lat: 39.0438, lon: -77.4874, sky: "night", fallback: { tempF: 48, highF: 54, lowF: 36, windMph: 14, precip: 20, humidity: 58, cond: "Clear Crisp", icon: "night" } },
-  { id: "cmh-05", code: "CMH 05.019", city: "New Albany, OH", lat: 40.0812, lon: -82.8088, sky: "storm", fallback: { tempF: 39, highF: 44, lowF: 31, windMph: 22, precip: 35, humidity: 72, cond: "Gusty Overcast", icon: "partly-cloudy" } },
-  { id: "phx-03", code: "PHX 03.008", city: "Mesa, AZ", lat: 33.3652, lon: -111.6713, sky: "sun", fallback: { tempF: 76, highF: 82, lowF: 55, windMph: 6, precip: 0, humidity: 18, cond: "Sunny Dry", icon: "sun" } },
-  { id: "pdx-02", code: "PDX 02.041", city: "Hillsboro, OR", lat: 45.5428, lon: -122.9195, sky: "rain", fallback: { tempF: 46, highF: 51, lowF: 39, windMph: 12, precip: 60, humidity: 84, cond: "Light Rain", icon: "rain" } },
-  { id: "slc-04", code: "SLC 04.012", city: "West Jordan, UT", lat: 40.6097, lon: -111.9391, sky: "alpine", fallback: { tempF: 41, highF: 47, lowF: 28, windMph: 15, precip: 15, humidity: 36, cond: "Alpine Clear", icon: "snow" } }
-];
+const CAL_KEY = "brix_ops_calendar_v2";
 
 const HOLIDAYS = [
   { date: "2026-11-26", name: "Thanksgiving Day", region: "US", impact: "Freight & Site Blackout" },
@@ -37,42 +30,30 @@ const HOLIDAYS = [
   { date: "2027-02-06", name: "Lunar New Year (APAC OEMs)", region: "Global", impact: "Asia Supply Tier Lead Buffer" }
 ];
 
-const INITIAL_EVENTS = [
-  { id: "ev-1", date: "2026-12-11", time: "09:30", title: "Gate B 60t Crane Lift & Concrete Reroute", campus: "DFW 11.034", cat: "Logistics", color: "#ff3b30" },
-  { id: "ev-2", date: "2026-12-14", time: "14:00", title: "CryoCore PKG-204 RTA Executive Sign-Off", campus: "IAD 08.112", cat: "Procurement", color: "#296ef1" },
-  { id: "ev-3", date: "2026-12-17", time: "10:00", title: "Hall 3-4 BX-200 Liquid Cooling L3 FPT", campus: "DFW 11.034", cat: "Commissioning", color: "#34c759" },
-  { id: "ev-4", date: "2026-12-21", time: "08:00", title: "VoltaGrid Log v14 Irving Hub Busbar Arrival", campus: "DFW 11.034", cat: "OFCI Delivery", color: "#ff9500" },
-  { id: "ev-5", date: "2026-12-28", time: "16:00", title: "Q4 Hyperscale Board Energization Review", campus: "All Campuses", cat: "Milestone", color: "#af52de" }
-];
-
-function wmoInfo(code) {
-  if (code === 0) return { label: "Clear Sky", icon: "sun" };
-  if (code <= 3) return { label: "Partly Cloudy", icon: "partly-cloudy" };
-  if (code <= 48) return { label: "Fog / Haze", icon: "fog" };
-  if (code <= 67) return { label: "Rain / Drizzle", icon: "rain" };
-  if (code <= 77) return { label: "Snow / Sleet", icon: "snow" };
-  return { label: "Storm Advisory", icon: "storm" };
+function buildInitialEvents() {
+  return [
+    { id: "ev-1", date: isoOffsetDays(0), time: "09:30", title: "Gate B 60t Crane Lift & Concrete Reroute", campus: "DFW 11.034", cat: "Logistics", color: "#ff3b30" },
+    { id: "ev-2", date: isoOffsetDays(2), time: "14:00", title: "CryoCore PKG-204 RTA Executive Sign-Off", campus: "IAD 08.112", cat: "Procurement", color: "#296ef1" },
+    { id: "ev-3", date: isoOffsetDays(5), time: "10:00", title: "Hall 3-4 BX-200 Liquid Cooling L3 FPT", campus: "DFW 11.034", cat: "Commissioning", color: "#34c759" },
+    { id: "ev-4", date: isoOffsetDays(9), time: "08:00", title: "VoltaGrid Log v14 Irving Hub Busbar Arrival", campus: "DFW 11.034", cat: "OFCI Delivery", color: "#ff9500" },
+    { id: "ev-5", date: isoOffsetDays(14), time: "16:00", title: "Hyperscale Board Energization Review", campus: "All Campuses", cat: "Milestone", color: "#af52de" }
+  ];
 }
 
 export default function WeatherCalendarHub({ onNotify }) {
+  const clock = useRealTimeClock(1000);
+  const { weatherMap, syncing, refreshAll } = useLiveCampusWeather(300000);
   const [selectedCampusId, setSelectedCampusId] = useState("dfw-11");
-  const [weatherMap, setWeatherMap] = useState(() => {
-    const init = {};
-    CAMPUSES.forEach((c) => {
-      init[c.id] = { ...c.fallback, live: false };
-    });
-    return init;
-  });
   const [holidayRegion, setHolidayRegion] = useState("All");
-  const [viewYear, setViewYear] = useState(2026);
-  const [viewMonth, setViewMonth] = useState(11); // December 2026
-  const [selectedDate, setSelectedDate] = useState("2026-12-11");
+  const [viewYear, setViewYear] = useState(() => new Date().getFullYear());
+  const [viewMonth, setViewMonth] = useState(() => new Date().getMonth());
+  const [selectedDate, setSelectedDate] = useState(() => isoOffsetDays(0));
   const [events, setEvents] = useState(() => {
     try {
       const raw = localStorage.getItem(CAL_KEY);
-      return raw ? JSON.parse(raw) : INITIAL_EVENTS;
+      return raw ? JSON.parse(raw) : buildInitialEvents();
     } catch {
-      return INITIAL_EVENTS;
+      return buildInitialEvents();
     }
   });
   const [newTitle, setNewTitle] = useState("");
@@ -84,70 +65,12 @@ export default function WeatherCalendarHub({ onNotify }) {
     try { localStorage.setItem(CAL_KEY, JSON.stringify(events)); } catch { }
   }, [events]);
 
-  // Live Brix Weather Telemetry Free API (Zero Key)
-  useEffect(() => {
-    let mounted = true;
-    Promise.all(
-      CAMPUSES.map(async (c) => {
-        try {
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=5`;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (data?.current) {
-            const info = wmoInfo(data.current.weather_code);
-            return [
-              c.id,
-              {
-                tempF: Math.round(data.current.temperature_2m),
-                highF: Math.round(data.daily?.temperature_2m_max?.[0] ?? c.fallback.highF),
-                lowF: Math.round(data.daily?.temperature_2m_min?.[0] ?? c.fallback.lowF),
-                windMph: Math.round(data.current.wind_speed_10m),
-                humidity: Math.round(data.current.relative_humidity_2m ?? c.fallback.humidity),
-                precip: data.hourly?.precipitation_probability?.[0] ?? c.fallback.precip,
-                cond: info.label,
-                icon: info.icon,
-                live: true
-              }
-            ];
-          }
-        } catch { }
-        return [c.id, { ...c.fallback, live: false }];
-      })
-    ).then((entries) => {
-      if (!mounted) return;
-      const next = {};
-      entries.forEach(([id, val]) => { next[id] = val; });
-      setWeatherMap(next);
-    });
-    return () => { mounted = false; };
-  }, []);
-
   const activeCampus = CAMPUSES.find((c) => c.id === selectedCampusId) || CAMPUSES[0];
   const activeW = weatherMap[activeCampus.id] || activeCampus.fallback;
   const craneSafe = activeW.windMph < 20;
   const pourSafe = activeW.tempF >= 40 && activeW.precip < 45;
-
-  const hourlyForecast = useMemo(() => {
-    const offsets = [0, 1, 2, 3, 4, 5, 6, 7];
-    const baseHour = 9;
-    return offsets.map((o) => {
-      const hr = (baseHour + o) % 24;
-      const label = o === 0 ? "Now" : `${hr > 12 ? hr - 12 : hr || 12}${hr >= 12 ? "PM" : "AM"}`;
-      const delta = Math.round(Math.sin((o / 7) * Math.PI) * 5) - 1;
-      return { label, temp: activeW.tempF + delta, icon: activeW.icon };
-    });
-  }, [activeW]);
-
-  const fiveDay = useMemo(() => {
-    const days = ["Today", "Sat", "Sun", "Mon", "Tue"];
-    return days.map((d, i) => ({
-      day: d,
-      low: activeW.lowF - (i % 2) * 2,
-      high: activeW.highF + ((i + 1) % 3) * 2,
-      icon: i === 2 && activeW.precip > 30 ? "rain" : activeW.icon,
-      precip: Math.max(0, activeW.precip + (i === 2 ? 15 : -5 * i))
-    }));
-  }, [activeW]);
+  const hourlyForecast = activeW.hourly || [];
+  const fiveDay = activeW.daily || [];
 
   const filteredHolidays = useMemo(
     () => HOLIDAYS.filter((h) => holidayRegion === "All" || h.region === holidayRegion),
@@ -250,8 +173,16 @@ export default function WeatherCalendarHub({ onNotify }) {
           <div className="brix-ios27-weather__loc">{activeCampus.city} · {activeCampus.code}</div>
           <div className="brix-ios27-weather__temp tabular">{activeW.tempF}°</div>
           <div className="brix-ios27-weather__cond">{activeW.cond}</div>
-          <div className="brix-ios27-weather__hl tabular">
-            H:{activeW.highF}° &nbsp; L:{activeW.lowF}° · {activeW.live ? "Live Brix Weather Telemetry" : "Cached"}
+          <div className="brix-ios27-weather__hl tabular" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
+            <span>H:{activeW.highF}° &nbsp; L:{activeW.lowF}° · {clock.timeWithSeconds}</span>
+            <button
+              type="button"
+              className="brix-ios27-pill"
+              style={{ padding: "4px 10px", fontSize: 11.5 }}
+              onClick={() => { refreshAll(); onNotify?.("Refreshed live weather telemetry"); }}
+            >
+              {syncing ? "Syncing..." : activeW.live ? `Live · ${activeW.updatedAt}` : "Refresh Live"}
+            </button>
           </div>
         </div>
 
@@ -322,7 +253,7 @@ export default function WeatherCalendarHub({ onNotify }) {
               <p className="brix-card__sub">Brix Atmospheric Ops Calendar · Milestones, Gate Windows &amp; Holidays</p>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => { setViewYear(2026); setViewMonth(11); setSelectedDate("2026-12-11"); }}>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => { setViewYear(clock.year); setViewMonth(clock.month); setSelectedDate(clock.isoToday); }}>
                 Today
               </button>
               <button type="button" className="brix-hscroll-btn" onClick={() => shiftMonth(-1)} aria-label="Previous month">
@@ -347,7 +278,7 @@ export default function WeatherCalendarHub({ onNotify }) {
             {calendarCells.map((cell, idx) => {
               if (!cell) return <div key={`empty-${idx}`} />;
               const isSelected = cell.iso === selectedDate;
-              const isToday = cell.iso === "2026-12-11";
+              const isToday = cell.iso === clock.isoToday;
               const cellEvents = events.filter((e) => e.date === cell.iso);
               const cellHoliday = filteredHolidays.find((h) => h.date === cell.iso);
               return (
