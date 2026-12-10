@@ -1,13 +1,14 @@
 /* Brix Platform · AI-Native Agents Workspace (Adaptive Bento Cards, Agent Knowledge & Tasks)
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
-import React, { useRef, useState } from "react";
+import React, { Suspense, lazy, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { BRIX_SPRING, STAGGER_CARD, STAGGER_CONTAINER } from "../utils/brixMotion.js";
 import IosWeatherIcon from "./IosWeatherIcon.jsx";
 import WeatherSkyBackdrop from "./WeatherSkyBackdrop.jsx";
-import BuildingTwin3D from "./BuildingTwin3D.jsx";
+
+const BuildingTwin3D = lazy(() => import("./BuildingTwin3D.jsx"));
 import {
   Add01Icon,
   ArrowLeft01Icon,
@@ -545,18 +546,20 @@ export default function AgentsWorkspace({
 
         {/* 5. LIVE 3D DIGITAL TWIN (2-ROW SPAN IN HORIZONTAL OVERVIEW DECK) */}
         <motion.article variants={STAGGER_CARD} className="brix-agent-card brix-hcard brix-hcard--span2" style={{ padding: 0, overflow: "hidden" }}>
-          <BuildingTwin3D
-            theme={theme}
-            campusId={active3dCampusId}
-            onCampusChange={onCampusChange}
-            onInspectZone={(code) => {
-              onNotify?.(`Inspecting ${code} in Master P&D Log`);
-              onNavigate?.("supply-chain");
-            }}
-            onAskAi={onAskAi}
-            onOpenSites={() => onNavigate?.("sites")}
-            compact
-          />
+          <Suspense fallback={<div style={{ height: "100%", minHeight: 280, display: "grid", placeItems: "center", color: "var(--brix-muted)", fontSize: 13 }}>Loading 3D Building Twin...</div>}>
+            <BuildingTwin3D
+              theme={theme}
+              campusId={active3dCampusId}
+              onCampusChange={onCampusChange}
+              onInspectZone={(code) => {
+                onNotify?.(`Inspecting ${code} in Master P&D Log`);
+                onNavigate?.("supply-chain");
+              }}
+              onAskAi={onAskAi}
+              onOpenSites={() => onNavigate?.("sites")}
+              compact
+            />
+          </Suspense>
         </motion.article>
 
         {/* 6. LIVE DATA INFOGRAPHICS CARD (CAPITAL & OEM LEAD TIMES) */}

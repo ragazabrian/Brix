@@ -14,6 +14,8 @@ export default defineConfig({
       output: {
         manualChunks: {
           "vendor-react": ["react", "react-dom"],
+          "vendor-motion": ["motion"],
+          "vendor-icons": ["@hugeicons/react", "@hugeicons/core-free-icons"],
           "vendor-3d": ["three"],
           "vendor-map": ["leaflet"]
         }

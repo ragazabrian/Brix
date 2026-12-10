@@ -2,7 +2,7 @@
  * Brix Graph Studio UI · Brix Design System Design System · Hugeicons · Enterprise Package Catalog
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -60,37 +60,47 @@ import {
   PROJECTS,
   VENDOR_LOG_CHANGES
 } from "./data/brixData.js";
-import BuildingTwin3D from "./components/BuildingTwin3D.jsx";
-import CampusMap from "./components/CampusMap.jsx";
-import ObsidianGraph from "./components/ObsidianGraph.jsx";
-import ExecutiveAnalytics from "./components/ExecutiveAnalytics.jsx";
-import EditableDatabase from "./components/EditableDatabase.jsx";
 import BrixLogin from "./components/BrixLogin.jsx";
 import RealQrCode from "./components/RealQrCode.jsx";
 import AgentsWorkspace from "./components/AgentsWorkspace.jsx";
-import AppleSettingsModal from "./components/AppleSettingsModal.jsx";
-import InteractiveInfographics from "./components/InteractiveInfographics.jsx";
-import BrixStudioDocs from "./components/BrixStudioDocs.jsx";
-import BrixCommunicationsHub from "./components/BrixCommunicationsHub.jsx";
-import DashboardBuilder from "./components/DashboardBuilder.jsx";
-import IndustryCommandSuite from "./components/IndustryCommandSuite.jsx";
-import WeatherCalendarHub from "./components/WeatherCalendarHub.jsx";
-import SqlDatabaseStudio from "./components/SqlDatabaseStudio.jsx";
-import IssueTracker from "./components/IssueTracker.jsx";
-import BrixCashFlowHub from "./components/BrixCashFlowHub.jsx";
-import EngineeringStudio from "./components/EngineeringStudio.jsx";
 import ConnectorLogo from "./components/ConnectorLogo.jsx";
-import {
-  AiEvalsView,
-  BudgetsView,
-  CommissioningView,
-  DecisionContextView,
-  PresentationsView,
-  QaUatView,
-  RfiAndOutlierView,
-  RfpBuilderView,
-  SupplierDirectoryView
-} from "./components/NotionModules.jsx";
+
+// Route-Level Code-Split Lazy Modules (Each page loads in its own independent JS chunk)
+const BuildingTwin3D = lazy(() => import("./components/BuildingTwin3D.jsx"));
+const CampusMap = lazy(() => import("./components/CampusMap.jsx"));
+const ObsidianGraph = lazy(() => import("./components/ObsidianGraph.jsx"));
+const ExecutiveAnalytics = lazy(() => import("./components/ExecutiveAnalytics.jsx"));
+const EditableDatabase = lazy(() => import("./components/EditableDatabase.jsx"));
+const AppleSettingsModal = lazy(() => import("./components/AppleSettingsModal.jsx"));
+const InteractiveInfographics = lazy(() => import("./components/InteractiveInfographics.jsx"));
+const BrixStudioDocs = lazy(() => import("./components/BrixStudioDocs.jsx"));
+const BrixCommunicationsHub = lazy(() => import("./components/BrixCommunicationsHub.jsx"));
+const DashboardBuilder = lazy(() => import("./components/DashboardBuilder.jsx"));
+const IndustryCommandSuite = lazy(() => import("./components/IndustryCommandSuite.jsx"));
+const WeatherCalendarHub = lazy(() => import("./components/WeatherCalendarHub.jsx"));
+const SqlDatabaseStudio = lazy(() => import("./components/SqlDatabaseStudio.jsx"));
+const IssueTracker = lazy(() => import("./components/IssueTracker.jsx"));
+const BrixCashFlowHub = lazy(() => import("./components/BrixCashFlowHub.jsx"));
+const EngineeringStudio = lazy(() => import("./components/EngineeringStudio.jsx"));
+const AiEvalsView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.AiEvalsView })));
+const BudgetsView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.BudgetsView })));
+const CommissioningView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.CommissioningView })));
+const DecisionContextView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.DecisionContextView })));
+const PresentationsView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.PresentationsView })));
+const QaUatView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.QaUatView })));
+const RfiAndOutlierView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.RfiAndOutlierView })));
+const RfpBuilderView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.RfpBuilderView })));
+const SupplierDirectoryView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.SupplierDirectoryView })));
+
+function PageChunkFallback() {
+  return (
+    <div className="brix-section-stack" aria-busy="true" aria-label="Loading module">
+      <div className="brix-card" style={{ minHeight: 160, justifyContent: "center", alignItems: "center", opacity: 0.72 }}>
+        <span className="brix-prov brix-prov--observed">Loading module...</span>
+      </div>
+    </div>
+  );
+}
 import {
   VOICE_PROFILES,
   fetchLiveCampusWeather,
@@ -1621,6 +1631,7 @@ export default function App() {
           className={`brix-content ${page === "home" ? "is-home-overview" : ""}`}
           onScroll={(e) => setContentScrolled(e.currentTarget.scrollTop > 6)}
         >
+          <Suspense fallback={<PageChunkFallback />}>
           <AnimatePresence mode="wait" initial={false}>
           <motion.div key={page} className={`brix-view-stage ${page === "home" ? "is-home-overview-stage" : ""}`} {...PAGE_TRANSITION}>
           {page !== "home" && (
@@ -2961,6 +2972,7 @@ export default function App() {
           )}
           </motion.div>
           </AnimatePresence>
+          </Suspense>
         </main>
       </div>
 
@@ -3388,6 +3400,7 @@ export default function App() {
 
       {/* Brix Studio Brix Desktop + Studio Two-Pane System Settings Window */}
       {profileOpen && (
+        <Suspense fallback={null}>
         <AppleSettingsModal
           onClose={() => setProfileOpen(false)}
           theme={theme}
@@ -3404,6 +3417,7 @@ export default function App() {
           securityPosture={getSecurityPosture()}
           onNotify={notify}
         />
+        </Suspense>
       )}
 
       {/* Create Package / Upload Vendor Log Modal */}
