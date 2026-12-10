@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
+import FileTypeLogo from "./FileTypeLogo.jsx";
 import {
   Add01Icon,
   Cancel01Icon,
@@ -397,9 +398,10 @@ export default function BrixStudioDocs({ onNotify, onAskAi }) {
                   <div
                     key={f.id}
                     className={`brix-inner-row ${previewFile?.id === f.id ? "is-selected-row" : ""}`}
-                    style={{ cursor: "pointer", padding: "11px 13px" }}
+                    style={{ cursor: "pointer", padding: "11px 13px", gap: 12 }}
                     onClick={() => setPreviewFile(f)}
                   >
+                    <FileTypeLogo filename={f.name} size={38} />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <strong style={{ fontSize: 13.5, wordBreak: "break-all" }}>{f.name}</strong>

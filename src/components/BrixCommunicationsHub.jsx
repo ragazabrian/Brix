@@ -18,6 +18,7 @@ import {
   Video01Icon
 } from "@hugeicons/core-free-icons";
 import RealQrCode from "./RealQrCode.jsx";
+import FileTypeLogo from "./FileTypeLogo.jsx";
 import { BrixSwitch } from "./BrixPrimitives.jsx";
 
 const COMMS_KEY = "brix_comms_hub_v1";
@@ -843,8 +844,11 @@ export default function BrixCommunicationsHub({ onNotify }) {
                   style={{ flexDirection: "column", alignItems: "stretch", gap: 10, padding: 14, cursor: "pointer" }}
                   onClick={() => setSelectedTransferId(tr.id)}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <strong style={{ fontSize: 14 }}>{tr.title}</strong>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                      <FileTypeLogo filename={tr.title} size={36} />
+                      <strong style={{ fontSize: 14, wordBreak: "break-word" }}>{tr.title}</strong>
+                    </div>
                     <span className={`brix-prov ${tr.active ? "brix-prov--confirmed" : ""}`}>{tr.active ? `Active · ${tr.expiry}` : "Revoked"}</span>
                   </div>
                   <div style={{ display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
