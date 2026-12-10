@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy:docs": "vite build && rm -rf docs && cp -R dist docs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.5.0",
