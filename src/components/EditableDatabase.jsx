@@ -131,6 +131,14 @@ export default function EditableDatabase({
   onNotify
 }) {
   const [viewMode, setViewMode] = useState("table"); // table | board | timeline
+  const [groupBy, setGroupBy] = useState("none"); // none | status | project
+  const [sortBy, setSortBy] = useState("default"); // default | float | value | needBy
+  const [automationsOpen, setAutomationsOpen] = useState(false);
+  const [automations, setAutomations] = useState([
+    { id: "auto-1", label: "When Float drops below 0d -> Auto-set Status to At Risk / Critical", enabled: true },
+    { id: "auto-2", label: "When Status changes to Critical -> Emit instant escalation alert", enabled: true },
+    { id: "auto-3", label: "When Status changes to On Track -> Stamp user-confirmed provenance", enabled: true }
+  ]);
   const [editingCell, setEditingCell] = useState(null); // { id, field }
   const [editValue, setEditValue] = useState("");
   const [selectedIds, setSelectedIds] = useState(() => new Set());
@@ -163,18 +171,53 @@ export default function EditableDatabase({
     setEditValue(String(raw));
   };
 
+  const sortedVisible = useMemo(() => {
+    const arr = [...visibleItems];
+    if (sortBy === "float") arr.sort((a, b) => (a.floatDays || 0) - (b.floatDays || 0));
+    else if (sortBy === "value") arr.sort((a, b) => (b.valueNum || 0) - (a.valueNum || 0));
+    else if (sortBy === "needBy") arr.sort((a, b) => String(a.needBy).localeCompare(String(b.needBy)));
+    return arr;
+  }, [visibleItems, sortBy]);
+
+  const groupedSections = useMemo(() => {
+    if (groupBy === "none") return [{ key: "all", label: null, color: "#296ef1", rows: sortedVisible }];
+    if (groupBy === "status") {
+      return STATUS_OPTIONS.map((st) => ({
+        key: st.id,
+        label: st.label,
+        color: st.color,
+        rows: sortedVisible.filter((r) => r.status === st.id)
+      })).filter((g) => g.rows.length > 0);
+    }
+    const map = new Map();
+    sortedVisible.forEach((r) => {
+      const k = r.project || "Unassigned";
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(r);
+    });
+    return Array.from(map.entries()).map(([k, rows]) => ({ key: k, label: k, color: "#296ef1", rows }));
+  }, [sortedVisible, groupBy]);
+
   const commitEdit = (item, field, nextValOverride) => {
     const val = nextValOverride !== undefined ? nextValOverride : editValue;
+    const autoFloat = automations.find((a) => a.id === "auto-1")?.enabled;
+    const autoCrit = automations.find((a) => a.id === "auto-2")?.enabled;
     let patch = {};
     if (field === "floatDays") {
       const num = parseInt(val, 10);
       const safeNum = Number.isFinite(num) ? num : 0;
+      const nextStatus = autoFloat
+        ? (safeNum <= -10 ? "critical" : safeNum < 0 ? "at-risk" : item.status === "critical" ? "on-track" : item.status)
+        : item.status;
       patch = {
         floatDays: safeNum,
-        status: safeNum <= -10 ? "critical" : safeNum < 0 ? "at-risk" : item.status === "critical" ? "on-track" : item.status,
+        status: nextStatus,
         provenance: "user-confirmed",
         sourceNote: "Inline sheet edit by B. Ragaza"
       };
+      if (autoCrit && nextStatus === "critical") {
+        onNotify?.(`Automation fired: ${item.code} escalated to Critical`);
+      }
     } else if (field === "value") {
       const num = parseMoney(val);
       patch = { valueNum: num, value: formatMoney(num), provenance: "user-confirmed", sourceNote: "Inline sheet edit by B. Ragaza" };
@@ -357,6 +400,36 @@ export default function EditableDatabase({
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <select
+            className="brix-project-select"
+            aria-label="Group rows"
+            value={groupBy}
+            onChange={(e) => setGroupBy(e.target.value)}
+            style={{ minHeight: 32, paddingRight: 14, fontSize: 12 }}
+          >
+            <option value="none">Group: None</option>
+            <option value="status">Group: Status (Monday)</option>
+            <option value="project">Group: Campus</option>
+          </select>
+          <select
+            className="brix-project-select"
+            aria-label="Sort rows"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            style={{ minHeight: 32, paddingRight: 14, fontSize: 12 }}
+          >
+            <option value="default">Sort: Default</option>
+            <option value="float">Sort: Worst Float</option>
+            <option value="value">Sort: Highest Value</option>
+            <option value="needBy">Sort: Need-By Date</option>
+          </select>
+          <button
+            type="button"
+            className={`brix-btn brix-btn--sm ${automationsOpen ? "brix-btn--primary" : "brix-btn--ghost"}`}
+            onClick={() => setAutomationsOpen((v) => !v)}
+          >
+            Automations ({automations.filter((a) => a.enabled).length})
+          </button>
           <button
             type="button"
             className="brix-btn brix-btn--ghost brix-btn--sm"
@@ -373,6 +446,29 @@ export default function EditableDatabase({
           </button>
         </div>
       </div>
+
+      {/* Live Monday.com Automations Panel */}
+      {automationsOpen && (
+        <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8, borderColor: "var(--brix-accent)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <strong style={{ fontSize: 13 }}>Workflow Automations (Live Rules)</strong>
+            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setAutomationsOpen(false)}>Close</button>
+          </div>
+          {automations.map((auto) => (
+            <label key={auto.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, fontSize: 12.5, cursor: "pointer" }}>
+              <span>{auto.label}</span>
+              <input
+                type="checkbox"
+                checked={auto.enabled}
+                onChange={() => {
+                  setAutomations((prev) => prev.map((a) => a.id === auto.id ? { ...a, enabled: !a.enabled } : a));
+                  onNotify?.(`Toggled automation rule`);
+                }}
+              />
+            </label>
+          ))}
+        </div>
+      )}
 
       {/* Inline Add Custom Column Bar */}
       {addColOpen && (
@@ -506,80 +602,100 @@ export default function EditableDatabase({
                     </td>
                   </tr>
                 ) : (
-                  visibleItems.map((item, rowIdx) => {
-                    const stObj = STATUS_OPTIONS.find((s) => s.id === item.status) || STATUS_OPTIONS[2];
-                    return (
-                      <tr key={item.id} className={selectedIds.has(item.id) ? "is-selected-row" : ""}>
-                        <td>
-                          <input
-                            type="checkbox"
-                            aria-label={`Select ${item.code}`}
-                            checked={selectedIds.has(item.id)}
-                            onChange={() => toggleSelect(item.id)}
-                          />
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="brix-code-peek"
-                            onClick={() => setPeekItemId(item.id)}
-                            title="Open Notion-style record drawer"
-                          >
-                            <strong>{item.code}</strong>
-                            <span style={{ fontSize: 10.5, color: "var(--brix-accent)" }}>Open ↗</span>
-                          </button>
-                        </td>
-                        <td>{renderEditableCell(item, "name", rowIdx, { bold: true })}</td>
-                        <td>{renderEditableCell(item, "spec", rowIdx)}</td>
-                        <td>{renderEditableCell(item, "vendor", rowIdx)}</td>
-                        <td>{renderEditableCell(item, "owner", rowIdx)}</td>
-                        <td>{renderEditableCell(item, "needBy", rowIdx, { type: "date", tabular: true })}</td>
-                        <td>{renderEditableCell(item, "floatDays", rowIdx, { type: "number", tabular: true, bold: true })}</td>
-                        <td>{renderEditableCell(item, "value", rowIdx, { tabular: true })}</td>
-                        <td>
-                          <select
-                            className="brix-monday-pill"
-                            aria-label={`Status for ${item.code}`}
-                            value={item.status}
-                            style={{ color: stObj.color, background: stObj.bg, borderColor: stObj.color }}
-                            onChange={(e) =>
-                              onUpdateItem(item.id, {
-                                status: e.target.value,
-                                provenance: "user-confirmed",
-                                sourceNote: `Status set to ${e.target.value} by B. Ragaza`
-                              })
-                            }
-                          >
-                            {STATUS_OPTIONS.map((opt) => (
-                              <option key={opt.id} value={opt.id}>{opt.label}</option>
+                  groupedSections.map((grp) => (
+                    <React.Fragment key={grp.key}>
+                      {grp.label && (
+                        <tr>
+                          <td colSpan={11 + customColumns.length} style={{ padding: "8px 10px", background: "var(--brix-surface-2)", borderLeft: `4px solid ${grp.color}` }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5 }}>
+                              <strong style={{ color: grp.color }}>{grp.label}</strong>
+                              <span className="tabular" style={{ color: "var(--brix-muted)" }}>
+                                {grp.rows.length} items · {formatMoney(grp.rows.reduce((s, r) => s + (r.valueNum || 0), 0))}
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                      {grp.rows.map((item, rowIdx) => {
+                        const stObj = STATUS_OPTIONS.find((s) => s.id === item.status) || STATUS_OPTIONS[2];
+                        return (
+                          <tr key={item.id} className={selectedIds.has(item.id) ? "is-selected-row" : ""}>
+                            <td style={grp.label ? { borderLeft: `3px solid ${grp.color}` } : undefined}>
+                              <input
+                                type="checkbox"
+                                aria-label={`Select ${item.code}`}
+                                checked={selectedIds.has(item.id)}
+                                onChange={() => toggleSelect(item.id)}
+                              />
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="brix-code-peek"
+                                onClick={() => setPeekItemId(item.id)}
+                                title="Open Notion-style record drawer"
+                              >
+                                <strong>{item.code}</strong>
+                                <span style={{ fontSize: 10.5, color: "var(--brix-accent)" }}>Open ↗</span>
+                              </button>
+                            </td>
+                            <td>{renderEditableCell(item, "name", rowIdx, { bold: true })}</td>
+                            <td>{renderEditableCell(item, "spec", rowIdx)}</td>
+                            <td>{renderEditableCell(item, "vendor", rowIdx)}</td>
+                            <td>{renderEditableCell(item, "owner", rowIdx)}</td>
+                            <td>{renderEditableCell(item, "needBy", rowIdx, { type: "date", tabular: true })}</td>
+                            <td>{renderEditableCell(item, "floatDays", rowIdx, { type: "number", tabular: true, bold: true })}</td>
+                            <td>{renderEditableCell(item, "value", rowIdx, { tabular: true })}</td>
+                            <td>
+                              <select
+                                className="brix-monday-pill"
+                                aria-label={`Status for ${item.code}`}
+                                value={item.status}
+                                style={{ color: stObj.color, background: stObj.bg, borderColor: stObj.color }}
+                                onChange={(e) => {
+                                  const nextSt = e.target.value;
+                                  onUpdateItem(item.id, {
+                                    status: nextSt,
+                                    provenance: "user-confirmed",
+                                    sourceNote: `Status set to ${nextSt} by B. Ragaza`
+                                  });
+                                  if (nextSt === "critical" && automations.find((a) => a.id === "auto-2")?.enabled) {
+                                    onNotify?.(`Automation fired: ${item.code} escalated to Critical`);
+                                  }
+                                }}
+                              >
+                                {STATUS_OPTIONS.map((opt) => (
+                                  <option key={opt.id} value={opt.id}>{opt.label}</option>
+                                ))}
+                              </select>
+                            </td>
+                            {customColumns.map((col) => (
+                              <td key={col.key}>{renderEditableCell(item, col.key, rowIdx)}</td>
                             ))}
-                          </select>
-                        </td>
-                        {customColumns.map((col) => (
-                          <td key={col.key}>{renderEditableCell(item, col.key, rowIdx)}</td>
-                        ))}
-                        <td>
-                          <div style={{ display: "flex", gap: 5 }}>
-                            <button
-                              type="button"
-                              className={`brix-btn brix-btn--sm ${simItemId === item.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                              onClick={() => onSelectSim(item.id)}
-                            >
-                              {simItemId === item.id ? "Sim" : "Test"}
-                            </button>
-                            <button
-                              type="button"
-                              className="brix-btn brix-btn--danger brix-btn--sm"
-                              aria-label={`Archive ${item.code}`}
-                              onClick={() => onDeleteRequest(item)}
-                            >
-                              <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
+                            <td>
+                              <div style={{ display: "flex", gap: 5 }}>
+                                <button
+                                  type="button"
+                                  className={`brix-btn brix-btn--sm ${simItemId === item.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                                  onClick={() => onSelectSim(item.id)}
+                                >
+                                  {simItemId === item.id ? "Sim" : "Test"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="brix-btn brix-btn--danger brix-btn--sm"
+                                  aria-label={`Archive ${item.code}`}
+                                  onClick={() => onDeleteRequest(item)}
+                                >
+                                  <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </React.Fragment>
+                  ))
                 )}
               </tbody>
               <tfoot>

@@ -68,6 +68,18 @@ import {
   RfpBuilderView,
   SupplierDirectoryView
 } from "./components/NotionModules.jsx";
+import {
+  VOICE_PROFILES,
+  fetchLiveCampusWeather,
+  queryBrixKnowledgeAi,
+  speakStudioVoice,
+  stopStudioVoice
+} from "./services/brixApi.js";
+import {
+  getSecurityPosture,
+  sanitizeText,
+  validatePackagePatch
+} from "./services/security.js";
 
 const NAV_GROUPS = [
   {
@@ -272,6 +284,11 @@ export default function App() {
   const [selectedVendorChangeId, setSelectedVendorChangeId] = useState("vc-1");
   const [onboardStep, setOnboardStep] = useState(1);
   const [workspacePlan, setWorkspacePlan] = useState("Growth · $199/mo");
+  const [voiceProfileId, setVoiceProfileId] = useState("rachel");
+  const [liveWeather, setLiveWeather] = useState(null);
+  const [elevenKeyDraft, setElevenKeyDraft] = useState(() => {
+    try { return localStorage.getItem("brix_elevenlabs_key") || ""; } catch { return ""; }
+  });
 
   // Material In/Out QR Gate Passes & Field Chat state
   const [materialPasses, setMaterialPasses] = useState(() => savedWs.materialPasses || INITIAL_MATERIAL_PASSES);
@@ -348,6 +365,14 @@ export default function App() {
     }, 120);
     return () => clearInterval(id);
   }, [micListening]);
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveCampusWeather(projectId).then((res) => {
+      if (active) setLiveWeather(res);
+    });
+    return () => { active = false; };
+  }, [projectId]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -560,25 +585,20 @@ export default function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  // Real Audio Executive Summary (Web Speech Synthesis + live ticking clock)
+  // Real Studio Neural Voice Executive Summary (ElevenLabs-style Personas + Live Clock)
   const [briefSeconds, setBriefSeconds] = useState(0);
-  const toggleBriefAudio = () => {
+  const [voiceEngineLabel, setVoiceEngineLabel] = useState("Neural Studio");
+  const toggleBriefAudio = async () => {
     if (briefPlaying) {
-      window.speechSynthesis?.cancel();
+      stopStudioVoice();
       setBriefPlaying(false);
       return;
     }
     setBriefSeconds(0);
     setBriefPlaying(true);
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(
-        `Good morning Brian. ${criticalCount} critical packages need action across ${pdItems.length} tracked records. UPS Switchgear slipped 15 days in Eaton Log v14. Schneider 4000 amp busway finished 5 days early at the Irving hub.`
-      );
-      utter.rate = 1.02;
-      utter.onend = () => setBriefPlaying(false);
-      window.speechSynthesis.speak(utter);
-    }
+    const script = `Good morning Brian. ${criticalCount} critical packages need action across ${pdItems.length} tracked records. UPS Switchgear slipped 15 days in Eaton Log v14. Schneider 4000 amp busway finished 5 days early at the Irving hub.`;
+    const res = await speakStudioVoice(script, voiceProfileId, () => setBriefPlaying(false));
+    if (res?.engine) setVoiceEngineLabel(res.engine);
   };
 
   useEffect(() => {
@@ -595,11 +615,17 @@ export default function App() {
     return () => clearInterval(id);
   }, [briefPlaying]);
 
-  // Live Editable CRM / Sheet CRUD & Template Handlers
+  // Live Editable CRM / Sheet CRUD & Template Handlers (Schema-Validated & XSS-Sanitized)
   const handleUpdatePdItem = (id, patch) => {
-    setPdItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
-    setCustomPdItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
-    setPdOverrides((prev) => ({ ...prev, [id]: { ...(prev[id] || {}), ...patch } }));
+    const validated = validatePackagePatch(patch);
+    if (!validated.ok) {
+      notify(`Validation blocked: ${validated.error}`);
+      return;
+    }
+    const cleanPatch = validated.data;
+    setPdItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...cleanPatch } : it)));
+    setCustomPdItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...cleanPatch } : it)));
+    setPdOverrides((prev) => ({ ...prev, [id]: { ...(prev[id] || {}), ...cleanPatch } }));
   };
 
   const handleAddPdItem = (draft) => {
@@ -760,8 +786,8 @@ export default function App() {
     notify("Downloaded Recommendation to Award (brix-rta-PKG-204.md)");
   };
 
-  const handleSendAi = (textOverride) => {
-    const q = (textOverride ?? aiInput).trim();
+  const handleSendAi = async (textOverride) => {
+    const q = sanitizeText(textOverride ?? aiInput, 420);
     if (!q) return;
     const contextLabel = NAV_ITEMS.find((n) => n.id === page)?.label || "Home";
     setAiMessages((prev) => [...prev, { role: "user", text: q }]);
@@ -769,53 +795,47 @@ export default function App() {
     setAiOpen(true);
     setAiBotState("thinking");
 
-    // Live single-query-engine computation directly from current React state
     const liveCritical = pdItems.filter((i) => i.status === "critical").length;
     const liveAtRisk = pdItems.filter((i) => i.status === "at-risk").length;
     const liveOnTrack = pdItems.filter((i) => i.status === "on-track").length;
     const liveConflicts = deliveries.filter((d) => d.conflict).length;
     const openRedlines = contractClauses.filter((c) => !c.resolved).length;
     const openSafety = safetyZones.filter((z) => z.alert && !z.ack).length;
-    const lower = q.toLowerCase();
+    const topCritical = pdItems.find((i) => i.code === "OFCI-EL-0001") || pdItems[0];
 
-    let answer = `[Live Engine · ${contextLabel}] Tracking ${pdItems.length.toLocaleString()} packages (${liveOnTrack} on track, ${liveAtRisk} at risk, ${liveCritical} critical), ${liveConflicts} gate conflict(s), ${openRedlines} open contract redline(s), and ${openSafety} unacknowledged safety alert(s).`;
-    if (lower.includes("slip") || lower.includes("ofci-el-0001") || lower.includes("eaton")) {
-      const target = pdItems.find((i) => i.code === "OFCI-EL-0001") || pdItems[0];
-      answer = `${target.code} (${target.name}) currently shows ${target.floatDays}d float (${target.status}). Source: ${target.sourceNote}. Use Supply Chain Live Simulation to model recovery or approve/decline the diff in Vendor Logs.`;
-    } else if (lower.includes("vertiv") || lower.includes("bid") || lower.includes("compare")) {
-      answer = `PKG-204 Bid Leveling: Vertiv Critical Power leads at 94/100 ($4,610,000 · 34w lead time) vs Eaton at 86/100 ($4,820,000 · 42w) and Mitsubishi at 89/100 ($4,745,000 · seismic exception). Open Procure -> Bid Leveling Matrix to export the RTA.`;
-    } else if (lower.includes("gate") || lower.includes("conflict") || lower.includes("deliver")) {
-      answer =
-        liveConflicts > 0
-          ? `${liveConflicts} active gate conflict detected at Gate B (09:30–11:30 CST concrete pour overlap). Open Supply Chain -> Last-Mile & Gates and click "Move to Gate A" to auto-reslot.`
-          : `All ${deliveries.length} scheduled Last-Mile gate deliveries are currently clear with zero conflicts.`;
-    } else if (lower.includes("carbon") || lower.includes("epd")) {
-      answer = `Portfolio embodied carbon stands at 42,180 tCO2e (-14.2% vs baseline) with 784/1,000 verified EPDs and 84.6% circular waste diversion. See Analytics -> Embodied Carbon & EPD.`;
-    }
+    const aiReply = await queryBrixKnowledgeAi(q, {
+      pageLabel: contextLabel,
+      totalPackages: pdItems.length,
+      onTrack: liveOnTrack,
+      atRisk: liveAtRisk,
+      critical: liveCritical,
+      gateConflicts: liveConflicts,
+      openRedlines,
+      openSafety,
+      topCritical
+    });
 
-    setTimeout(() => {
-      const words = answer.split(" ");
-      let curIdx = 0;
-      let msgIndex = -1;
-      setAiMessages((prev) => {
-        msgIndex = prev.length;
-        return [...prev, { role: "ai", tag: "source-derived", text: "" }];
-      });
-      setStreamingIdx(msgIndex);
-      const streamId = setInterval(() => {
-        curIdx += 2;
-        const partial = words.slice(0, curIdx).join(" ");
-        setAiMessages((prev) =>
-          prev.map((m, i) => (i === prev.length - 1 ? { ...m, text: partial } : m))
-        );
-        if (curIdx >= words.length) {
-          clearInterval(streamId);
-          setStreamingIdx(-1);
-          setAiBotState("done");
-          setTimeout(() => setAiBotState("idle"), 2200);
-        }
-      }, 38);
-    }, 520);
+    const words = aiReply.text.split(" ");
+    let curIdx = 0;
+    let msgIndex = -1;
+    setAiMessages((prev) => {
+      msgIndex = prev.length;
+      return [...prev, { role: "ai", tag: aiReply.tag || "source-derived", text: "" }];
+    });
+    setStreamingIdx(msgIndex);
+    const streamId = setInterval(() => {
+      curIdx += 2;
+      const partial = words.slice(0, curIdx).join(" ");
+      setAiMessages((prev) =>
+        prev.map((m, i) => (i === prev.length - 1 ? { ...m, text: partial } : m))
+      );
+      if (curIdx >= words.length) {
+        clearInterval(streamId);
+        setStreamingIdx(-1);
+        setAiBotState("done");
+        setTimeout(() => setAiBotState("idle"), 2200);
+      }
+    }, 34);
   };
 
   const approveRunStep = (runId) => {
@@ -1576,15 +1596,37 @@ export default function App() {
                           <HugeiconsIcon icon={briefPlaying ? PauseIcon : PlayIcon} size={17} strokeWidth={2} />
                         </button>
                         <div>
-                          <h3 className="brix-card__title">Executive Summary</h3>
+                          <h3 className="brix-card__title">Executive Audio Briefing</h3>
                           <p className="brix-card__sub tabular">
                             {briefPlaying
-                              ? `Playing briefing · 0:${String(briefSeconds).padStart(2, "0")} / 0:28`
-                              : "Audio digest ready · 0:28 · Source-grounded"}
+                              ? `${voiceEngineLabel} · 0:${String(briefSeconds).padStart(2, "0")} / 0:28`
+                              : `${voiceEngineLabel} · 0:28 · Source-grounded`}
                           </p>
                         </div>
                       </div>
-                      <span className="brix-prov brix-prov--observed">observed · 14m ago</span>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        {briefPlaying && (
+                          <div className="bg-voice-wave is-active" aria-hidden="true">
+                            <span /><span /><span /><span /><span />
+                          </div>
+                        )}
+                        <select
+                          aria-label="Select neural voice persona"
+                          value={voiceProfileId}
+                          onChange={(e) => {
+                            setVoiceProfileId(e.target.value);
+                            if (briefPlaying) {
+                              stopStudioVoice();
+                              setBriefPlaying(false);
+                            }
+                          }}
+                          style={{ minHeight: 30, padding: "0 10px", borderRadius: 999, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 11.5, fontWeight: 600 }}
+                        >
+                          {VOICE_PROFILES.map((vp) => (
+                            <option key={vp.id} value={vp.id}>{vp.name}</option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                     <p style={{ margin: 0, fontSize: 14, color: "var(--brix-muted)" }}>
                       Eaton Greenwood reported a copper busbar sub-tier delay pushing OFCI-EL-0001 to Jan 6. Schneider
@@ -1762,8 +1804,12 @@ export default function App() {
                   <section className="brix-card">
                     <div className="brix-card__head">
                       <div>
-                        <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{activeProject.location}</div>
-                        <h3 className="brix-card__title">Jobsite Weather · {activeProject.weather}</h3>
+                        <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>
+                          {liveWeather ? `${liveWeather.location} · ${liveWeather.live ? "Live Open-Meteo API" : "Cached"}` : activeProject.location}
+                        </div>
+                        <h3 className="brix-card__title">
+                          Jobsite Weather · {liveWeather ? liveWeather.summary : activeProject.weather}
+                        </h3>
                       </div>
                       <HugeiconsIcon icon={CloudIcon} size={26} color="var(--brix-accent)" strokeWidth={1.7} />
                     </div>
@@ -3028,6 +3074,44 @@ export default function App() {
                   Reset demo data
                 </button>
               </div>
+              <strong style={{ fontSize: 13, marginTop: 8 }}>Enterprise Security &amp; API Configuration</strong>
+              <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
+                {Object.entries(getSecurityPosture()).map(([k, v]) => (
+                  <div key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, gap: 8 }}>
+                    <span style={{ color: "var(--brix-muted)", textTransform: "capitalize" }}>{k}</span>
+                    <strong style={{ color: "var(--brix-track)" }}>{v}</strong>
+                  </div>
+                ))}
+              </div>
+              <form
+                className="brix-inner-row"
+                style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  try {
+                    if (elevenKeyDraft.trim()) {
+                      localStorage.setItem("brix_elevenlabs_key", elevenKeyDraft.trim());
+                      notify("Saved ElevenLabs Turbo v2.5 key locally (browser-only)");
+                    } else {
+                      localStorage.removeItem("brix_elevenlabs_key");
+                      notify("Cleared key; using free built-in Neural Studio Voice");
+                    }
+                  } catch { }
+                }}
+              >
+                <div style={{ fontWeight: 600, fontSize: 12.5 }}>Optional ElevenLabs API Key (Local Only)</div>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <input
+                    type="password"
+                    placeholder="xi-api-key (optional, free neural voice active by default)"
+                    value={elevenKeyDraft}
+                    onChange={(e) => setElevenKeyDraft(e.target.value)}
+                    style={{ flex: 1, minHeight: 34, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
+                  />
+                  <button type="submit" className="brix-btn brix-btn--ghost brix-btn--sm">Save</button>
+                </div>
+              </form>
+
               <strong style={{ fontSize: 13, marginTop: 8 }}>3-Step Workspace Onboarding</strong>
               <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
                 <div style={{ display: "flex", gap: 6 }}>
