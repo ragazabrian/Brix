@@ -19,12 +19,14 @@ import {
   File01Icon,
   Home01Icon,
   Layers01Icon,
+  Location01Icon,
   Moon02Icon,
   PauseIcon,
   PlayIcon,
   Plug01Icon,
   Search01Icon,
   SendIcon,
+  Share01Icon,
   SlidersHorizontalIcon,
   SparklesIcon,
   Sun01Icon,
@@ -49,8 +51,9 @@ import {
 const NAV_ITEMS = [
   { id: "home", label: "Home", icon: Home01Icon },
   { id: "supply-chain", label: "Supply Chain (1,000)", icon: Layers01Icon },
+  { id: "sites", label: "Sites & Map", icon: Location01Icon },
+  { id: "last-mile", label: "Deliveries & Gates", icon: DeliveryTruck01Icon },
   { id: "vendor-logs", label: "Vendor Logs", icon: File01Icon },
-  { id: "last-mile", label: "Last-Mile Delivery", icon: DeliveryTruck01Icon },
   { id: "procure", label: "Procure", icon: Briefcase01Icon },
   { id: "knowledge", label: "Lead Time & OCP Graph", icon: Database01Icon },
   { id: "meetings", label: "Meetings", icon: Video01Icon },
@@ -112,11 +115,13 @@ export default function App() {
   const [lookaheadMode, setLookaheadMode] = useState("onsite");
   const [quickPrompt, setQuickPrompt] = useState("");
 
-  // Live Simulation
+  // Live Simulation & Figma 810:19568 Interactive States
   const [simItemId, setSimItemId] = useState("pd-0001");
   const [simShiftDays, setSimShiftDays] = useState(0);
   const [selectedCell, setSelectedCell] = useState(null);
   const [inspectedWidget, setInspectedWidget] = useState(null);
+  const [activePipeIdx, setActivePipeIdx] = useState(2);
+  const [selectedDelivery, setSelectedDelivery] = useState(null);
 
   // Brix AI Drawer
   const [aiOpen, setAiOpen] = useState(false);
@@ -490,6 +495,183 @@ export default function App() {
                     <strong style={{ fontSize: 15 }}>Lead Time &amp; OCP</strong>
                   </div>
                 </button>
+              </div>
+
+              {/* Figma 810:19568 Signature Row: Delivery Pipeline + Committed Spend */}
+              <div className="brix-grid-2">
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">Delivery pipeline</h3>
+                    {(() => {
+                      const stages = [
+                        { label: "POs issued", count: 1000, pct: 100, conv: "100%", drop: "0%" },
+                        { label: "Shipped", count: 792, pct: 79, conv: "79%", drop: "-21%" },
+                        { label: "At gate", count: 648, pct: 65, conv: "82%", drop: "-18%" },
+                        { label: "Received", count: 564, pct: 56, conv: "87%", drop: "-13%" },
+                        { label: "Installed", count: 472, pct: 47, conv: "84%", drop: "-16%" }
+                      ];
+                      const cur = stages[activePipeIdx] || stages[2];
+                      return (
+                        <span className="brix-pipe-tooltip tabular">
+                          <strong>{cur.count} {cur.label.toLowerCase()}</strong>
+                          <span>Conversion: {cur.conv}</span>
+                          <span style={{ color: "var(--brix-muted)" }}>Drop-off: {cur.drop}</span>
+                        </span>
+                      );
+                    })()}
+                  </div>
+
+                  <div className="brix-pipeline-grid" role="group" aria-label="Delivery pipeline stages">
+                    {[
+                      { label: "POs issued", count: 1000, h: 150 },
+                      { label: "Shipped", count: 792, h: 118 },
+                      { label: "At gate", count: 648, h: 96 },
+                      { label: "Received", count: 564, h: 80 },
+                      { label: "Installed", count: 472, h: 64 }
+                    ].map((st, idx) => (
+                      <button
+                        key={st.label}
+                        type="button"
+                        className={`brix-pipe-col ${activePipeIdx === idx ? "is-active" : ""}`}
+                        onClick={() => setActivePipeIdx(idx)}
+                      >
+                        <span className="brix-pipe-col__label">{st.label}</span>
+                        <span className="brix-pipe-col__num tabular">{st.count.toLocaleString()}</span>
+                        <div className="brix-pipe-bar" style={{ height: st.h }} />
+                      </button>
+                    ))}
+                  </div>
+
+                  <form
+                    className="brix-explore-bar"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSendAi(quickPrompt || "Why did 144 items drop off between shipped and /at gate?");
+                      setQuickPrompt("");
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--brix-muted)" }}>
+                      <HugeiconsIcon icon={SparklesIcon} size={13} color="var(--brix-accent)" strokeWidth={2} />
+                      <span>What would you like to explore next?</span>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                      <input
+                        type="text"
+                        placeholder="Why did 144 items drop off between shipped and /at gate?"
+                        value={quickPrompt}
+                        onChange={(e) => setQuickPrompt(e.target.value)}
+                        style={{
+                          flex: 1,
+                          border: "none",
+                          background: "transparent",
+                          color: "var(--brix-ink)",
+                          font: "inherit",
+                          fontSize: 13.5,
+                          outline: "none"
+                        }}
+                      />
+                      <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" aria-label="Explore with Brix AI">
+                        <HugeiconsIcon icon={SendIcon} size={13} strokeWidth={2} />
+                      </button>
+                    </div>
+                  </form>
+                </section>
+
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">Committed</h3>
+                    <span className="brix-prov brix-prov--confirmed">1,000 POs</span>
+                  </div>
+                  <div className="brix-kpi-val tabular" style={{ fontSize: 44 }}>$4.48B</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 4 }}>
+                    {[
+                      { label: "Electrical & Medium Voltage", pct: "88%", color: "#22c55e" },
+                      { label: "Mechanical & OCP Liquid Cooling", pct: "72%", color: "#6366f1" },
+                      { label: "Structural, Generation & Site", pct: "54%", color: "#ec4899" }
+                    ].map((row) => (
+                      <div key={row.label}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                          <span>{row.label}</span>
+                          <span className="tabular" style={{ color: "var(--brix-muted)" }}>{row.pct}</span>
+                        </div>
+                        <div className="brix-striped-bar">
+                          <div className="brix-striped-bar__fill" style={{ width: row.pct, backgroundColor: row.color }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              {/* 3-Up Bottom Bento: On-Time Rate + Dot-Matrix Deliveries + Insights Highlight */}
+              <div className="brix-grid-3">
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">On-time rate</h3>
+                    <span className="brix-prov tabular">94%</span>
+                  </div>
+                  <svg viewBox="0 0 240 104" width="100%" height="104" aria-label="On-time rate stepped chart 94%">
+                    {[28, 38, 46, 56, 70, 88, 94, 84, 72, 62].map((val, idx) => (
+                      <rect
+                        key={idx}
+                        x={idx * 24 + 2}
+                        y={104 - val}
+                        width="20"
+                        height={val}
+                        rx="3"
+                        fill="rgba(236, 72, 153, 0.22)"
+                        stroke="#ec4899"
+                        strokeWidth="1"
+                      />
+                    ))}
+                  </svg>
+                </section>
+
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">Deliveries</h3>
+                    <span className="brix-prov">Peak: Tue</span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 38 }}>142</div>
+                    <div className="brix-dot-matrix" aria-label="Weekly delivery dot matrix">
+                      {[1, 2, 3, 2, 4, 6, 4, 3, 2, 2, 1].map((lit, colIdx) => (
+                        <div key={colIdx} className="brix-dot-col">
+                          {[0, 1, 2, 3, 4, 5].map((rowIdx) => (
+                            <span key={rowIdx} className={`brix-dot ${rowIdx < lit ? "is-lit" : ""}`} />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>vs last week</div>
+                      <strong className="tabular" style={{ color: "var(--brix-track)" }}>+18</strong>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="brix-insights-card">
+                  <div>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        background: "rgba(0,0,0,0.22)",
+                        fontSize: 12,
+                        fontWeight: 600
+                      }}
+                    >
+                      Insights
+                    </span>
+                  </div>
+                  <div>
+                    <div className="brix-insights-card__num tabular">94%</div>
+                    <div style={{ fontSize: 13.5, marginTop: 6, opacity: 0.92 }}>Phase 1 ready to commission</div>
+                  </div>
+                </section>
               </div>
 
               <div className="brix-grid-2">
@@ -953,6 +1135,129 @@ export default function App() {
             </section>
           )}
 
+          {/* ======================== 3b. SITES PORTFOLIO & US CAMPUS MAP (FIGMA 810:19568) ======================== */}
+          {page === "sites" && (
+            <>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">Portfolio · 6 Active Campuses</h2>
+                    <p className="brix-card__sub">6 states · $4.48B committed · Live OFCI energization readiness</p>
+                  </div>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => notify("New campus onboarding wizard ready")}>
+                      + Add site
+                    </button>
+                  </div>
+                </div>
+
+                <div className="brix-grid-2" style={{ alignItems: "center" }}>
+                  {/* Interactive US Portfolio Map SVG */}
+                  <div className="brix-site-plan" style={{ padding: 16 }}>
+                    <svg viewBox="0 0 520 260" width="100%" height="230" aria-label="US hyperscale campus portfolio map">
+                      <path
+                        d="M36,76 L118,54 L235,58 L340,48 L430,36 L474,64 L452,118 L430,152 L442,206 L418,224 L378,186 L310,192 L262,226 L216,196 L154,192 L92,166 L42,132 Z"
+                        fill="rgba(99, 102, 241, 0.06)"
+                        stroke="rgba(255, 255, 255, 0.22)"
+                        strokeWidth="1.5"
+                      />
+                      <path d="M120,164 Q240,120 356,112 T418,128" fill="none" stroke="rgba(99, 102, 241, 0.35)" strokeWidth="1.5" strokeDasharray="4 4" />
+                      {/* Dallas */}
+                      <g style={{ cursor: "pointer" }} onClick={() => { setProjectId("dfw-11"); setPage("supply-chain"); }}>
+                        <circle cx="244" cy="182" r="12" fill="rgba(34,197,94,0.22)" />
+                        <circle cx="244" cy="182" r="6" fill="#22c55e" />
+                        <text x="258" y="186" fill="#e5e7ec" fontSize="11.5" fontWeight="600">Dallas, TX · On track</text>
+                      </g>
+                      {/* Ashburn */}
+                      <g style={{ cursor: "pointer" }} onClick={() => { setProjectId("iad-08"); setPage("supply-chain"); }}>
+                        <circle cx="412" cy="126" r="12" fill="rgba(245,158,11,0.25)" />
+                        <circle cx="412" cy="126" r="6" fill="#f59e0b" />
+                        <text x="302" y="148" fill="#e5e7ec" fontSize="11.5" fontWeight="600">Ashburn, VA · 2 sites</text>
+                      </g>
+                      {/* Columbus */}
+                      <g style={{ cursor: "pointer" }} onClick={() => { setProjectId("cmh-05"); setPage("supply-chain"); }}>
+                        <circle cx="356" cy="108" r="12" fill="rgba(236,72,153,0.25)" />
+                        <circle cx="356" cy="108" r="6" fill="#ec4899" />
+                        <text x="234" y="90" fill="#e5e7ec" fontSize="11.5" fontWeight="600">Columbus, OH · Steel delayed</text>
+                      </g>
+                      {/* Mesa */}
+                      <g style={{ cursor: "pointer" }} onClick={() => { setProjectId("phx-03"); setPage("supply-chain"); }}>
+                        <circle cx="122" cy="166" r="11" fill="rgba(34,197,94,0.22)" />
+                        <circle cx="122" cy="166" r="5.5" fill="#22c55e" />
+                        <text x="64" y="190" fill="#e5e7ec" fontSize="11" fontWeight="600">Mesa, AZ · 97%</text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  {/* Portfolio Completion Bars */}
+                  <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                    {[
+                      { name: "Northgate · Ashburn Phase 2", spend: "$1.12B", pct: 62, color: "#f59e0b" },
+                      { name: "DFW 11.034 · Dallas Hall 4", spend: "$940M", pct: 94, color: "#22c55e" },
+                      { name: "Columbus AI Cluster · Hall C", spend: "$1.38B", pct: 38, color: "#ec4899" },
+                      { name: "Mesa Edge Facility · Hall B", spend: "$620M", pct: 78, color: "#22c55e" }
+                    ].map((s) => (
+                      <div key={s.name}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                          <strong>{s.name}</strong>
+                          <span className="tabular" style={{ color: "var(--brix-muted)" }}>{s.spend} · <strong>{s.pct}%</strong></span>
+                        </div>
+                        <div className="brix-bar-track" style={{ height: 8 }}>
+                          <div className="brix-bar-fill" style={{ width: `${s.pct}%`, background: s.color }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <div className="brix-sites-grid">
+                {[
+                  { id: "dfw-11", name: "Dallas Hyperscale Campus", loc: "Irving, TX · Phase 2 of 3", stage: "Electrical rough-in", pct: 71, deliv: "6 deliveries today", gates: "Gates A, B, C open", pm: "Brian Ragaza", status: "on-track" },
+                  { id: "iad-08", name: "Ashburn Critical Core", loc: "Ashburn, VA · Phase 2", stage: "Commissioning", pct: 94, deliv: "3 deliveries today", gates: "Gate A open", pm: "Maya Chen", status: "at-risk" },
+                  { id: "cmh-05", name: "Columbus AI Cluster", loc: "New Albany, OH · Hall C", stage: "Structure & envelope", pct: 38, deliv: "4 deliveries today", gates: "Gates 1, 2 open", pm: "Jordan Reyes", status: "critical" },
+                  { id: "phx-03", name: "Mesa Edge Facility", loc: "Mesa, AZ · Hall B", stage: "Mechanical fit-out", pct: 86, deliv: "2 deliveries today", gates: "Gate North open", pm: "Ana Silva", status: "on-track" }
+                ].map((site) => (
+                  <article key={site.id} className="brix-site-card">
+                    <div className="brix-site-card__thumb">
+                      <StatusBadge status={site.status} />
+                    </div>
+                    <div>
+                      <strong style={{ fontSize: 15 }}>{site.name}</strong>
+                      <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{site.loc}</div>
+                    </div>
+                    <div>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
+                        <span style={{ color: "var(--brix-muted)" }}>{site.stage}</span>
+                        <strong className="tabular">{site.pct}%</strong>
+                      </div>
+                      <div className="brix-bar-track">
+                        <div className="brix-bar-fill" style={{ width: `${site.pct}%`, background: "#6366f1" }} />
+                      </div>
+                    </div>
+                    <div style={{ fontSize: 12, color: "var(--brix-muted)", display: "flex", flexDirection: "column", gap: 3 }}>
+                      <span>{site.deliv}</span>
+                      <span>{site.gates}</span>
+                      <span>PM · {site.pm}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="brix-btn brix-btn--ghost brix-btn--sm"
+                      style={{ marginTop: "auto" }}
+                      onClick={() => {
+                        setProjectId(site.id);
+                        setPdPage(1);
+                        setPage("supply-chain");
+                      }}
+                    >
+                      Open site
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+
           {/* ======================== 4. LAST-MILE DELIVERY & GATE SCHEDULING ======================== */}
           {page === "last-mile" && (
             <section className="brix-card">
@@ -960,7 +1265,7 @@ export default function App() {
                 <div>
                   <h2 className="brix-card__title">Last-Mile Delivery &amp; Gate Schedule</h2>
                   <p className="brix-card__sub">
-                    Automated dock/crane conflict detection, carrier SMS coordination, and receiving readiness for OFCI arrivals.
+                    Automated dock/crane conflict detection, interactive SVG site plan rerouting, and carrier SMS coordination.
                   </p>
                 </div>
                 <span className="brix-prov brix-prov--observed">Site Line Active · SMS / Voice</span>
@@ -984,10 +1289,13 @@ export default function App() {
                         </div>
                       )}
                     </div>
-                    <div style={{ display: "flex", gap: 8 }}>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setSelectedDelivery(d)}>
+                        Inspect Site Plan
+                      </button>
                       {d.conflict ? (
                         <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => resolveGateConflict(d.id)}>
-                          Auto-Reslot &amp; Notify Carrier
+                          Move to Gate A
                         </button>
                       ) : (
                         <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => notify(`Gate instructions sent to ${d.carrier}`)}>
@@ -1221,6 +1529,182 @@ export default function App() {
                     </button>
                   </div>
                   <div className="brix-grid-2">
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">Delivery pipeline</h3>
+                    {(() => {
+                      const stages = [
+                        { label: "POs issued", count: 1000, pct: 100, conv: "100%", drop: "0%" },
+                        { label: "Shipped", count: 792, pct: 79, conv: "79%", drop: "-21%" },
+                        { label: "At gate", count: 648, pct: 65, conv: "82%", drop: "-18%" },
+                        { label: "Received", count: 564, pct: 56, conv: "87%", drop: "-13%" },
+                        { label: "Installed", count: 472, pct: 47, conv: "84%", drop: "-16%" }
+                      ];
+                      const cur = stages[activePipeIdx] || stages[2];
+                      return (
+                        <span className="brix-pipe-tooltip tabular">
+                          <strong>{cur.count} {cur.label.toLowerCase()}</strong>
+                          <span>Conversion: {cur.conv}</span>
+                          <span style={{ color: "var(--brix-muted)" }}>Drop-off: {cur.drop}</span>
+                        </span>
+                      );
+                    })()}
+                  </div>
+
+                  <div className="brix-pipeline-grid" role="group" aria-label="Delivery pipeline stages">
+                    {[
+                      { label: "POs issued", count: 1000, h: 150 },
+                      { label: "Shipped", count: 792, h: 118 },
+                      { label: "At gate", count: 648, h: 96 },
+                      { label: "Received", count: 564, h: 80 },
+                      { label: "Installed", count: 472, h: 64 }
+                    ].map((st, idx) => (
+                      <button
+                        key={st.label}
+                        type="button"
+                        className={`brix-pipe-col ${activePipeIdx === idx ? "is-active" : ""}`}
+                        onClick={() => setActivePipeIdx(idx)}
+                      >
+                        <span className="brix-pipe-col__label">{st.label}</span>
+                        <span className="brix-pipe-col__num tabular">{st.count.toLocaleString()}</span>
+                        <div className="brix-pipe-bar" style={{ height: st.h }} />
+                      </button>
+                    ))}
+                  </div>
+
+                  <form
+                    className="brix-explore-bar"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSendAi(quickPrompt || "Why did 144 items drop off between shipped and /at gate?");
+                      setQuickPrompt("");
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--brix-muted)" }}>
+                      <HugeiconsIcon icon={SparklesIcon} size={13} color="var(--brix-accent)" strokeWidth={2} />
+                      <span>What would you like to explore next?</span>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                      <input
+                        type="text"
+                        placeholder="Why did 144 items drop off between shipped and /at gate?"
+                        value={quickPrompt}
+                        onChange={(e) => setQuickPrompt(e.target.value)}
+                        style={{
+                          flex: 1,
+                          border: "none",
+                          background: "transparent",
+                          color: "var(--brix-ink)",
+                          font: "inherit",
+                          fontSize: 13.5,
+                          outline: "none"
+                        }}
+                      />
+                      <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" aria-label="Explore with Brix AI">
+                        <HugeiconsIcon icon={SendIcon} size={13} strokeWidth={2} />
+                      </button>
+                    </div>
+                  </form>
+                </section>
+
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">Committed</h3>
+                    <span className="brix-prov brix-prov--confirmed">1,000 POs</span>
+                  </div>
+                  <div className="brix-kpi-val tabular" style={{ fontSize: 44 }}>$4.48B</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 4 }}>
+                    {[
+                      { label: "Electrical & Medium Voltage", pct: "88%", color: "#22c55e" },
+                      { label: "Mechanical & OCP Liquid Cooling", pct: "72%", color: "#6366f1" },
+                      { label: "Structural, Generation & Site", pct: "54%", color: "#ec4899" }
+                    ].map((row) => (
+                      <div key={row.label}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                          <span>{row.label}</span>
+                          <span className="tabular" style={{ color: "var(--brix-muted)" }}>{row.pct}</span>
+                        </div>
+                        <div className="brix-striped-bar">
+                          <div className="brix-striped-bar__fill" style={{ width: row.pct, backgroundColor: row.color }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              {/* 3-Up Bottom Bento: On-Time Rate + Dot-Matrix Deliveries + Insights Highlight */}
+              <div className="brix-grid-3">
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">On-time rate</h3>
+                    <span className="brix-prov tabular">94%</span>
+                  </div>
+                  <svg viewBox="0 0 240 104" width="100%" height="104" aria-label="On-time rate stepped chart 94%">
+                    {[28, 38, 46, 56, 70, 88, 94, 84, 72, 62].map((val, idx) => (
+                      <rect
+                        key={idx}
+                        x={idx * 24 + 2}
+                        y={104 - val}
+                        width="20"
+                        height={val}
+                        rx="3"
+                        fill="rgba(236, 72, 153, 0.22)"
+                        stroke="#ec4899"
+                        strokeWidth="1"
+                      />
+                    ))}
+                  </svg>
+                </section>
+
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">Deliveries</h3>
+                    <span className="brix-prov">Peak: Tue</span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 38 }}>142</div>
+                    <div className="brix-dot-matrix" aria-label="Weekly delivery dot matrix">
+                      {[1, 2, 3, 2, 4, 6, 4, 3, 2, 2, 1].map((lit, colIdx) => (
+                        <div key={colIdx} className="brix-dot-col">
+                          {[0, 1, 2, 3, 4, 5].map((rowIdx) => (
+                            <span key={rowIdx} className={`brix-dot ${rowIdx < lit ? "is-lit" : ""}`} />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>vs last week</div>
+                      <strong className="tabular" style={{ color: "var(--brix-track)" }}>+18</strong>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="brix-insights-card">
+                  <div>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        background: "rgba(0,0,0,0.22)",
+                        fontSize: 12,
+                        fontWeight: 600
+                      }}
+                    >
+                      Insights
+                    </span>
+                  </div>
+                  <div>
+                    <div className="brix-insights-card__num tabular">94%</div>
+                    <div style={{ fontSize: 13.5, marginTop: 6, opacity: 0.92 }}>Phase 1 ready to commission</div>
+                  </div>
+                </section>
+              </div>
+
+              <div className="brix-grid-2">
                     <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start" }}>
                       <strong>How it is calculated (Definition)</strong>
                       <code style={{ fontFamily: "var(--font-code)", fontSize: 12, color: "var(--brix-accent)" }}>
@@ -1260,6 +1744,182 @@ export default function App() {
                     </div>
                   </div>
                   <div className="brix-grid-2">
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">Delivery pipeline</h3>
+                    {(() => {
+                      const stages = [
+                        { label: "POs issued", count: 1000, pct: 100, conv: "100%", drop: "0%" },
+                        { label: "Shipped", count: 792, pct: 79, conv: "79%", drop: "-21%" },
+                        { label: "At gate", count: 648, pct: 65, conv: "82%", drop: "-18%" },
+                        { label: "Received", count: 564, pct: 56, conv: "87%", drop: "-13%" },
+                        { label: "Installed", count: 472, pct: 47, conv: "84%", drop: "-16%" }
+                      ];
+                      const cur = stages[activePipeIdx] || stages[2];
+                      return (
+                        <span className="brix-pipe-tooltip tabular">
+                          <strong>{cur.count} {cur.label.toLowerCase()}</strong>
+                          <span>Conversion: {cur.conv}</span>
+                          <span style={{ color: "var(--brix-muted)" }}>Drop-off: {cur.drop}</span>
+                        </span>
+                      );
+                    })()}
+                  </div>
+
+                  <div className="brix-pipeline-grid" role="group" aria-label="Delivery pipeline stages">
+                    {[
+                      { label: "POs issued", count: 1000, h: 150 },
+                      { label: "Shipped", count: 792, h: 118 },
+                      { label: "At gate", count: 648, h: 96 },
+                      { label: "Received", count: 564, h: 80 },
+                      { label: "Installed", count: 472, h: 64 }
+                    ].map((st, idx) => (
+                      <button
+                        key={st.label}
+                        type="button"
+                        className={`brix-pipe-col ${activePipeIdx === idx ? "is-active" : ""}`}
+                        onClick={() => setActivePipeIdx(idx)}
+                      >
+                        <span className="brix-pipe-col__label">{st.label}</span>
+                        <span className="brix-pipe-col__num tabular">{st.count.toLocaleString()}</span>
+                        <div className="brix-pipe-bar" style={{ height: st.h }} />
+                      </button>
+                    ))}
+                  </div>
+
+                  <form
+                    className="brix-explore-bar"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSendAi(quickPrompt || "Why did 144 items drop off between shipped and /at gate?");
+                      setQuickPrompt("");
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--brix-muted)" }}>
+                      <HugeiconsIcon icon={SparklesIcon} size={13} color="var(--brix-accent)" strokeWidth={2} />
+                      <span>What would you like to explore next?</span>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                      <input
+                        type="text"
+                        placeholder="Why did 144 items drop off between shipped and /at gate?"
+                        value={quickPrompt}
+                        onChange={(e) => setQuickPrompt(e.target.value)}
+                        style={{
+                          flex: 1,
+                          border: "none",
+                          background: "transparent",
+                          color: "var(--brix-ink)",
+                          font: "inherit",
+                          fontSize: 13.5,
+                          outline: "none"
+                        }}
+                      />
+                      <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" aria-label="Explore with Brix AI">
+                        <HugeiconsIcon icon={SendIcon} size={13} strokeWidth={2} />
+                      </button>
+                    </div>
+                  </form>
+                </section>
+
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">Committed</h3>
+                    <span className="brix-prov brix-prov--confirmed">1,000 POs</span>
+                  </div>
+                  <div className="brix-kpi-val tabular" style={{ fontSize: 44 }}>$4.48B</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 4 }}>
+                    {[
+                      { label: "Electrical & Medium Voltage", pct: "88%", color: "#22c55e" },
+                      { label: "Mechanical & OCP Liquid Cooling", pct: "72%", color: "#6366f1" },
+                      { label: "Structural, Generation & Site", pct: "54%", color: "#ec4899" }
+                    ].map((row) => (
+                      <div key={row.label}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                          <span>{row.label}</span>
+                          <span className="tabular" style={{ color: "var(--brix-muted)" }}>{row.pct}</span>
+                        </div>
+                        <div className="brix-striped-bar">
+                          <div className="brix-striped-bar__fill" style={{ width: row.pct, backgroundColor: row.color }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              {/* 3-Up Bottom Bento: On-Time Rate + Dot-Matrix Deliveries + Insights Highlight */}
+              <div className="brix-grid-3">
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">On-time rate</h3>
+                    <span className="brix-prov tabular">94%</span>
+                  </div>
+                  <svg viewBox="0 0 240 104" width="100%" height="104" aria-label="On-time rate stepped chart 94%">
+                    {[28, 38, 46, 56, 70, 88, 94, 84, 72, 62].map((val, idx) => (
+                      <rect
+                        key={idx}
+                        x={idx * 24 + 2}
+                        y={104 - val}
+                        width="20"
+                        height={val}
+                        rx="3"
+                        fill="rgba(236, 72, 153, 0.22)"
+                        stroke="#ec4899"
+                        strokeWidth="1"
+                      />
+                    ))}
+                  </svg>
+                </section>
+
+                <section className="brix-card">
+                  <div className="brix-card__head">
+                    <h3 className="brix-card__title">Deliveries</h3>
+                    <span className="brix-prov">Peak: Tue</span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 38 }}>142</div>
+                    <div className="brix-dot-matrix" aria-label="Weekly delivery dot matrix">
+                      {[1, 2, 3, 2, 4, 6, 4, 3, 2, 2, 1].map((lit, colIdx) => (
+                        <div key={colIdx} className="brix-dot-col">
+                          {[0, 1, 2, 3, 4, 5].map((rowIdx) => (
+                            <span key={rowIdx} className={`brix-dot ${rowIdx < lit ? "is-lit" : ""}`} />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>vs last week</div>
+                      <strong className="tabular" style={{ color: "var(--brix-track)" }}>+18</strong>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="brix-insights-card">
+                  <div>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        background: "rgba(0,0,0,0.22)",
+                        fontSize: 12,
+                        fontWeight: 600
+                      }}
+                    >
+                      Insights
+                    </span>
+                  </div>
+                  <div>
+                    <div className="brix-insights-card__num tabular">94%</div>
+                    <div style={{ fontSize: 13.5, marginTop: 6, opacity: 0.92 }}>Phase 1 ready to commission</div>
+                  </div>
+                </section>
+              </div>
+
+              <div className="brix-grid-2">
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       <strong style={{ fontSize: 13.5 }}>Execution Timeline</strong>
                       {run.steps.map((s, i) => (
@@ -1383,6 +2043,122 @@ export default function App() {
                 <HugeiconsIcon icon={SendIcon} size={15} strokeWidth={1.9} />
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delivery Detail & Interactive Site Plan Drawer (Figma 810:19568) */}
+      {selectedDelivery && (
+        <div
+          className="brix-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delivery Site Plan Detail"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedDelivery(null);
+          }}
+        >
+          <div className="brix-drawer">
+            <div className="brix-drawer__head">
+              <div>
+                <strong style={{ fontSize: 16 }}>{selectedDelivery.code} delivery</strong>
+                <div style={{ fontSize: 12, color: selectedDelivery.conflict ? "var(--brix-critical)" : "var(--brix-track)", marginTop: 2 }}>
+                  {selectedDelivery.conflict ? `Conflict at ${selectedDelivery.gate}` : `Cleared · ${selectedDelivery.gate}`}
+                </div>
+              </div>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setSelectedDelivery(null)} aria-label="Close">
+                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />
+              </button>
+            </div>
+            <div className="brix-drawer__body">
+              {selectedDelivery.conflict && (
+                <div className="brix-conflict-box">
+                  <div style={{ fontSize: 13 }}>{selectedDelivery.conflict}</div>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--primary brix-btn--sm"
+                    style={{ alignSelf: "flex-start" }}
+                    onClick={() => {
+                      resolveGateConflict(selectedDelivery.id);
+                      setSelectedDelivery(null);
+                    }}
+                  >
+                    Move to Gate A, 09:00
+                  </button>
+                </div>
+              )}
+
+              <div className="brix-site-plan">
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--brix-muted)", marginBottom: 8 }}>
+                  <span>Site plan · Live Gate Overlay</span>
+                  <span>Crane lift window 09:30 to 11:30</span>
+                </div>
+                <svg viewBox="0 0 380 150" width="100%" height="145" aria-label="Interactive jobsite gate and crane plan">
+                  <rect x="14" y="16" width="84" height="68" rx="6" fill="rgba(34,197,94,0.1)" stroke="#22c55e" strokeDasharray="4 3" />
+                  <text x="26" y="34" fill="#9ca3af" fontSize="11">Laydown</text>
+                  <rect x="114" y="16" width="160" height="68" rx="6" fill="rgba(99,102,241,0.12)" stroke="#818cf8" />
+                  <text x="128" y="34" fill="#e5e7ec" fontSize="11" fontWeight="600">Data Hall 2</text>
+                  <rect x="290" y="16" width="76" height="68" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" />
+                  <text x="314" y="34" fill="#9ca3af" fontSize="11">CUP</text>
+                  <circle cx="204" cy="64" r="38" fill="rgba(236,72,153,0.12)" stroke="#ec4899" strokeDasharray="4 3" />
+                  <text x="210" y="68" fill="#f9a8d4" fontSize="10">60t Crane Exclusion</text>
+                  <path d="M204,132 L56,132 L56,92" fill="none" stroke="#22c55e" strokeWidth="2.5" />
+                  <polygon points="56,84 51,95 61,95" fill="#22c55e" />
+                  <text x="68" y="114" fill="#4ade80" fontSize="10.5" fontWeight="600">Gate A open, 09:00</text>
+                  <circle cx="204" cy="132" r="9" fill="#ec4899" />
+                  <text x="201" y="136" fill="#fff" fontSize="10" fontWeight="700">1</text>
+                </svg>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {[
+                  ["Window", selectedDelivery.slot],
+                  ["Gate", selectedDelivery.gate],
+                  ["Equipment", selectedDelivery.equipment],
+                  ["Carrier", selectedDelivery.carrier],
+                  ["Linked item", `${selectedDelivery.code} · ${selectedDelivery.item}`]
+                ].map(([k, v]) => (
+                  <div key={k} className="brix-inner-row" style={{ padding: "10px 12px" }}>
+                    <span style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{k}</span>
+                    <strong style={{ fontSize: 12.5, textAlign: "right" }}>{v}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="brix-drawer__foot" style={{ justifyContent: "space-between" }}>
+              <button
+                type="button"
+                className="brix-btn brix-btn--danger brix-btn--sm"
+                onClick={() => {
+                  notify(`Rejected ${selectedDelivery.code} gate slot`);
+                  setSelectedDelivery(null);
+                }}
+              >
+                Reject
+              </button>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="brix-btn brix-btn--ghost brix-btn--sm"
+                  onClick={() => {
+                    resolveGateConflict(selectedDelivery.id);
+                    setSelectedDelivery(null);
+                  }}
+                >
+                  Reschedule
+                </button>
+                <button
+                  type="button"
+                  className="brix-btn brix-btn--primary brix-btn--sm"
+                  onClick={() => {
+                    resolveGateConflict(selectedDelivery.id);
+                    setSelectedDelivery(null);
+                  }}
+                >
+                  Approve delivery
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
