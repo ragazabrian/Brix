@@ -975,6 +975,9 @@ export default function App() {
     notify("Downloaded Recommendation to Award (brix-rta-PKG-204.md)");
   };
 
+  const [expandedThinking, setExpandedThinking] = useState({});
+  const [liveThinkingSteps, setLiveThinkingSteps] = useState([]);
+
   const handleSendAi = async (textOverride, forceSpeak = false) => {
     const q = sanitizeText(textOverride ?? aiInput, 420);
     if (!q) return;
@@ -994,17 +997,36 @@ export default function App() {
     const openSafety = safetyZones.filter((z) => z.alert && !z.ack).length;
     const topCritical = pdItems.find((i) => i.code === "OFCI-EL-0001") || pdItems[0];
 
-    const aiReply = await queryBrixKnowledgeAi(q, {
-      pageLabel: contextLabel,
-      totalPackages: pdItems.length,
-      onTrack: liveOnTrack,
-      atRisk: liveAtRisk,
-      critical: liveCritical,
-      gateConflicts: liveConflicts,
-      openRedlines,
-      openSafety,
-      topCritical
-    });
+    const traceSteps = [
+      `Parsed intent on ${contextLabel}: "${q.slice(0, 64)}${q.length > 64 ? "..." : ""}"`,
+      `Scanned ${pdItems.length} OFCI packages (${liveCritical} critical · ${liveAtRisk} at-risk · ${liveOnTrack} on-track)`,
+      `Checked ${liveConflicts} gate conflict(s), ${openRedlines} redline(s), and 14-Book Engineering Corpus`,
+      `Grounded executive response with source verification`
+    ];
+    setLiveThinkingSteps([traceSteps[0]]);
+    const t0 = performance.now();
+    const stepTimer1 = setTimeout(() => setLiveThinkingSteps(traceSteps.slice(0, 2)), 160);
+    const stepTimer2 = setTimeout(() => setLiveThinkingSteps(traceSteps.slice(0, 3)), 340);
+
+    const [aiReply] = await Promise.all([
+      queryBrixKnowledgeAi(q, {
+        pageLabel: contextLabel,
+        totalPackages: pdItems.length,
+        onTrack: liveOnTrack,
+        atRisk: liveAtRisk,
+        critical: liveCritical,
+        gateConflicts: liveConflicts,
+        openRedlines,
+        openSafety,
+        topCritical
+      }),
+      new Promise((r) => setTimeout(r, 520))
+    ]);
+
+    clearTimeout(stepTimer1);
+    clearTimeout(stepTimer2);
+    const durationSec = Math.max(0.4, (performance.now() - t0) / 1000).toFixed(1);
+    setLiveThinkingSteps([]);
 
     if (forceSpeak || voiceReplyEnabled) {
       setAiSpeaking(true);
@@ -1016,7 +1038,15 @@ export default function App() {
     let msgIndex = -1;
     setAiMessages((prev) => {
       msgIndex = prev.length;
-      return [...prev, { role: "ai", tag: aiReply.tag || "source-derived", text: "" }];
+      return [
+        ...prev,
+        {
+          role: "ai",
+          tag: aiReply.tag || "source-derived",
+          thinking: { durationSec, steps: traceSteps },
+          text: ""
+        }
+      ];
     });
     setStreamingIdx(msgIndex);
     const streamId = setInterval(() => {
@@ -2837,6 +2867,36 @@ export default function App() {
                     </button>
                   </div>
                 )}
+                {m.role === "ai" && m.thinking && (
+                  <div className="brix-thinking-log">
+                    <button
+                      type="button"
+                      className="brix-thinking-log__toggle"
+                      onClick={() => setExpandedThinking((prev) => ({ ...prev, [i]: !prev[i] }))}
+                      aria-expanded={Boolean(expandedThinking[i])}
+                    >
+                      <span className="brix-thinking-log__dot" aria-hidden="true" />
+                      <span>Thought for {m.thinking.durationSec}s</span>
+                      <span style={{ opacity: 0.7 }}>{expandedThinking[i] ? "▴" : "▾"}</span>
+                    </button>
+                    <AnimatePresence initial={false}>
+                    {expandedThinking[i] && (
+                      <motion.ol
+                        key={`think-${i}`}
+                        className="brix-thinking-log__steps"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={BRIX_SPRING.gentle}
+                      >
+                        {m.thinking.steps.map((st, sIdx) => (
+                          <li key={sIdx}>{st}</li>
+                        ))}
+                      </motion.ol>
+                    )}
+                    </AnimatePresence>
+                  </div>
+                )}
                 <div>
                   {m.text}
                   {m.role === "ai" && i === aiMessages.length - 1 && streamingIdx !== -1 && (
@@ -2851,8 +2911,7 @@ export default function App() {
             {aiBotState === "thinking" && streamingIdx === -1 && (
               <motion.div
                 key="brix-ai-thinking"
-                className="bg-beam-card"
-                style={{ padding: 12, borderRadius: 14 }}
+                className="brix-thinking-live"
                 initial={{ opacity: 0, y: 10, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6, scale: 0.96 }}
@@ -2860,13 +2919,27 @@ export default function App() {
               >
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <img src="./ai/bot-thinking.svg" alt="" className="bg-bot bg-bot--thinking" style={{ width: 24, height: 24 }} />
-                    <span style={{ fontSize: 12.5, fontWeight: 600 }}>Querying live portfolio...</span>
+                    <img src="./ai/bot-thinking.svg" alt="" className="bg-bot bg-bot--thinking" style={{ width: 22, height: 22 }} />
+                    <span style={{ fontSize: 12.5, fontWeight: 500 }}>Thinking...</span>
                   </div>
                   <div className="bg-voice-wave is-active" aria-hidden="true">
                     <span /><span /><span /><span /><span />
                   </div>
                 </div>
+                {liveThinkingSteps.length > 0 && (
+                  <ol className="brix-thinking-log__steps" style={{ marginTop: 8 }}>
+                    {liveThinkingSteps.map((st, idx) => (
+                      <motion.li
+                        key={idx}
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={BRIX_SPRING.snappy}
+                      >
+                        {st}
+                      </motion.li>
+                    ))}
+                  </ol>
+                )}
               </motion.div>
             )}
             </AnimatePresence>

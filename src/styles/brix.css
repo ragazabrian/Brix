@@ -8592,3 +8592,89 @@ tr.is-row-drop-target td {
 .brix-channels-shell {
   box-shadow: none !important;
 }
+
+
+/* ==========================================================================
+   Concentric Chat Corner Radii + Collapsible AI Thinking Logs
+   ========================================================================== */
+.brix-subnav--chat {
+  border-radius: 24px 0 0 24px !important;
+}
+
+.bg-chat-msg {
+  border-radius: 20px !important;
+  padding: 12px 14px !important;
+}
+
+.bg-chat-msg--user {
+  border-bottom-right-radius: 6px !important;
+}
+
+.bg-chat-msg--bot {
+  border-bottom-left-radius: 6px !important;
+}
+
+.bg-chat-bar {
+  border-radius: 22px !important;
+}
+
+.bg-chat-action {
+  border-radius: 999px !important;
+}
+
+.bg-checklist {
+  border-radius: 18px !important;
+}
+
+.brix-thinking-log {
+  margin-bottom: 8px;
+}
+
+.brix-thinking-log__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--brix-border);
+  background: var(--brix-surface-2);
+  color: var(--brix-muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.brix-thinking-log__toggle:hover {
+  border-color: var(--brix-border-strong);
+  color: var(--brix-ink);
+}
+
+.brix-thinking-log__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #296ef1;
+}
+
+.brix-thinking-log__steps {
+  margin: 6px 0 2px;
+  padding: 8px 10px 8px 22px;
+  border-left: 2px solid var(--brix-border-strong);
+  border-radius: 0 12px 12px 0;
+  background: var(--brix-surface-2);
+  color: var(--brix-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.brix-thinking-live {
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--brix-border-strong);
+  background: var(--brix-surface-2);
+}
