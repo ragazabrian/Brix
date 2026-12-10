@@ -2174,3 +2174,132 @@ a {
 .brix-inner-row {
   gap: 12px;
 }
+
+
+/* ============================================================================
+   UNIFIED TYPOGRAPHY SCALE (H1-H6 & P1-P6 · STRICT HIERARCHY & CONSISTENCY)
+   ============================================================================ */
+:root {
+  /* Heading Scale H1-H6 */
+  --brix-h1-size: 28px;
+  --brix-h1-lh: 1.18;
+  --brix-h1-ls: -0.03em;
+
+  --brix-h2-size: 20px;
+  --brix-h2-lh: 1.24;
+  --brix-h2-ls: -0.025em;
+
+  --brix-h3-size: 16px;
+  --brix-h3-lh: 1.30;
+  --brix-h3-ls: -0.02em;
+
+  --brix-h4-size: 14.5px;
+  --brix-h4-lh: 1.34;
+  --brix-h4-ls: -0.015em;
+
+  --brix-h5-size: 13.5px;
+  --brix-h5-lh: 1.38;
+  --brix-h5-ls: -0.01em;
+
+  --brix-h6-size: 12px;
+  --brix-h6-lh: 1.40;
+  --brix-h6-ls: 0.02em;
+
+  /* Paragraph / Body Scale P1-P6 */
+  --brix-p1-size: 16px;
+  --brix-p1-lh: 1.55;
+
+  --brix-p2-size: 14.5px;
+  --brix-p2-lh: 1.55;
+
+  --brix-p3-size: 13.5px;
+  --brix-p3-lh: 1.50;
+
+  --brix-p4-size: 12.5px;
+  --brix-p4-lh: 1.48;
+
+  --brix-p5-size: 11.5px;
+  --brix-p5-lh: 1.42;
+
+  --brix-p6-size: 10.5px;
+  --brix-p6-lh: 1.35;
+}
+
+/* Native Heading Normalization (H1-H6) */
+h1, .brix-h1 { font-size: var(--brix-h1-size); line-height: var(--brix-h1-lh); letter-spacing: var(--brix-h1-ls); font-weight: 600; margin: 0; }
+h2, .brix-h2 { font-size: var(--brix-h2-size); line-height: var(--brix-h2-lh); letter-spacing: var(--brix-h2-ls); font-weight: 600; margin: 0; }
+h3, .brix-h3 { font-size: var(--brix-h3-size); line-height: var(--brix-h3-lh); letter-spacing: var(--brix-h3-ls); font-weight: 600; margin: 0; }
+h4, .brix-h4 { font-size: var(--brix-h4-size); line-height: var(--brix-h4-lh); letter-spacing: var(--brix-h4-ls); font-weight: 600; margin: 0; }
+h5, .brix-h5 { font-size: var(--brix-h5-size); line-height: var(--brix-h5-lh); letter-spacing: var(--brix-h5-ls); font-weight: 600; margin: 0; }
+h6, .brix-h6 { font-size: var(--brix-h6-size); line-height: var(--brix-h6-lh); letter-spacing: var(--brix-h6-ls); font-weight: 600; margin: 0; }
+
+/* Explicit Paragraph Utility Scale (P1-P6) */
+.brix-p1 { font-size: var(--brix-p1-size); line-height: var(--brix-p1-lh); font-weight: 400; }
+.brix-p2 { font-size: var(--brix-p2-size); line-height: var(--brix-p2-lh); font-weight: 400; }
+.brix-p3 { font-size: var(--brix-p3-size); line-height: var(--brix-p3-lh); font-weight: 400; }
+.brix-p4 { font-size: var(--brix-p4-size); line-height: var(--brix-p4-lh); font-weight: 400; }
+.brix-p5 { font-size: var(--brix-p5-size); line-height: var(--brix-p5-lh); font-weight: 500; }
+.brix-p6 { font-size: var(--brix-p6-size); line-height: var(--brix-p6-lh); font-weight: 600; }
+
+/* Enforce Unified Scale Across Every Brix Surface Component */
+.brix-hero-banner__title {
+  font-size: var(--brix-h1-size) !important;
+  line-height: var(--brix-h1-lh) !important;
+  letter-spacing: var(--brix-h1-ls) !important;
+  font-weight: 600 !important;
+}
+
+.brix-page-title {
+  font-size: var(--brix-h2-size) !important;
+  line-height: var(--brix-h2-lh) !important;
+  letter-spacing: var(--brix-h2-ls) !important;
+  font-weight: 600 !important;
+}
+
+.brix-card__title {
+  font-size: var(--brix-h3-size) !important;
+  line-height: var(--brix-h3-lh) !important;
+  letter-spacing: var(--brix-h3-ls) !important;
+  font-weight: 600 !important;
+}
+
+.brix-subnav__title {
+  font-size: var(--brix-h4-size) !important;
+  line-height: var(--brix-h4-lh) !important;
+  letter-spacing: var(--brix-h4-ls) !important;
+  font-weight: 600 !important;
+}
+
+.brix-hero-banner__sub {
+  font-size: var(--brix-p2-size) !important;
+  line-height: var(--brix-p2-lh) !important;
+}
+
+.brix-subnav__item,
+.brix-subnav--chat .bg-chat-msg {
+  font-size: var(--brix-p3-size) !important;
+  line-height: var(--brix-p3-lh) !important;
+}
+
+.brix-card__sub,
+.brix-table td,
+.brix-sheet-cell,
+.brix-field-label {
+  font-size: var(--brix-p4-size) !important;
+  line-height: var(--brix-p4-lh) !important;
+}
+
+.brix-table th {
+  font-size: var(--brix-p5-size) !important;
+  line-height: var(--brix-p5-lh) !important;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+.brix-prov,
+.brix-status,
+.brix-subnav__badge,
+.brix-kbd-pill {
+  font-size: var(--brix-p6-size) !important;
+  line-height: var(--brix-p6-lh) !important;
+}
