@@ -439,6 +439,15 @@ export default function EditableDatabase({
             type="button"
             className="brix-btn brix-btn--ghost brix-btn--sm"
             style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
+            onClick={() => setWrapCells((v) => !v)}
+            title="Toggle Excel-style single-line clip vs wrapped text"
+          >
+            {wrapCells ? "Text: Wrap" : "Text: Clip"}
+          </button>
+          <button
+            type="button"
+            className="brix-btn brix-btn--ghost brix-btn--sm"
+            style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
             onClick={() => setAddColOpen((v) => !v)}
           >
             + Add Column
@@ -568,11 +577,11 @@ export default function EditableDatabase({
       {/* ===================== VIEW 1: EDITABLE SPREADSHEET TABLE ===================== */}
       {viewMode === "table" && (
         <>
-          <div className="brix-table-wrap">
-            <table className="brix-table brix-sheet-table">
+          <div className="brix-table-wrap brix-sheet-wrap">
+            <table className={`brix-table brix-sheet-table ${wrapCells ? "is-wrapped" : "is-clipped"}`}>
               <thead>
                 <tr>
-                  <th style={{ width: 34 }}>
+                  <th style={{ width: 38 }}>
                     <input
                       type="checkbox"
                       aria-label="Select all visible rows"
@@ -580,19 +589,41 @@ export default function EditableDatabase({
                       onChange={toggleSelectAllVisible}
                     />
                   </th>
-                  <th>Code &amp; Peek</th>
-                  <th>Equipment Name (Editable)</th>
-                  <th>Spec / Notes</th>
-                  <th>OEM Vendor</th>
-                  <th>Owner</th>
-                  <th>Need-By</th>
-                  <th>Float</th>
-                  <th>Value</th>
-                  <th>Status (Monday Pill)</th>
-                  {customColumns.map((col) => (
-                    <th key={col.key}>{col.label}</th>
+                  {[
+                    { key: "code", label: "Code" },
+                    { key: "name", label: "Equipment" },
+                    { key: "spec", label: "Specification" },
+                    { key: "vendor", label: "OEM Vendor" },
+                    { key: "owner", label: "Owner" },
+                    { key: "needBy", label: "Need-By" },
+                    { key: "floatDays", label: "Float" },
+                    { key: "value", label: "Value" },
+                    { key: "status", label: "Status" }
+                  ].map((col) => (
+                    <th key={col.key} style={{ width: colWidths[col.key] || 130 }}>
+                      <span className="brix-th-label">{col.label}</span>
+                      <span
+                        className="brix-col-resizer"
+                        title="Drag to resize column · Double-click to reset"
+                        onPointerDown={(e) => startColResize(e, col.key)}
+                        onDoubleClick={() => resetColWidth(col.key)}
+                      />
+                    </th>
                   ))}
-                  <th>Actions</th>
+                  {customColumns.map((col) => (
+                    <th key={col.key} style={{ width: colWidths[col.key] || 140 }}>
+                      <span className="brix-th-label">{col.label}</span>
+                      <span
+                        className="brix-col-resizer"
+                        title="Drag to resize column · Double-click to reset"
+                        onPointerDown={(e) => startColResize(e, col.key)}
+                        onDoubleClick={() => resetColWidth(col.key)}
+                      />
+                    </th>
+                  ))}
+                  <th style={{ width: colWidths.actions || 112 }}>
+                    <span className="brix-th-label">Actions</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>

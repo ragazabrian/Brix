@@ -4878,8 +4878,13 @@ select {
   flex-shrink: 0;
 }
 
-.brix-agent-dot--green { background: #22c55e; }
-.brix-agent-dot--blue { background: #3b82f6; }
+.brix-agent-dot--green {
+  background: #22c55e;
+}
+
+.brix-agent-dot--blue {
+  background: #3b82f6;
+}
 
 .brix-agent-pill {
   display: inline-flex;
@@ -5289,6 +5294,99 @@ select {
   font-weight: 500;
 }
 
+/* ============================================================================
+   EXCEL / NOTION / MONDAY RESIZABLE SPREADSHEET TABLE GRID
+   ============================================================================ */
+.brix-sheet-wrap {
+  border: 1px solid var(--brix-border);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.brix-sheet-table {
+  table-layout: fixed;
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.brix-sheet-table th {
+  position: relative;
+  user-select: none;
+  background: var(--brix-surface-2);
+  border-right: 1px solid var(--brix-border);
+  border-bottom: 1px solid var(--brix-border-strong);
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--brix-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brix-sheet-table th:last-child,
+.brix-sheet-table td:last-child {
+  border-right: 0;
+}
+
+.brix-th-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 8px;
+}
+
+.brix-col-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 2;
+  transition: background 0.14s ease;
+}
+
+.brix-col-resizer:hover,
+.brix-col-resizer:active {
+  background: var(--brix-accent, #296ef1);
+}
+
+.brix-sheet-table td {
+  border-right: 1px solid var(--brix-border);
+  border-bottom: 1px solid var(--brix-border);
+  padding: 7px 10px;
+  font-size: 12.5px;
+  line-height: 1.38;
+  vertical-align: middle;
+  transition: box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.brix-sheet-table.is-clipped td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brix-sheet-table.is-clipped td > * {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brix-sheet-table.is-wrapped td {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.brix-sheet-table tbody td:hover {
+  box-shadow: inset 0 0 0 1.5px rgba(41, 110, 241, 0.55);
+  background: rgba(41, 110, 241, 0.04);
+}
+
 @container brixmain (max-width: 960px) {
   .brix-agents-layout {
     grid-template-columns: 1fr;
@@ -5643,6 +5741,7 @@ select {
     grid-template-columns: 1fr;
     height: 90vh;
   }
+
   .brix-apple-settings__nav {
     border-right: 0;
     border-bottom: 1px solid var(--brix-border);
