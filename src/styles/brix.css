@@ -4099,3 +4099,71 @@ select {
 .brix-sparkline {
   display: block;
 }
+
+/* Breadcrumb, Skeleton Loader & Empty State Primitives */
+.brix-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--brix-quiet);
+  margin-bottom: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brix-breadcrumb__btn {
+  border: 0;
+  background: transparent;
+  color: var(--brix-muted);
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.brix-breadcrumb__btn:hover {
+  color: var(--brix-ink);
+}
+
+.brix-breadcrumb__cur {
+  color: var(--brix-ink);
+  font-weight: 600;
+}
+
+.brix-skeleton {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--brix-surface-2) 25%, rgba(255, 255, 255, 0.08) 50%, var(--brix-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: brixShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes brixShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.brix-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 28px 18px;
+  border-radius: 12px;
+  border: 1px dashed var(--brix-border-strong);
+  background: var(--brix-surface-2);
+  color: var(--brix-muted);
+}
+
+.brix-empty-state strong {
+  font-size: 13.5px;
+  color: var(--brix-ink);
+}
+
+.brix-empty-state p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  max-width: 360px;
+}

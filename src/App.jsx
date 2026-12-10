@@ -1227,6 +1227,23 @@ export default function App() {
 
         <main className="brix-content">
           <div key={page} className="brix-view-stage">
+          {page !== "home" && (
+            <nav className="brix-breadcrumb" aria-label="Breadcrumb">
+              <button type="button" className="brix-breadcrumb__btn" onClick={() => setPage("home")}>
+                Brix OS
+              </button>
+              <span aria-hidden="true">›</span>
+              <button
+                type="button"
+                className="brix-breadcrumb__btn"
+                onClick={() => setPage(activeGroup.items[0].id)}
+              >
+                {activeGroup.label}
+              </button>
+              <span aria-hidden="true">›</span>
+              <span className="brix-breadcrumb__cur">{NAV_ITEMS.find((n) => n.id === page)?.label || page}</span>
+            </nav>
+          )}
           {/* ======================== 1. HOME (EXECUTIVE COMMAND WORKSPACE) ======================== */}
           {page === "home" && (
             <>
@@ -2971,7 +2988,7 @@ export default function App() {
           {page === "presentations" && <PresentationsView onDownload={downloadFile} onNotify={notify} />}
           {page === "commissioning" && <CommissioningView onNotify={notify} />}
           {page === "evals" && <AiEvalsView onNotify={notify} />}
-          {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} />}
+          {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} onNavigate={setPage} />}
 
           {/* ======================== 10. CONNECTORS ======================== */}
           {page === "integrations" && (

@@ -12,6 +12,7 @@ import {
   BrixSwitch,
   PropertyList
 } from "./BrixPrimitives.jsx";
+import DesignSystemsCatalog from "./DesignSystemsCatalog.jsx";
 import {
   Add01Icon,
   ArrowLeft01Icon,
@@ -880,7 +881,7 @@ const INITIAL_SESSIONS = [
   { id: "SES-894", outcome: "abandoned", signal: "Closed during long log diff", code: "ABANDON_LATENCY", promoted: false }
 ];
 
-export function QaUatView({ onNotify, higPrefs, setHigPrefs }) {
+export function QaUatView({ onNotify, higPrefs, setHigPrefs, onNavigate }) {
   const [higCategory, setHigCategory] = useState("All");
   const [bannerOpen, setBannerOpen] = useState(true);
   const [extChips, setExtChips] = useState([
@@ -1287,6 +1288,9 @@ export function QaUatView({ onNotify, higPrefs, setHigPrefs }) {
           </div>
         </div>
       </section>
+
+      {/* Complete 48-Component Taxonomy, 10 System Directories & Multi-System UX Benchmarks */}
+      <DesignSystemsCatalog onNotify={onNotify} onNavigate={onNavigate} />
     </div>
   );
 }
