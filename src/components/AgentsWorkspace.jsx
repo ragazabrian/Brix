@@ -1,12 +1,14 @@
 /* Brix Platform · AI-Native Agents Workspace (Adaptive Bento Cards, Agent Knowledge & Tasks)
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { BRIX_SPRING, STAGGER_CARD, STAGGER_CONTAINER } from "../utils/brixMotion.js";
 import {
   Add01Icon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
   ArrowUp01Icon,
   Chart01Icon,
   File01Icon,
@@ -186,9 +188,10 @@ const AGENT_TABS = [
   }
 ];
 
-export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
+export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify, onExportRta, pdItems = [] }) {
   const [activeTabId, setActiveTabId] = useState("supply-chain");
   const [prompt, setPrompt] = useState("");
+  const railRef = useRef(null);
   const [taskState, setTaskState] = useState(() => {
     const map = {};
     AGENT_TABS.forEach((tab) => {
@@ -201,6 +204,12 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
 
   const tab = AGENT_TABS.find((t) => t.id === activeTabId) || AGENT_TABS[0];
   const tasks = taskState[tab.id] || [];
+  const watchlist = pdItems.filter((p) => p.status === "critical" || p.status === "at-risk").slice(0, 4);
+
+  function scrollRail(dir) {
+    if (!railRef.current) return;
+    railRef.current.scrollBy({ left: dir * 360, behavior: "smooth" });
+  }
 
   function toggleTask(taskId) {
     setTaskState((prev) => ({
@@ -231,276 +240,341 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
   }
 
   return (
-    <section className="brix-agents-hub">
-      {/* Top Minimal Persona Tabs */}
-      <div className="brix-agents-tabs" role="tablist" aria-label="Brix Agents">
-        {AGENT_TABS.map((t) => {
-          const isTabActive = activeTabId === t.id;
-          return (
-            <motion.button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={isTabActive}
-              className={`brix-agents-tab ${isTabActive ? "is-active" : ""}`}
-              style={{ position: "relative" }}
-              whileTap={{ scale: 0.96 }}
-              onClick={() => setActiveTabId(t.id)}
-            >
-              {isTabActive && (
-                <motion.span
-                  layoutId="brix-agent-tab-pill"
-                  className="brix-agents-tab__pill"
-                  transition={BRIX_SPRING.pill}
-                  aria-hidden="true"
-                />
-              )}
-              <span style={{ position: "relative", zIndex: 1 }}>{t.label}</span>
-            </motion.button>
-          );
-        })}
-        <motion.button
-          type="button"
-          className="brix-agents-tab"
-          whileHover={{ y: -1 }}
-          whileTap={{ scale: 0.96 }}
-          onClick={() => onNavigate?.("runs")}
-        >
-          Browse agents
-        </motion.button>
+    <section className="brix-agents-hub brix-agents-hub--studio">
+      {/* Top Minimal Persona Tabs + Horizontal Scroll Arrows */}
+      <div className="brix-agents-tabs-bar">
+        <div className="brix-agents-tabs" role="tablist" aria-label="Brix Agents">
+          {AGENT_TABS.map((t) => {
+            const isTabActive = activeTabId === t.id;
+            return (
+              <motion.button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={isTabActive}
+                className={`brix-agents-tab ${isTabActive ? "is-active" : ""}`}
+                style={{ position: "relative" }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => setActiveTabId(t.id)}
+              >
+                {isTabActive && (
+                  <motion.span
+                    layoutId="brix-agent-tab-pill"
+                    className="brix-agents-tab__pill"
+                    transition={BRIX_SPRING.pill}
+                    aria-hidden="true"
+                  />
+                )}
+                <span style={{ position: "relative", zIndex: 1 }}>{t.label}</span>
+              </motion.button>
+            );
+          })}
+          <motion.button
+            type="button"
+            className="brix-agents-tab"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={() => onNavigate?.("runs")}
+          >
+            Browse agents
+          </motion.button>
+        </div>
+
+        <div className="brix-hscroll-arrows" aria-label="Scroll cards horizontally">
+          <button type="button" className="brix-hscroll-btn" onClick={() => scrollRail(-1)} aria-label="Scroll left">
+            <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={1.9} />
+          </button>
+          <button type="button" className="brix-hscroll-btn" onClick={() => scrollRail(1)} aria-label="Scroll right">
+            <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={1.9} />
+          </button>
+        </div>
       </div>
 
-      {/* Main Editorial Bento Grid + Right Knowledge & Tasks Column */}
+      {/* Zero-Vertical-Scroll Horizontal Studio Card Rail */}
       <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={activeTabId}
-        className="brix-agents-layout"
+        ref={railRef}
+        className="brix-agents-hscroll"
         variants={STAGGER_CONTAINER}
         initial="hidden"
         animate="show"
-        exit={{ opacity: 0, y: -6, transition: { duration: 0.14 } }}
+        exit={{ opacity: 0, transition: { duration: 0.14 } }}
       >
-        <div className="brix-agents-bento">
-          {/* Electric-Lime Hero Suggested Task Card */}
-          <motion.article
-            variants={STAGGER_CARD}
-            whileHover={{ y: -4, scale: 1.01 }}
-            whileTap={{ scale: 0.985 }}
-            transition={BRIX_SPRING.snappy}
-            className="brix-agent-card brix-agent-card--lime"
-            onClick={() => onAskAi?.(tab.hero.prompt)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onAskAi?.(tab.hero.prompt);
-              }
-            }}
-          >
-            <div className="brix-agent-card__kicker">
-              <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2.2} />
-              <span>{tab.hero.kicker}</span>
-            </div>
-            <h3 className="brix-agent-card__title">{tab.hero.title}</h3>
-            <div className="brix-agent-card__foot">
-              <img src="./profile-brian.jpg" alt="" className="brix-agent-card__av" />
-              <div>
-                <strong>{tab.hero.actor}</strong>
-                <span>{tab.hero.meta}</span>
-              </div>
-            </div>
-          </motion.article>
-
-          {/* Top-Right Dark Meeting / Review Card */}
-          <motion.article
-            variants={STAGGER_CARD}
-            whileHover={{ y: -4, scale: 1.01 }}
-            whileTap={{ scale: 0.985 }}
-            transition={BRIX_SPRING.snappy}
-            className="brix-agent-card"
-            onClick={() => onAskAi?.(tab.meeting.prompt)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onAskAi?.(tab.meeting.prompt);
-              }
-            }}
-          >
-            <div className="brix-agent-card__kicker">
-              <span className="brix-agent-dot brix-agent-dot--green" />
-              <span>{tab.meeting.kicker}</span>
-            </div>
-            <h3 className="brix-agent-card__title">{tab.meeting.title}</h3>
-            <div className="brix-agent-card__foot">
-              <img src="./profile-brian.jpg" alt="" className="brix-agent-card__av" />
-              <div>
-                <strong>{tab.meeting.actor}</strong>
-                <span>{tab.meeting.meta}</span>
-              </div>
-            </div>
-          </motion.article>
-
-          {/* Bottom-Left Suggested Task Card with Action Pill */}
-          <motion.article
-            variants={STAGGER_CARD}
-            whileHover={{ y: -3 }}
-            transition={BRIX_SPRING.snappy}
-            className="brix-agent-card"
-          >
-            <div className="brix-agent-card__kicker">
-              <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} />
-              <span>{tab.actionCard.kicker}</span>
-            </div>
-            <h3 className="brix-agent-card__title">{tab.actionCard.title}</h3>
+        {/* 1. Electric-Lime Critical Path Hero Card */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.985 }}
+          transition={BRIX_SPRING.snappy}
+          className="brix-agent-card brix-agent-card--lime brix-hcard"
+          onClick={() => onAskAi?.(tab.hero.prompt)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onAskAi?.(tab.hero.prompt);
+            }
+          }}
+        >
+          <div className="brix-agent-card__kicker">
+            <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2.2} />
+            <span>{tab.hero.kicker}</span>
+          </div>
+          <h3 className="brix-agent-card__title">{tab.hero.title}</h3>
+          <div className="brix-agent-card__foot">
+            <img src="./profile-brian.jpg" alt="" className="brix-agent-card__av" />
             <div>
-              <motion.button
+              <strong>{tab.hero.actor}</strong>
+              <span>{tab.hero.meta}</span>
+            </div>
+          </div>
+        </motion.article>
+
+        {/* 2. Bid Leveling / Meeting Sync Card */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.985 }}
+          transition={BRIX_SPRING.snappy}
+          className="brix-agent-card brix-hcard"
+          onClick={() => onAskAi?.(tab.meeting.prompt)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onAskAi?.(tab.meeting.prompt);
+            }
+          }}
+        >
+          <div className="brix-agent-card__kicker">
+            <span className="brix-agent-dot brix-agent-dot--green" />
+            <span>{tab.meeting.kicker}</span>
+          </div>
+          <h3 className="brix-agent-card__title">{tab.meeting.title}</h3>
+          <div className="brix-agent-card__foot">
+            <img src="./profile-brian.jpg" alt="" className="brix-agent-card__av" />
+            <div>
+              <strong>{tab.meeting.actor}</strong>
+              <span>{tab.meeting.meta}</span>
+            </div>
+          </div>
+        </motion.article>
+
+        {/* 3. Commercial Review Action Card */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          transition={BRIX_SPRING.snappy}
+          className="brix-agent-card brix-hcard"
+        >
+          <div className="brix-agent-card__kicker">
+            <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} />
+            <span>{tab.actionCard.kicker}</span>
+          </div>
+          <h3 className="brix-agent-card__title">{tab.actionCard.title}</h3>
+          <div>
+            <motion.button
+              type="button"
+              className="brix-agent-pill"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => onNavigate?.(tab.actionCard.targetPage)}
+            >
+              <HugeiconsIcon icon={File01Icon} size={13} strokeWidth={1.9} />
+              <span>{tab.actionCard.cta}</span>
+            </motion.button>
+          </div>
+        </motion.article>
+
+        {/* 4. Site Logistics / Doc Card */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.985 }}
+          transition={BRIX_SPRING.snappy}
+          className="brix-agent-card brix-hcard"
+          onClick={() => onNavigate?.(tab.docCard.targetPage)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onNavigate?.(tab.docCard.targetPage);
+            }
+          }}
+        >
+          <div className="brix-agent-card__kicker">
+            <span className="brix-agent-dot brix-agent-dot--blue" />
+            <span>{tab.docCard.kicker}</span>
+          </div>
+          <h3 className="brix-agent-card__title">{tab.docCard.title}</h3>
+          <div className="brix-agent-doc-chip">
+            <span className="brix-agent-doc-chip__icon">
+              <HugeiconsIcon icon={Chart01Icon} size={14} strokeWidth={1.9} />
+            </span>
+            <div>
+              <strong>{tab.docCard.docTitle}</strong>
+              <span>{tab.docCard.docMeta}</span>
+            </div>
+          </div>
+        </motion.article>
+
+        {/* 5. Recommendations Horizontal Card */}
+        <motion.article variants={STAGGER_CARD} className="brix-agent-card brix-hcard brix-hcard--wide">
+          <div className="brix-agent-side-card__head">
+            <span>Recommendations</span>
+            <button type="button" className="brix-agent-link" onClick={() => onNavigate?.("vendor-logs")}>
+              View all
+            </button>
+          </div>
+          <div className="brix-hcard-list">
+            {[
+              { id: "r1", title: "Resolve Eaton v14 Slip (OFCI-EL-0001)", meta: "+15d on DFW 11.034", status: "critical", action: () => onNavigate?.("vendor-logs") },
+              { id: "r2", title: "Reroute Gate B Concrete Conflict", meta: "10:00 CST lift overlap", status: "at-risk", action: () => onNavigate?.("last-mile") },
+              { id: "r3", title: "Export PKG-204 Vertiv Award RTA", meta: "$210k under budget", status: "on-track", action: () => (onExportRta ? onExportRta() : onNavigate?.("procure")) }
+            ].map((rec) => (
+              <button key={rec.id} type="button" className="brix-hcard-row" onClick={rec.action}>
+                <div style={{ minWidth: 0 }}>
+                  <div className="brix-hcard-row__title">{rec.title}</div>
+                  <div className="brix-hcard-row__meta">{rec.meta}</div>
+                </div>
+                <span className={`brix-status brix-status--${rec.status}`}>{rec.status}</span>
+              </button>
+            ))}
+          </div>
+        </motion.article>
+
+        {/* 6. Priority Watchlist Horizontal Card */}
+        <motion.article variants={STAGGER_CARD} className="brix-agent-card brix-hcard brix-hcard--wide">
+          <div className="brix-agent-side-card__head">
+            <span>Priority Watchlist</span>
+            <button type="button" className="brix-agent-link" onClick={() => onNavigate?.("supply-chain")}>
+              Master Log →
+            </button>
+          </div>
+          <div className="brix-hcard-list">
+            {watchlist.map((item) => (
+              <button key={item.id} type="button" className="brix-hcard-row" onClick={() => onNavigate?.("supply-chain")}>
+                <div style={{ minWidth: 0 }}>
+                  <div className="brix-hcard-row__title">{item.code} · {item.name}</div>
+                  <div className="brix-hcard-row__meta">{item.vendor} · {item.project}</div>
+                </div>
+                <span className={`brix-status brix-status--${item.status}`}>{item.floatDays}d</span>
+              </button>
+            ))}
+          </div>
+        </motion.article>
+
+        {/* 7. Agent Knowledge Card */}
+        <motion.article variants={STAGGER_CARD} className="brix-agent-card brix-hcard">
+          <div className="brix-agent-side-card__head">
+            <span>Agent knowledge</span>
+            <button type="button" className="brix-agent-link" onClick={() => onNavigate?.("integrations")}>
+              Manage
+            </button>
+          </div>
+          <div className="brix-agent-knowledge-list">
+            {tab.knowledge.map((k) => (
+              <button
+                key={k.name}
                 type="button"
-                className="brix-agent-pill"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={() => onNavigate?.(tab.actionCard.targetPage)}
+                className="brix-agent-knowledge-row"
+                onClick={() => onNotify?.(`Queried live connector: ${k.name} (${k.count})`)}
               >
-                <HugeiconsIcon icon={File01Icon} size={13} strokeWidth={1.9} />
-                <span>{tab.actionCard.cta}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <span className="brix-agent-dot" style={{ background: k.color }} />
+                  <span>{k.name}</span>
+                </span>
+                <span className="brix-agent-knowledge-count">{k.count}</span>
+              </button>
+            ))}
+            <button type="button" className="brix-agent-more" onClick={() => onNavigate?.("engineering-lab")}>
+              14 Engineering Textbooks Indexed →
+            </button>
+          </div>
+        </motion.article>
+
+        {/* 8. Interactive Tasks Card */}
+        <motion.article variants={STAGGER_CARD} className="brix-agent-card brix-hcard">
+          <div className="brix-agent-side-card__head">
+            <span>Tasks</span>
+            <button type="button" className="brix-agent-link" onClick={() => setAddingTask((v) => !v)}>
+              <HugeiconsIcon icon={Add01Icon} size={12} strokeWidth={2.2} /> Add
+            </button>
+          </div>
+          {addingTask && (
+            <form onSubmit={handleAddTask} style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+              <input
+                type="text"
+                placeholder="New agent task..."
+                value={newTaskText}
+                onChange={(e) => setNewTaskText(e.target.value)}
+                style={{ flex: 1, minHeight: 30, padding: "0 10px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
+              />
+              <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" style={{ minHeight: 30, padding: "0 10px" }}>
+                Save
+              </button>
+            </form>
+          )}
+          <div className="brix-agent-task-list">
+            {tasks.map((tk) => (
+              <motion.button
+                key={tk.id}
+                type="button"
+                layout
+                whileTap={{ scale: 0.98 }}
+                className={`brix-agent-task-row ${tk.done ? "is-done" : ""}`}
+                onClick={() => toggleTask(tk.id)}
+              >
+                <span className={`brix-agent-check ${tk.done ? "is-done" : ""}`}>
+                  {tk.done && <HugeiconsIcon icon={Tick02Icon} size={10} strokeWidth={2.6} />}
+                </span>
+                <span>{tk.label}</span>
               </motion.button>
-            </div>
-          </motion.article>
-
-          {/* Bottom-Right Recently Updated Card with Embedded Doc Tile */}
-          <motion.article
-            variants={STAGGER_CARD}
-            whileHover={{ y: -4, scale: 1.01 }}
-            whileTap={{ scale: 0.985 }}
-            transition={BRIX_SPRING.snappy}
-            className="brix-agent-card"
-            onClick={() => onNavigate?.(tab.docCard.targetPage)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onNavigate?.(tab.docCard.targetPage);
-              }
-            }}
-          >
-            <div className="brix-agent-card__kicker">
-              <span className="brix-agent-dot brix-agent-dot--blue" />
-              <span>{tab.docCard.kicker}</span>
-            </div>
-            <h3 className="brix-agent-card__title">{tab.docCard.title}</h3>
-            <div className="brix-agent-doc-chip">
-              <span className="brix-agent-doc-chip__icon">
-                <HugeiconsIcon icon={Chart01Icon} size={14} strokeWidth={1.9} />
-              </span>
-              <div>
-                <strong>{tab.docCard.docTitle}</strong>
-                <span>{tab.docCard.docMeta}</span>
-              </div>
-            </div>
-          </motion.article>
-        </div>
-
-        {/* Right Column: Agent Knowledge + Interactive Tasks */}
-        <motion.aside variants={STAGGER_CARD} className="brix-agents-side">
-          <div className="brix-agent-side-card">
-            <div className="brix-agent-side-card__head">
-              <span>Agent knowledge</span>
-              <button type="button" className="brix-agent-link" onClick={() => onNavigate?.("integrations")}>
-                Manage
-              </button>
-            </div>
-            <div className="brix-agent-knowledge-list">
-              {tab.knowledge.map((k) => (
-                <button
-                  key={k.name}
-                  type="button"
-                  className="brix-agent-knowledge-row"
-                  onClick={() => onNotify?.(`Queried live connector: ${k.name} (${k.count})`)}
-                >
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                    <span className="brix-agent-dot" style={{ background: k.color }} />
-                    <span>{k.name}</span>
-                  </span>
-                  <span className="brix-agent-knowledge-count">{k.count}</span>
-                </button>
-              ))}
-              <button type="button" className="brix-agent-more" onClick={() => onNavigate?.("integrations")}>
-                + 5 more integrations
-              </button>
-            </div>
+            ))}
           </div>
-
-          <div className="brix-agent-side-card">
-            <div className="brix-agent-side-card__head">
-              <span>Tasks</span>
-              <button type="button" className="brix-agent-link" onClick={() => setAddingTask((v) => !v)}>
-                <HugeiconsIcon icon={Add01Icon} size={12} strokeWidth={2.2} /> Add
-              </button>
-            </div>
-            {addingTask && (
-              <form onSubmit={handleAddTask} style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-                <input
-                  type="text"
-                  placeholder="New agent task..."
-                  value={newTaskText}
-                  onChange={(e) => setNewTaskText(e.target.value)}
-                  style={{ flex: 1, minHeight: 28, padding: "0 9px", borderRadius: 7, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
-                />
-                <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" style={{ minHeight: 28, padding: "0 10px" }}>
-                  Save
-                </button>
-              </form>
-            )}
-            <div className="brix-agent-task-list">
-              {tasks.map((tk) => (
-                <motion.button
-                  key={tk.id}
-                  type="button"
-                  layout
-                  whileTap={{ scale: 0.98 }}
-                  className={`brix-agent-task-row ${tk.done ? "is-done" : ""}`}
-                  onClick={() => toggleTask(tk.id)}
-                >
-                  <span className={`brix-agent-check ${tk.done ? "is-done" : ""}`}>
-                    {tk.done && <HugeiconsIcon icon={Tick02Icon} size={10} strokeWidth={2.6} />}
-                  </span>
-                  <span>{tk.label}</span>
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        </motion.aside>
+        </motion.article>
       </motion.div>
       </AnimatePresence>
 
-      {/* Floating Bottom AI Composer with Electric-Lime Send Button */}
-      <form className="brix-agents-composer" onSubmit={handleSubmitPrompt}>
-        <input
-          type="text"
-          className="brix-agents-composer__input"
-          placeholder={tab.placeholder}
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          aria-label={tab.placeholder}
-        />
-        <div className="brix-agents-composer__bar">
+      {/* Fixed-Bottom Supply Chain Agent Chat Composer with BetterGov Bot Gradient Glow */}
+      <form className="brix-agents-composer brix-agents-composer--bot-gradient" onSubmit={handleSubmitPrompt}>
+        <div className="brix-agents-composer__row">
+          <motion.img
+            src="./ai/bot-idle.svg"
+            alt="Brix AI"
+            className="brix-agents-composer__bot"
+            animate={{ y: [0, -2, 0] }}
+            transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <input
+            type="text"
+            className="brix-agents-composer__input"
+            placeholder={tab.placeholder}
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            aria-label={tab.placeholder}
+          />
           <div className="brix-agents-composer__tools">
             <button type="button" className="brix-agents-tool-btn" onClick={() => onNavigate?.("knowledge")} aria-label="Attach knowledge">
-              <HugeiconsIcon icon={File01Icon} size={14} strokeWidth={1.8} />
+              <HugeiconsIcon icon={File01Icon} size={15} strokeWidth={1.8} />
             </button>
             <button type="button" className="brix-agents-tool-btn" onClick={() => onAskAi?.("Give me a spoken executive briefing for DFW 11.034.")} aria-label="Voice prompt">
-              <HugeiconsIcon icon={Mic01Icon} size={14} strokeWidth={1.8} />
+              <HugeiconsIcon icon={Mic01Icon} size={15} strokeWidth={1.8} />
             </button>
-            <button type="button" className="brix-agents-tool-btn" onClick={() => onAskAi?.(tab.hero.prompt)} aria-label="Run suggested prompt">
-              <HugeiconsIcon icon={SparklesIcon} size={14} strokeWidth={1.8} />
-            </button>
+            <motion.button
+              type="submit"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.92 }}
+              className="brix-agents-send brix-agents-send--bot-gradient"
+              aria-label="Send to agent"
+            >
+              <HugeiconsIcon icon={ArrowUp01Icon} size={16} strokeWidth={2.3} />
+            </motion.button>
           </div>
-          <button type="submit" className="brix-agents-send" aria-label="Send to agent">
-            <HugeiconsIcon icon={ArrowUp01Icon} size={14} strokeWidth={2.5} />
-          </button>
         </div>
       </form>
     </section>
