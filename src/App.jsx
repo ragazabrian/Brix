@@ -28,6 +28,7 @@ import {
   Search01Icon,
   SendIcon,
   Share01Icon,
+  SidebarLeft01Icon,
   SlidersHorizontalIcon,
   SparklesIcon,
   Sun01Icon,
@@ -49,19 +50,64 @@ import {
   VENDOR_LOG_CHANGES
 } from "./data/brixData.js";
 
-const NAV_ITEMS = [
-  { id: "home", label: "Home", icon: Home01Icon },
-  { id: "supply-chain", label: "Supply Chain (1,000)", icon: Layers01Icon },
-  { id: "sites", label: "Sites & Map", icon: Location01Icon },
-  { id: "last-mile", label: "Deliveries & Gates", icon: DeliveryTruck01Icon },
-  { id: "vendor-logs", label: "Vendor Logs", icon: File01Icon },
-  { id: "procure", label: "Procure", icon: Briefcase01Icon },
-  { id: "knowledge", label: "Lead Time & OCP Graph", icon: Database01Icon },
-  { id: "meetings", label: "Meetings", icon: Video01Icon },
-  { id: "analytics", label: "Analytics", icon: Chart01Icon },
-  { id: "runs", label: "Brix AI", icon: SparklesIcon },
-  { id: "integrations", label: "Connectors", icon: Plug01Icon }
+const NAV_GROUPS = [
+  {
+    id: "grp-home",
+    label: "Home",
+    icon: Home01Icon,
+    items: [
+      { id: "home", label: "Executive Overview" },
+      { id: "sites", label: "Sites & Campus Map", badge: "6" }
+    ]
+  },
+  {
+    id: "grp-supply",
+    label: "Supply Chain",
+    icon: Layers01Icon,
+    items: [
+      { id: "supply-chain", label: "Master P&D Log", badge: "1,000" },
+      { id: "vendor-logs", label: "Vendor Log Diffs", badge: "3" },
+      { id: "last-mile", label: "Last-Mile & Gates", badge: "3" }
+    ]
+  },
+  {
+    id: "grp-procure",
+    label: "Procure",
+    icon: Briefcase01Icon,
+    items: [
+      { id: "procure", label: "Bid Leveling Matrix" },
+      { id: "knowledge", label: "Lead Time & OCP Graph" }
+    ]
+  },
+  {
+    id: "grp-meetings",
+    label: "Meetings",
+    icon: Video01Icon,
+    items: [
+      { id: "meetings", label: "Live Notetaker & To-Dos" }
+    ]
+  },
+  {
+    id: "grp-analytics",
+    label: "Analytics",
+    icon: Chart01Icon,
+    items: [
+      { id: "analytics", label: "KPI Dashboards" }
+    ]
+  },
+  {
+    id: "grp-ai",
+    label: "Brix AI",
+    icon: SparklesIcon,
+    isMascot: true,
+    items: [
+      { id: "runs", label: "Autonomous Runs", badge: "2" },
+      { id: "integrations", label: "Connectors & Scopes", badge: "5" }
+    ]
+  }
 ];
+
+const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 const PAGE_SIZE = 25;
 
@@ -83,6 +129,7 @@ function StatusBadge({ status }) {
 
 export default function App() {
   const [page, setPage] = useState("home");
+  const [subnavOpen, setSubnavOpen] = useState(true);
   const [theme, setTheme] = useState(() => {
     try {
       const saved = localStorage.getItem("brix_theme");
@@ -308,12 +355,13 @@ export default function App() {
     notify("Action item filed to P&D Master Log");
   };
 
-  const currentPageTitle = NAV_ITEMS.find((n) => n.id === page)?.label || "Home";
+  const activeGroup = NAV_GROUPS.find((g) => g.items.some((i) => i.id === page)) || NAV_GROUPS[0];
+  const currentPageTitle = NAV_ITEMS.find((n) => n.id === page)?.label || "Executive Overview";
   const pendingDiffs = vendorChanges.filter((c) => c.status === "pending").length;
   const criticalCount = pdItems.filter((i) => i.status === "critical").length;
 
   return (
-    <div className="brix-shell">
+    <div className={`brix-shell ${subnavOpen ? "" : "is-subnav-collapsed"}`}>
       {/* Strictly Icon-Only Left Rail (Hugeicons, No Text Labels) */}
       <aside className="brix-rail" aria-label="Brix primary navigation">
         <a
@@ -323,29 +371,36 @@ export default function App() {
           onClick={(e) => {
             e.preventDefault();
             setPage("home");
+            setSubnavOpen(true);
           }}
         >
           <img src="./brix-logo.svg" alt="Brix" className="brix-brand__img" />
         </a>
 
         <nav className="brix-rail__nav">
-          {NAV_ITEMS.map(({ id, label, icon }) => (
-            <button
-              key={id}
-              type="button"
-              className={`brix-rail__btn ${page === id ? "is-active" : ""}`}
-              aria-label={label}
-              data-tooltip={label}
-              aria-current={page === id ? "page" : undefined}
-              onClick={() => setPage(id)}
-            >
-              {id === "runs" ? (
-                <img src="./ai/bot-idle.svg" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />
-              ) : (
-                <HugeiconsIcon icon={icon} size={20} strokeWidth={1.75} />
-              )}
-            </button>
-          ))}
+          {NAV_GROUPS.map((grp) => {
+            const isActive = activeGroup.id === grp.id;
+            return (
+              <button
+                key={grp.id}
+                type="button"
+                className={`brix-rail__btn ${isActive ? "is-active" : ""}`}
+                aria-label={grp.label}
+                data-tooltip={grp.label}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => {
+                  setSubnavOpen(true);
+                  if (!isActive) setPage(grp.items[0].id);
+                }}
+              >
+                {grp.isMascot ? (
+                  <img src="./ai/bot-idle.svg" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />
+                ) : (
+                  <HugeiconsIcon icon={grp.icon} size={20} strokeWidth={1.75} />
+                )}
+              </button>
+            );
+          })}
         </nav>
 
         <div className="brix-rail__foot">
@@ -369,6 +424,46 @@ export default function App() {
           </button>
         </div>
       </aside>
+
+      {/* Collapsible BetterGov-Style Sub-Navigation Panel */}
+      {subnavOpen && (
+        <aside className="brix-subnav" aria-label={`${activeGroup.label} sub-navigation`}>
+          <div className="brix-subnav__head">
+            <h2 className="brix-subnav__title">{activeGroup.label}</h2>
+            <button
+              type="button"
+              className="brix-subnav__collapse"
+              aria-label="Collapse sub-navigation"
+              title="Collapse sidebar"
+              onClick={() => setSubnavOpen(false)}
+            >
+              <HugeiconsIcon icon={SidebarLeft01Icon} size={17} strokeWidth={1.8} />
+            </button>
+          </div>
+          <div className="brix-subnav__list">
+            {activeGroup.items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`brix-subnav__item ${page === item.id ? "is-active" : ""}`}
+                onClick={() => setPage(item.id)}
+              >
+                <span>{item.label}</span>
+                {item.badge && <span className="brix-subnav__badge tabular">{item.badge}</span>}
+              </button>
+            ))}
+            {activeGroup.id === "grp-ai" && (
+              <button
+                type="button"
+                className="brix-subnav__item"
+                onClick={() => setAiOpen(true)}
+              >
+                <span>Open Brix AI Chat</span>
+              </button>
+            )}
+          </div>
+        </aside>
+      )}
 
       {/* Main Obsidian Floating Canvas */}
       <div className="brix-main">
