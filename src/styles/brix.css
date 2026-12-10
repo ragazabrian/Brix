@@ -10615,3 +10615,47 @@ svg.brix-infog-svg,
     padding: 8px 0 10px !important;
   }
 }
+
+
+/* ==========================================================================
+   Overview Horizontal Bento Grid: Strict Zero-Overlap Track Alignment
+   ========================================================================== */
+@media (min-width: 769px) {
+  .brix-agents-hscroll {
+    grid-auto-columns: 356px !important;
+  }
+
+  .brix-hcard,
+  .brix-hcard--wide,
+  .brix-hcard--tall,
+  .brix-widget--weather-lg {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .brix-hcard--tall,
+  .brix-widget--weather-lg {
+    grid-row: span 2 !important;
+  }
+
+  .brix-hcard--span2 {
+    grid-column: span 2 !important;
+    grid-row: span 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .brix-hcard--span2 > *,
+  .brix-hcard--span2 .brix-3d-stage {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    flex: 1 1 auto !important;
+  }
+}
