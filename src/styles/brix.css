@@ -8570,3 +8570,25 @@ tr.is-row-drop-target td {
   overflow-y: auto;
   padding: 8px 14px;
 }
+
+
+/* ==========================================================================
+   Flat Gallery Surfaces: Zero Drop Shadows on All Cards
+   ========================================================================== */
+.brix-card,
+.brix-card:hover,
+[data-theme="dark"] .brix-card,
+[data-theme="dark"] .brix-card:hover,
+.brix-agent-card,
+.brix-agent-card:hover,
+.brix-agent-side-card,
+.brix-hcard,
+.brix-hcard:hover,
+.brix-kpi,
+.brix-stat-tile,
+.brix-inner-row,
+.brix-ios27-weather,
+.brix-ios27-glass-card,
+.brix-channels-shell {
+  box-shadow: none !important;
+}
