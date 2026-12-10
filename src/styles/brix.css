@@ -4344,3 +4344,27 @@ select {
   left: 10px;
   z-index: 2;
 }
+
+/* Strict Single-Line Database Filter & Actions Toolbar */
+.brix-db-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.brix-db-toolbar-row::-webkit-scrollbar {
+  display: none;
+}
+
+.brix-db-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}

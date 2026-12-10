@@ -362,10 +362,10 @@ export default function EditableDatabase({
         </div>
       </div>
 
-      {/* Filters + Export + Column Controls */}
-      <div className="brix-3d-toolbar">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <div className="brix-select-wrap">
+      {/* Filters + Export + Column Controls (Strict Single-Line Toolbar) */}
+      <div className="brix-db-toolbar-row">
+        <div className="brix-db-toolbar-group">
+          <div className="brix-select-wrap" style={{ flexShrink: 0 }}>
             <select
               className="brix-project-select"
               aria-label="Filter by CSI discipline"
@@ -374,41 +374,45 @@ export default function EditableDatabase({
                 setDisciplineFilter(e.target.value);
                 setPdPage(1);
               }}
+              style={{ minHeight: 30, fontSize: 11.5, paddingLeft: 10, paddingRight: 28 }}
             >
               {disciplineCategories.map((cat) => (
                 <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
             <span className="brix-select-wrap__icon" aria-hidden="true">
-              <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2} />
+              <HugeiconsIcon icon={ArrowDown01Icon} size={14} strokeWidth={2} />
             </span>
           </div>
 
-          {["all", "critical", "at-risk", "on-track", "pending"].map((st) => (
-            <button
-              key={st}
-              type="button"
-              className={`brix-btn brix-btn--sm ${statusFilter === st ? "brix-btn--primary" : "brix-btn--ghost"}`}
-              onClick={() => {
-                setStatusFilter(st);
-                setPdPage(1);
-              }}
-            >
-              {st === "all" ? "All" : st === "at-risk" ? "At Risk" : st === "on-track" ? "On Track" : st[0].toUpperCase() + st.slice(1)}
-            </button>
-          ))}
+          <div className="brix-seg" style={{ flexShrink: 0 }}>
+            {["all", "critical", "at-risk", "on-track", "pending"].map((st) => (
+              <button
+                key={st}
+                type="button"
+                className={`brix-seg__btn ${statusFilter === st ? "is-active" : ""}`}
+                style={{ fontSize: 11.5, padding: "0 9px", minHeight: 26 }}
+                onClick={() => {
+                  setStatusFilter(st);
+                  setPdPage(1);
+                }}
+              >
+                {st === "all" ? "All" : st === "at-risk" ? "At Risk" : st === "on-track" ? "On Track" : st[0].toUpperCase() + st.slice(1)}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <div className="brix-db-toolbar-group">
           <select
             className="brix-project-select"
             aria-label="Group rows"
             value={groupBy}
             onChange={(e) => setGroupBy(e.target.value)}
-            style={{ minHeight: 32, paddingRight: 14, fontSize: 12 }}
+            style={{ minHeight: 30, paddingLeft: 10, paddingRight: 28, fontSize: 11.5, flexShrink: 0 }}
           >
             <option value="none">Group: None</option>
-            <option value="status">Group: Status (Monday)</option>
+            <option value="status">Group: Status</option>
             <option value="project">Group: Campus</option>
           </select>
           <select
@@ -416,7 +420,7 @@ export default function EditableDatabase({
             aria-label="Sort rows"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            style={{ minHeight: 32, paddingRight: 14, fontSize: 12 }}
+            style={{ minHeight: 30, paddingLeft: 10, paddingRight: 28, fontSize: 11.5, flexShrink: 0 }}
           >
             <option value="default">Sort: Default</option>
             <option value="float">Sort: Worst Float</option>
@@ -426,6 +430,7 @@ export default function EditableDatabase({
           <button
             type="button"
             className={`brix-btn brix-btn--sm ${automationsOpen ? "brix-btn--primary" : "brix-btn--ghost"}`}
+            style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
             onClick={() => setAutomationsOpen((v) => !v)}
           >
             Automations ({automations.filter((a) => a.enabled).length})
@@ -433,6 +438,7 @@ export default function EditableDatabase({
           <button
             type="button"
             className="brix-btn brix-btn--ghost brix-btn--sm"
+            style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
             onClick={() => setAddColOpen((v) => !v)}
           >
             + Add Column
@@ -440,6 +446,7 @@ export default function EditableDatabase({
           <button
             type="button"
             className="brix-btn brix-btn--ghost brix-btn--sm"
+            style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
             onClick={() => onExportCsv(selectedIds.size > 0 ? Array.from(selectedIds) : null)}
           >
             Export CSV ↓
