@@ -88,7 +88,7 @@ export default function InteractiveInfographics({ onInspectCampus, onAskAi, onNa
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       {/* ROW 1: Capital & Power Sankey Flow + Apple-Style Multi-Ring CxAlloy Gauge */}
-      <div className="brix-grid-2" style={{ alignItems: "stretch" }}>
+      <div className="brix-infog-grid">
         {/* 1. Interactive Capital & Power Flow Sankey */}
         <section className="brix-card">
           <div className="brix-card__head">
@@ -298,7 +298,7 @@ export default function InteractiveInfographics({ onInspectCampus, onAskAi, onNa
       </div>
 
       {/* ROW 2: MW Capacity vs. Readiness Bubble Matrix + OEM P50-P90 Lead-Time Dumbbell Chart */}
-      <div className="brix-grid-2" style={{ alignItems: "stretch" }}>
+      <div className="brix-infog-grid">
         {/* 3. Interactive MW Capacity vs. Readiness Bubble Scatter */}
         <section className="brix-card">
           <div className="brix-card__head">
