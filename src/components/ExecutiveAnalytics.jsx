@@ -1,4 +1,4 @@
-/* Brix Executive Analytics Suite · Apple / Google / Meta Telemetry Grade
+/* Brix Executive Analytics Suite · Brix Studio / Brix SSO / Meta Telemetry Grade
  * Interactive Multi-Series Crosshair Chart · OEM Leaderboard · 12-Week Delivery Heatmap · Cycle Waterfall
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
@@ -64,12 +64,12 @@ const TIMEFRAMES = {
 };
 
 const VENDOR_SCORECARD = [
-  { name: "Schneider Electric", spend: "$842M", otd: 97, lead: "26w", packages: 184, tone: "#22c55e" },
-  { name: "Vertiv Critical Power", spend: "$910M", otd: 95, lead: "34w", packages: 196, tone: "#296ef1" },
-  { name: "Trane Mission Critical", spend: "$760M", otd: 91, lead: "38w", packages: 158, tone: "#06b6d4" },
-  { name: "Eaton Power Systems", spend: "$1.04B", otd: 84, lead: "42w", packages: 214, tone: "#f59e0b" },
-  { name: "Caterpillar Power", spend: "$620M", otd: 88, lead: "52w", packages: 132, tone: "#6366f1" },
-  { name: "Mitsubishi Electric", spend: "$308M", otd: 89, lead: "39w", packages: 116, tone: "#8b5cf6" }
+  { name: "Helios Switchgear", spend: "$842M", otd: 97, lead: "26w", packages: 184, tone: "#22c55e" },
+  { name: "CryoCore Systems", spend: "$910M", otd: 95, lead: "34w", packages: 196, tone: "#296ef1" },
+  { name: "Aether Thermal", spend: "$760M", otd: 91, lead: "38w", packages: 158, tone: "#06b6d4" },
+  { name: "VoltaGrid Power", spend: "$1.04B", otd: 84, lead: "42w", packages: 214, tone: "#f59e0b" },
+  { name: "IronPeak Generation", spend: "$620M", otd: 88, lead: "52w", packages: 132, tone: "#6366f1" },
+  { name: "Kuroda Power", spend: "$308M", otd: 89, lead: "39w", packages: 116, tone: "#8b5cf6" }
 ];
 
 const FUNNEL_STAGES = [
@@ -159,7 +159,7 @@ export default function ExecutiveAnalytics({ onExportReport, onAskAi }) {
         </div>
       </div>
 
-      {/* 4 Apple / Google Executive KPI Cards */}
+      {/* 4 Brix Studio / Brix SSO Executive KPI Cards */}
       <div className="brix-grid-4">
         {[
           { label: "Committed Spend", val: series.spend, delta: series.spendDelta, positive: true },

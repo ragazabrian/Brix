@@ -36,7 +36,7 @@ const PRESET_QUERIES = [
   },
   {
     label: "Insert Sample Package",
-    sql: "INSERT INTO ofci_packages (code, campus_code, equipment, discipline, vendor, value_musd, float_days, status, need_by) VALUES ('OFCI-LC-0099', 'DFW 11.034', '2.0 MW GB200 Rear-Door Heat Exchanger', 'Liquid Cooling', 'Vertiv Critical Power', 9.4, 3, 'on-track', '2027-01-25');"
+    sql: "INSERT INTO ofci_packages (code, campus_code, equipment, discipline, vendor, value_musd, float_days, status, need_by) VALUES ('OFCI-LC-0099', 'DFW 11.034', '2.0 MW BX-200 Rear-Door Heat Exchanger', 'Liquid Cooling', 'CryoCore Systems', 9.4, 3, 'on-track', '2027-01-25');"
   },
   {
     label: "Create Custom Table",

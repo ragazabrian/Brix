@@ -29,7 +29,7 @@ const INITIAL_PO_LINES = [
     id: "cf-1",
     poNumber: "PO-2026-4410",
     sowRef: "SOW-DFW-014",
-    vendor: "Eaton Power Systems",
+    vendor: "VoltaGrid Power",
     equipment: "3.0 MW MV Switchgear Lineup",
     campus: "DFW 11.034",
     totalUsd: 14800000,
@@ -41,14 +41,14 @@ const INITIAL_PO_LINES = [
     cancelTerm: "15% restocking after copper fabrication · 14d notice",
     cashMonth: "2027-01",
     confirmed: true,
-    evidence: "Linked to OFCI-EL-0001 · Eaton Log v14 · Page 12 Clause 6.1"
+    evidence: "Linked to OFCI-EL-0001 · VoltaGrid Log v14 · Page 12 Clause 6.1"
   },
   {
     id: "cf-2",
     poNumber: "PO-2026-4418",
     sowRef: "SOW-DFW-019",
-    vendor: "Vertiv Critical Power",
-    equipment: "1.5 MW GB200 Liquid Cooling CDU",
+    vendor: "CryoCore Systems",
+    equipment: "1.5 MW BX-200 Liquid Cooling CDU",
     campus: "DFW 11.034",
     totalUsd: 11200000,
     event: "Site Delivery Gate B",
@@ -59,13 +59,13 @@ const INITIAL_PO_LINES = [
     cancelTerm: "10% prior to manifold assembly · 21d notice",
     cashMonth: "2027-02",
     confirmed: true,
-    evidence: "Linked to OFCI-LC-0003 · Vertiv Release Rev 4 · Page 8"
+    evidence: "Linked to OFCI-LC-0003 · CryoCore Release Rev 4 · Page 8"
   },
   {
     id: "cf-3",
     poNumber: "PO-2026-4429",
     sowRef: "SOW-IAD-008",
-    vendor: "Trane Mission Critical",
+    vendor: "Aether Thermal",
     equipment: "2,200T Adiabatic Centrifugal Chiller",
     campus: "IAD 08.112",
     totalUsd: 16400000,
@@ -77,13 +77,13 @@ const INITIAL_PO_LINES = [
     cancelTerm: "20% after compressor balancing · 30d notice",
     cashMonth: "2027-02",
     confirmed: false,
-    evidence: "Linked to OFCI-ME-0002 · Trane Schedule v11 · Page 19"
+    evidence: "Linked to OFCI-ME-0002 · Aether Schedule v11 · Page 19"
   },
   {
     id: "cf-4",
     poNumber: "PO-2026-4441",
     sowRef: "SOW-CMH-003",
-    vendor: "Caterpillar Power",
+    vendor: "IronPeak Generation",
     equipment: "3.25 MW Tier-4F Standby GenSet",
     campus: "CMH 05.019",
     totalUsd: 22500000,
@@ -95,7 +95,7 @@ const INITIAL_PO_LINES = [
     cancelTerm: "25% post-UL witness test · 30d notice",
     cashMonth: "2027-03",
     confirmed: false,
-    evidence: "Linked to OFCI-GN-0008 · CxAlloy L4 Gate · Page 27"
+    evidence: "Linked to OFCI-GN-0008 · Brix Commissioning L4 Gate · Page 27"
   },
   {
     id: "cf-5",
@@ -121,8 +121,8 @@ const INITIAL_PO_LINES = [
 const INITIAL_VENDOR_LOGS = [
   {
     id: "vl-1",
-    vendor: "Eaton Power Systems",
-    logName: "Eaton Master MV Switchgear Schedule v14",
+    vendor: "VoltaGrid Power",
+    logName: "VoltaGrid Master MV Switchgear Schedule v14",
     projects: ["DFW 11.034", "IAD 08.112"],
     columns: [
       { key: "Fab Lead Time (Wks)", policy: "Transfer Lead Time", mappedTo: "leadTimeWeeks", active: true },
@@ -134,8 +134,8 @@ const INITIAL_VENDOR_LOGS = [
   },
   {
     id: "vl-2",
-    vendor: "Vertiv Critical Power",
-    logName: "Vertiv Global CDU & UPS Allocation",
+    vendor: "CryoCore Systems",
+    logName: "CryoCore Global CDU & UPS Allocation",
     projects: ["DFW 11.034", "CMH 05.019", "PHX 03.008"],
     columns: [
       { key: "Standard Lead Time (Wks)", policy: "Transfer Lead Time", mappedTo: "leadTimeWeeks", active: true },
@@ -174,34 +174,34 @@ const BID_DEVIATIONS = [
   {
     id: "dev-1",
     severity: "critical",
-    vendor: "Eaton Power Systems",
+    vendor: "VoltaGrid Power",
     title: "Acoustic spec deviation: 85 dB quoted vs 75 dB RFP max",
     impact: "+$185,000 acoustic enclosure required",
-    citation: "Eaton Proposal PDF · Page 27 · Section 4.2.1",
+    citation: "VoltaGrid Proposal PDF · Page 27 · Section 4.2.1",
     quote: "Standard enclosure rated at 85 dBA @ 7m; 75 dBA attenuation requires optional sound-attenuated housing."
   },
   {
     id: "dev-2",
     severity: "critical",
-    vendor: "Trane Mission Critical",
+    vendor: "Aether Thermal",
     title: "Clearance mismatch: 7m service pull quoted vs 10ft bay envelope",
     impact: "Structural clash in Hall 4 Mechanical Yard",
-    citation: "Trane Submittal Rev 3 · Page 14 · Dimensional Table",
+    citation: "Aether Submittal Rev 3 · Page 14 · Dimensional Table",
     quote: "Tube pull clearance minimum 7.0 meters unobstructed on condenser end."
   },
   {
     id: "dev-3",
     severity: "at-risk",
-    vendor: "Schneider Electric",
+    vendor: "Helios Switchgear",
     title: "Un-bid field commissioning & relay testing excluded",
-    impact: "$420,000 hidden scope gap vs Vertiv turnkey bid",
-    citation: "Schneider Commercial Exclusions · Page 31 · Item 19",
+    impact: "$420,000 hidden scope gap vs CryoCore turnkey bid",
+    citation: "Helios Commercial Exclusions · Page 31 · Item 19",
     quote: "On-site NETA acceptance testing, relay coordination programming, and L3-L4 witness labor excluded."
   },
   {
     id: "dev-4",
     severity: "at-risk",
-    vendor: "Caterpillar Power",
+    vendor: "IronPeak Generation",
     title: "Boilerplate lead time conflicts with RFP milestone",
     impact: "54 weeks boilerplate vs 42 weeks agreed schedule",
     citation: "CAT Terms & Conditions · Page 9 · Clause 8.4",
@@ -210,11 +210,11 @@ const BID_DEVIATIONS = [
 ];
 
 const DATA_HEALTH_SOURCES = [
-  { id: "dh-1", source: "Procore Submittals", owner: "M. Reyes", cadence: "Every 4h", lastSync: "18m ago", status: "healthy", anomalies: 0 },
-  { id: "dh-2", source: "Primavera P6 Schedule", owner: "L. Chen", cadence: "Daily 06:00", lastSync: "3h ago", status: "healthy", anomalies: 0 },
-  { id: "dh-3", source: "Autodesk ACC / BIM", owner: "D. Patel", cadence: "Every 6h", lastSync: "19h ago", status: "stale", anomalies: 2 },
-  { id: "dh-4", source: "CxAlloy Commissioning", owner: "B. Ragaza", cadence: "Real-time", lastSync: "2m ago", status: "healthy", anomalies: 0 },
-  { id: "dh-5", source: "SAP Ariba / PeopleSoft POs", owner: "K. Morales", cadence: "Daily 02:00", lastSync: "29h ago", status: "stale", anomalies: 1 }
+  { id: "dh-1", source: "FieldCore Submittals", owner: "M. Reyes", cadence: "Every 4h", lastSync: "18m ago", status: "healthy", anomalies: 0 },
+  { id: "dh-2", source: "Chronos Schedule Schedule", owner: "L. Chen", cadence: "Daily 06:00", lastSync: "3h ago", status: "healthy", anomalies: 0 },
+  { id: "dh-3", source: "ModelSync BIM / BIM", owner: "D. Patel", cadence: "Every 6h", lastSync: "19h ago", status: "stale", anomalies: 2 },
+  { id: "dh-4", source: "Brix Commissioning Commissioning", owner: "B. Ragaza", cadence: "Real-time", lastSync: "2m ago", status: "healthy", anomalies: 0 },
+  { id: "dh-5", source: "LedgerFlow ERP / LedgerFlow POs", owner: "K. Morales", cadence: "Daily 02:00", lastSync: "29h ago", status: "stale", anomalies: 1 }
 ];
 
 const INITIAL_RELEASES = [
@@ -248,7 +248,7 @@ const INITIAL_RELEASES = [
     pod: "Last-Mile Delivery",
     bucket: "Coming Soon",
     title: "Warehouse Barcode Scanning & Auto Delivery Group Chats",
-    outcome: "Drivers and site logistics teams scan QR/barcodes at Gate B to trigger instant discrepancy threads and update CxAlloy delivery readiness."
+    outcome: "Drivers and site logistics teams scan QR/barcodes at Gate B to trigger instant discrepancy threads and update Brix Commissioning delivery readiness."
   }
 ];
 
@@ -550,7 +550,7 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
                 <button
                   type="button"
                   className="brix-btn brix-btn--ghost brix-btn--sm"
-                  onClick={() => onAskAi?.("Analyze our Q1 2027 cash flow forecast and flag any early cash alerts from Eaton v14 or Trane milestones.")}
+                  onClick={() => onAskAi?.("Analyze our Q1 2027 cash flow forecast and flag any early cash alerts from VoltaGrid v14 or Aether milestones.")}
                 >
                   <HugeiconsIcon icon={SparklesIcon} size={13} /> Ask Brix AI
                 </button>
@@ -576,7 +576,7 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
               )}
               <div className="brix-inner-row" style={{ justifyContent: "space-between", alignItems: "center" }}>
                 <div>
-                  <strong style={{ fontSize: 12.5 }}>Early Cash Alert · Eaton v14</strong>
+                  <strong style={{ fontSize: 12.5 }}>Early Cash Alert · VoltaGrid v14</strong>
                   <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>+15d busbar slip shifts $5.18M FAT milestone from Jan to Feb 2027.</div>
                 </div>
                 <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => onNavigate?.("supply-chain")}>

@@ -47,9 +47,9 @@ function formatBytes(bytes) {
 const INITIAL_VAULT_FILES = [
   { id: "vf-1", name: "DFW-11034-Hall3-Architectural-Rev14.ifc", size: 48200000, branch: "Architecture & BIM", phase: "Design", badge: "BIM / CAD", updated: "Today 09:12", preview: "IFC4 OpenBIM · 148 MW Dual-Hall Envelope · Level 1 & Level 2 Structural Grid" },
   { id: "vf-2", name: "DFW-Structural-Seismic-ZoneD.etabs", size: 19400000, branch: "Structural & MEP", phase: "Design", badge: "Eng Model", updated: "Today 08:45", preview: "IBC Seismic Design Category D braced steel frame analysis · Busway hanger loads" },
-  { id: "vf-3", name: "Master-OFCI-Schedule-Baseline-v14.xer", size: 4120000, branch: "Schedule & Controls (P6)", phase: "Prod", badge: "Schedule", updated: "Yesterday", preview: "Primavera P6 XER · 1,240 activities · Critical Path OFCI-EL-0001 (-15d float)" },
+  { id: "vf-3", name: "Master-OFCI-Schedule-Baseline-v14.xer", size: 4120000, branch: "Schedule & Controls (P6)", phase: "Prod", badge: "Schedule", updated: "Yesterday", preview: "Chronos Schedule XER · 1,240 activities · Critical Path OFCI-EL-0001 (-15d float)" },
   { id: "vf-4", name: "GateB-Site-Grading-LiDAR-Scan.e57", size: 128000000, branch: "Civil, Survey & LiDAR", phase: "Pre-Prod", badge: "GIS / Scan", updated: "Yesterday", preview: "E57 Point Cloud · 4.2mm tolerance · 60t mobile crane pad elevation verified" },
-  { id: "vf-5", name: "GB200-ColdAisle-Lighting-Render.glb", size: 14600000, branch: "Design & Pre-Prod", phase: "Pre-Prod", badge: "3D / Design", updated: "2d ago", preview: "glTF 2.0 PBR Assembly · 120 kW/rack liquid-cooled containment visualization" },
+  { id: "vf-5", name: "BX-200-ColdAisle-Lighting-Render.glb", size: 14600000, branch: "Design & Pre-Prod", phase: "Pre-Prod", badge: "3D / Design", updated: "2d ago", preview: "glTF 2.0 PBR Assembly · 120 kW/rack liquid-cooled containment visualization" },
   { id: "vf-6", name: "Hall4-Commissioning-Drone-Flythrough.mp4", size: 84500000, branch: "Post-Prod & Reality Capture", phase: "Post-Prod", badge: "Media", updated: "2d ago", preview: "4K 60fps post-production progress capture · Adiabatic chiller deck & substation" }
 ];
 
@@ -58,13 +58,13 @@ const INITIAL_DOCS = [
     id: "doc-1",
     title: "DFW 11.034 · Executive Energization & Commissioning Brief",
     updated: "Saved just now",
-    content: `# DFW 11.034 · Executive Energization Brief\n\n## 1. Critical Path Summary\n- **OFCI-EL-0001 (3.0 MW MV Switchgear):** Eaton Log v14 reported a +15d copper busbar sub-tier delay. Mitigation via Irving Hub staging is active.\n- **OFCI-LC-0003 (GB200 Liquid Cooling CDU):** 92% ready for CxAlloy L3 Functional Performance Testing at 68°F cold aisle.\n\n## 2. Architecture & Engineering Sign-Offs\n- [x] Structural PE stamp for Seismic Zone D busway anchorage\n- [x] Civil grading & Gate B crane pad compaction verified\n- [ ] Final Vertiv Critical Power PKG-204 Recommendation to Award ($210k under budget)\n\n## 3. Next Decisions Required\n1. Approve Vertiv PKG-204 award to recover 8 weeks of lead time.\n2. Shift Gate B concrete pour to Gate A (09:00 CST) to clear 60t mobile crane window.`
+    content: `# DFW 11.034 · Executive Energization Brief\n\n## 1. Critical Path Summary\n- **OFCI-EL-0001 (3.0 MW MV Switchgear):** VoltaGrid Log v14 reported a +15d copper busbar sub-tier delay. Mitigation via Irving Hub staging is active.\n- **OFCI-LC-0003 (BX-200 Liquid Cooling CDU):** 92% ready for Brix Commissioning L3 Functional Performance Testing at 68°F cold aisle.\n\n## 2. Architecture & Engineering Sign-Offs\n- [x] Structural PE stamp for Seismic Zone D busway anchorage\n- [x] Civil grading & Gate B crane pad compaction verified\n- [ ] Final CryoCore Systems PKG-204 Recommendation to Award ($210k under budget)\n\n## 3. Next Decisions Required\n1. Approve CryoCore PKG-204 award to recover 8 weeks of lead time.\n2. Shift Gate B concrete pour to Gate A (09:00 CST) to clear 60t mobile crane window.`
   },
   {
     id: "doc-2",
     title: "RFI-108 · Acoustic Attenuation & Seismic Anchorage Spec",
     updated: "Yesterday",
-    content: `# RFI-108 · Mechanical & Structural Coordination\n\n**Campus:** IAD 08.112 Ashburn Critical Core\n**Disciplines:** Mechanical, Structural, Acoustics\n\n## Technical Query\nConfirm IBC Seismic Design Category D anchorage bolt spacing for Trane 2,200T centrifugal chillers on Roof Deck Zone B.\n\n## Engineer of Record Response\nApproved per Rev C structural detail S-402 with 1.25-inch ASTM F1554 Grade 55 anchor rods.`
+    content: `# RFI-108 · Mechanical & Structural Coordination\n\n**Campus:** IAD 08.112 Ashburn Critical Core\n**Disciplines:** Mechanical, Structural, Acoustics\n\n## Technical Query\nConfirm IBC Seismic Design Category D anchorage bolt spacing for Aether 2,200T centrifugal chillers on Roof Deck Zone B.\n\n## Engineer of Record Response\nApproved per Rev C structural detail S-402 with 1.25-inch ASTM F1554 Grade 55 anchor rods.`
   }
 ];
 
@@ -73,7 +73,7 @@ const INITIAL_SHEET = {
   headers: ["Package Code", "Discipline", "Equipment Description", "Qty", "Unit Cost ($k)", "Total ($k)", "Status"],
   rows: [
     ["OFCI-EL-0001", "Electrical", "3.0 MW Medium Voltage Switchgear", "4", "1205", "=D1*E1", "Critical"],
-    ["OFCI-LC-0003", "Liquid Cooling", "1.5 MW GB200 Direct-to-Chip CDU", "8", "410", "=D2*E2", "On Track"],
+    ["OFCI-LC-0003", "Liquid Cooling", "1.5 MW BX-200 Direct-to-Chip CDU", "8", "410", "=D2*E2", "On Track"],
     ["OFCI-ME-0002", "Mechanical", "2,200T Adiabatic Centrifugal Chiller", "6", "685", "=D3*E3", "At Risk"],
     ["OFCI-EL-0004", "Electrical", "4000A Sandwich Copper Busway", "14", "118", "=D4*E4", "On Track"],
     ["OFCI-GN-0008", "Power Gen", "3.25 MW Tier-4F Standby Generator", "6", "940", "=D5*E5", "On Track"]
@@ -86,14 +86,14 @@ const INITIAL_SLIDES = [
     kicker: "BRIX HYPERSCALE DELIVERY · Q4 2026",
     title: "1.27 GW Portfolio Readiness & OFCI Acceleration",
     subtitle: "Unified architecture, structural, MEP, supply chain, and commissioning control across 6 US campuses.",
-    bullets: ["$5.35B committed OFCI capital · 94.2% on-schedule", "DFW 11.034 Phase 1 energization on track in 19 days", "Vertiv PKG-204 award saves $210k and 8 weeks of float"],
+    bullets: ["$5.35B committed OFCI capital · 94.2% on-schedule", "DFW 11.034 Phase 1 energization on track in 19 days", "CryoCore PKG-204 award saves $210k and 8 weeks of float"],
     theme: "obsidian"
   },
   {
     id: "sl-2",
     kicker: "ENGINEERING & BIM COORDINATION",
-    title: "Zero-Clash MEP Busway & GB200 Liquid Cooling",
-    subtitle: "OpenBIM IFC4 + CxAlloy L1-L5 telemetry linked directly to vendor factory logs.",
+    title: "Zero-Clash MEP Busway & BX-200 Liquid Cooling",
+    subtitle: "OpenBIM IFC4 + Brix Commissioning L1-L5 telemetry linked directly to vendor factory logs.",
     bullets: ["120 kW/rack cold aisle containment pressurized at 68°F", "Seismic Zone D structural bracing PE-stamped", "All 6 campuses live in interactive 3D WebGL Digital Twin"],
     theme: "cobalt"
   },
@@ -102,7 +102,7 @@ const INITIAL_SLIDES = [
     kicker: "EXECUTIVE DECISIONS REQUIRED",
     title: "Three Actions to Lock Q4 Energization",
     subtitle: "Immediate approvals for commercial, logistics, and OEM recovery.",
-    bullets: ["Sign PKG-204 Recommendation to Award (Vertiv 94/100)", "Reroute Gate B concrete pour to Gate A at 09:00 CST", "Approve Eaton Log v14 Irving Hub busbar expediting"],
+    bullets: ["Sign PKG-204 Recommendation to Award (CryoCore 94/100)", "Reroute Gate B concrete pour to Gate A at 09:00 CST", "Approve VoltaGrid Log v14 Irving Hub busbar expediting"],
     theme: "light"
   }
 ];
@@ -294,7 +294,7 @@ export default function BrixStudioDocs({ onNotify, onAskAi }) {
           <div>
             <h2 className="brix-card__title">Brix Studio · Universal AEC Import Vault, Docs, Sheets &amp; Slides</h2>
             <p className="brix-card__sub">
-              Import Revit, IFC, AutoCAD, ETABS, Navisworks, P6, LiDAR, Figma, 3D &amp; media files across Pre-Prod, Design, Prod, and Post-Prod, or author live Docs, Sheets, and Slides.
+              Import Brix BIM, IFC, AutoCAD, ETABS, Navisworks, P6, LiDAR, Brix Design, 3D &amp; media files across Pre-Prod, Design, Prod, and Post-Prod, or author live Docs, Sheets, and Slides.
             </p>
           </div>
           <div className="brix-seg">

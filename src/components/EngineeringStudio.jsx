@@ -25,7 +25,7 @@ const LAB_TABS = [
   { id: "evm", label: "CM, IE & LCCA" },
   { id: "traffic", label: "Traffic & Gate Flow" },
   { id: "digital", label: "Digital & PLC" },
-  { id: "bim", label: "BIM & Revit LOD" },
+  { id: "bim", label: "BIM & Brix BIM LOD" },
   { id: "corpus", label: "14-Book Corpus" }
 ];
 
@@ -99,7 +99,7 @@ export default function EngineeringStudio({ onAskAi, onNotify }) {
   const [digi, setDigi] = useState({ decimalValue: 4096, sensorA: true, sensorB: true, sensorC: false, unitReliability: 0.995 });
   const digiRes = useMemo(() => computeDigitalRedundancy(digi), [digi]);
 
-  // 8. BIM & Revit LOD state
+  // 8. BIM & Brix BIM LOD state
   const [bim, setBim] = useState({ itMw: 148, whiteSpaceSqFt: 220000, lodLevel: 400, mepClearanceMm: 32 });
   const bimRes = useMemo(() => computeBimCoordination(bim), [bim]);
 
@@ -125,7 +125,7 @@ export default function EngineeringStudio({ onAskAi, onNotify }) {
         <button
           type="button"
           className="brix-btn brix-btn--primary brix-btn--sm"
-          onClick={() => onAskAi?.("Explain the key 3-phase power factor and GB200 liquid cooling CDU Darcy-Weisbach formulas from our 14-book engineering corpus.")}
+          onClick={() => onAskAi?.("Explain the key 3-phase power factor and BX-200 liquid cooling CDU Darcy-Weisbach formulas from our 14-book engineering corpus.")}
         >
           <HugeiconsIcon icon={SparklesIcon} size={14} /> Ask Brix Engineering AI
         </button>
@@ -179,7 +179,7 @@ export default function EngineeringStudio({ onAskAi, onNotify }) {
         <div className="brix-card">
           <div className="brix-card__head">
             <div>
-              <h2 className="brix-card__title">GB200 Liquid Cooling CDU &amp; Darcy-Weisbach Pipe Head Loss</h2>
+              <h2 className="brix-card__title">BX-200 Liquid Cooling CDU &amp; Darcy-Weisbach Pipe Head Loss</h2>
               <p className="brix-card__sub">{fluidRes.citation}</p>
             </div>
           </div>
@@ -230,7 +230,7 @@ export default function EngineeringStudio({ onAskAi, onNotify }) {
         <div className="brix-card">
           <div className="brix-card__head">
             <div>
-              <h2 className="brix-card__title">Linear Elastic Fracture Mechanics (Weld &amp; Steel Inspection)</h2>
+              <h2 className="brix-card__title">Brix Sprints Elastic Fracture Mechanics (Weld &amp; Steel Inspection)</h2>
               <p className="brix-card__sub">{fracRes.citation}</p>
             </div>
           </div>
@@ -336,7 +336,7 @@ export default function EngineeringStudio({ onAskAi, onNotify }) {
         <div className="brix-card">
           <div className="brix-card__head">
             <div>
-              <h2 className="brix-card__title">Revit BIM Power Density &amp; LOD 400 Clash Validator</h2>
+              <h2 className="brix-card__title">Brix BIM BIM Power Density &amp; LOD 400 Clash Validator</h2>
               <p className="brix-card__sub">{bimRes.citation}</p>
             </div>
           </div>

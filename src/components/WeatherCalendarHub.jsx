@@ -1,4 +1,4 @@
-/* Brix Platform · iOS 27 Liquid Glass Weather (Live Open-Meteo API) & iOS 27 Calendar
+/* Brix Platform · Brix Atmospheric Liquid Glass Weather (Live Brix Weather Telemetry API) & Brix Atmospheric Calendar
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useMemo, useState } from "react";
@@ -37,9 +37,9 @@ const HOLIDAYS = [
 
 const INITIAL_EVENTS = [
   { id: "ev-1", date: "2026-12-11", time: "09:30", title: "Gate B 60t Crane Lift & Concrete Reroute", campus: "DFW 11.034", cat: "Logistics", color: "#ff3b30" },
-  { id: "ev-2", date: "2026-12-14", time: "14:00", title: "Vertiv PKG-204 RTA Executive Sign-Off", campus: "IAD 08.112", cat: "Procurement", color: "#296ef1" },
-  { id: "ev-3", date: "2026-12-17", time: "10:00", title: "Hall 3-4 GB200 Liquid Cooling L3 FPT", campus: "DFW 11.034", cat: "Commissioning", color: "#34c759" },
-  { id: "ev-4", date: "2026-12-21", time: "08:00", title: "Eaton Log v14 Irving Hub Busbar Arrival", campus: "DFW 11.034", cat: "OFCI Delivery", color: "#ff9500" },
+  { id: "ev-2", date: "2026-12-14", time: "14:00", title: "CryoCore PKG-204 RTA Executive Sign-Off", campus: "IAD 08.112", cat: "Procurement", color: "#296ef1" },
+  { id: "ev-3", date: "2026-12-17", time: "10:00", title: "Hall 3-4 BX-200 Liquid Cooling L3 FPT", campus: "DFW 11.034", cat: "Commissioning", color: "#34c759" },
+  { id: "ev-4", date: "2026-12-21", time: "08:00", title: "VoltaGrid Log v14 Irving Hub Busbar Arrival", campus: "DFW 11.034", cat: "OFCI Delivery", color: "#ff9500" },
   { id: "ev-5", date: "2026-12-28", time: "16:00", title: "Q4 Hyperscale Board Energization Review", campus: "All Campuses", cat: "Milestone", color: "#af52de" }
 ];
 
@@ -82,7 +82,7 @@ export default function WeatherCalendarHub({ onNotify }) {
     try { localStorage.setItem(CAL_KEY, JSON.stringify(events)); } catch { }
   }, [events]);
 
-  // Live Open-Meteo Free API (Zero Key)
+  // Live Brix Weather Telemetry Free API (Zero Key)
   useEffect(() => {
     let mounted = true;
     Promise.all(
@@ -187,7 +187,7 @@ export default function WeatherCalendarHub({ onNotify }) {
   }
 
   function exportIcs() {
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Brix OS//iOS 27 Calendar//EN"];
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Brix OS//Brix Atmospheric Calendar//EN"];
     events.forEach((ev) => {
       const dt = ev.date.replace(/-/g, "");
       lines.push("BEGIN:VEVENT", `UID:${ev.id}@brix.build`, `DTSTART;VALUE=DATE:${dt}`, `SUMMARY:[${ev.campus}] ${ev.title}`, "END:VEVENT");
@@ -200,7 +200,7 @@ export default function WeatherCalendarHub({ onNotify }) {
     a.download = "brix-ios27-calendar.ics";
     a.click();
     URL.revokeObjectURL(url);
-    onNotify?.("Exported Brix Calendar (.ics) for Apple Calendar & Outlook");
+    onNotify?.("Exported Brix Calendar (.ics) for Brix Calendar & Brix Mail");
   }
 
   const dayEvents = events.filter((e) => e.date === selectedDate);
@@ -208,7 +208,7 @@ export default function WeatherCalendarHub({ onNotify }) {
 
   return (
     <section className="brix-section-stack">
-      {/* ===================== 1. iOS 27 LIQUID GLASS WEATHER ===================== */}
+      {/* ===================== 1. Brix Atmospheric LIQUID GLASS WEATHER ===================== */}
       <div className={`brix-ios27-weather brix-ios27-weather--${activeCampus.sky}`}>
         {/* Campus Selector Glass Pills */}
         <div className="brix-ios27-weather__pills">
@@ -236,7 +236,7 @@ export default function WeatherCalendarHub({ onNotify }) {
           <div className="brix-ios27-weather__temp tabular">{activeW.tempF}°</div>
           <div className="brix-ios27-weather__cond">{activeW.cond}</div>
           <div className="brix-ios27-weather__hl tabular">
-            H:{activeW.highF}° &nbsp; L:{activeW.lowF}° · {activeW.live ? "Live Open-Meteo" : "Cached"}
+            H:{activeW.highF}° &nbsp; L:{activeW.lowF}° · {activeW.live ? "Live Brix Weather Telemetry" : "Cached"}
           </div>
         </div>
 
@@ -298,13 +298,13 @@ export default function WeatherCalendarHub({ onNotify }) {
         </div>
       </div>
 
-      {/* ===================== 2. iOS 27 CALENDAR & HOLIDAYS ===================== */}
+      {/* ===================== 2. Brix Atmospheric CALENDAR & HOLIDAYS ===================== */}
       <div className="brix-ios27-cal-grid">
         <div className="brix-card brix-ios27-cal">
           <div className="brix-ios27-cal__head">
             <div>
               <h2 className="brix-card__title" style={{ fontSize: 22 }}>{monthLabel}</h2>
-              <p className="brix-card__sub">iOS 27 Ops Calendar · Milestones, Gate Windows &amp; Holidays</p>
+              <p className="brix-card__sub">Brix Atmospheric Ops Calendar · Milestones, Gate Windows &amp; Holidays</p>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => { setViewYear(2026); setViewMonth(11); setSelectedDate("2026-12-11"); }}>

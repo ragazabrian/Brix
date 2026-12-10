@@ -29,7 +29,7 @@ import { sanitizeText } from "../services/security.js";
 const INFO_MODALS = {
   overview: {
     title: "Brix Platform Overview",
-    body: "Brix is an AI-native construction supply chain, OFCI procurement, and mission-critical data center delivery operating system. Connect Procore, Primavera P6, BIM/IFC models, and OEM production logs into one autonomous workspace.",
+    body: "Brix is an AI-native construction supply chain, OFCI procurement, and mission-critical data center delivery operating system. Connect FieldCore, Chronos Schedule, BIM/IFC models, and OEM production logs into one autonomous workspace.",
     bullets: [
       "Real-time 3D Digital Twin with interactive CAD explode and interior hall walk-through",
       "Autonomous RFP builder, bid leveling matrix, and Recommendation to Award export",
@@ -49,8 +49,8 @@ const INFO_MODALS = {
     title: "Frequently Asked Questions",
     body: "Quick answers for project executives, general contractors, and hyperscale owner teams onboarding onto Brix.",
     bullets: [
-      "How do I sign in? Use Google One-Tap above or enter your corporate work email for instant workspace access.",
-      "Can I connect existing Procore & P6 data? Yes, native read/write connectors sync schedules and submittals automatically.",
+      "How do I sign in? Use Brix Single Sign-On above or enter your corporate work email for instant workspace access.",
+      "Can I connect existing FieldCore & P6 data? Yes, native read/write connectors sync schedules and submittals automatically.",
       "Does Brix support dark and light studio modes? Yes, switch anytime from the top corner or inside workspace preferences."
     ]
   }
@@ -216,7 +216,7 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
             <p className="brix-login-sub">Your AI agent for work</p>
             <div className="brix-login-eyebrow">Sign in</div>
 
-            {/* Google One-Tap Account Pill */}
+            {/* Brix Single Sign-On Account Pill */}
             <div className="brix-login-google-wrap">
               <button
                 type="button"
@@ -235,7 +235,7 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
                       role="button"
                       tabIndex={0}
                       className="brix-login-acct-caret"
-                      aria-label="Switch Google account"
+                      aria-label="Switch Brix SSO account"
                       onClick={(e) => {
                         e.stopPropagation();
                         setAccountMenuOpen((o) => !o);
@@ -402,7 +402,7 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
           </AnimatePresence>
         </section>
 
-        {/* Right Real-DOM macOS Studio Window Preview (Zero Blurry AI Raster Text) */}
+        {/* Right Real-DOM Brix Desktop Studio Window Preview (Zero Blurry AI Raster Text) */}
         <section className="brix-login-right" aria-label="Brix OS Live Preview">
           <motion.div
             className="brix-login-showcase brix-login-showcase--studio"
@@ -411,7 +411,7 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
             transition={{ ...BRIX_SPRING.gentle, delay: 0.08 }}
           >
             <div className="brix-studio-frame">
-              {/* macOS Window Titlebar */}
+              {/* Brix Desktop Window Titlebar */}
               <div className="brix-studio-frame__bar">
                 <div className="brix-login-dots">
                   <span className="dot-r" />
@@ -436,7 +436,7 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
                     <small>94.2% On-Schedule</small>
                   </div>
                   <div className="brix-studio-kpi">
-                    <span>CxAlloy L1-L5</span>
+                    <span>Brix Commissioning L1-L5</span>
                     <strong className="tabular">78.4%</strong>
                     <small>Hall 3-4 L3 Active</small>
                   </div>
@@ -451,14 +451,14 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
                         <strong>OFCI-EL-0001 · 4000A MV Switchgear</strong>
                         <span className="brix-studio-tag brix-studio-tag--crit">+15d Slip</span>
                       </div>
-                      <p>Eaton Greenwood v14 log detected copper busbar delay impacting DFW 11.034 Hall 2 energization.</p>
+                      <p>VoltaGrid Greenwood v14 log detected copper busbar delay impacting DFW 11.034 Hall 2 energization.</p>
                     </div>
                   </div>
 
                   <div className="brix-studio-row">
                     <div>
                       <div className="brix-studio-row__top">
-                        <strong>OFCI-LC-0003 · GB200 Liquid Cooling CDU</strong>
+                        <strong>OFCI-LC-0003 · BX-200 Liquid Cooling CDU</strong>
                         <span className="brix-studio-tag brix-studio-tag--ok">92% Ready</span>
                       </div>
                       <p>120 kW/rack cold aisle manifold pressure-tested · Ready for L3 Functional Performance Testing.</p>
@@ -468,7 +468,7 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
                   <div className="brix-studio-row">
                     <div>
                       <div className="brix-studio-row__top">
-                        <strong>PKG-204 · Vertiv Critical Power Award</strong>
+                        <strong>PKG-204 · CryoCore Systems Award</strong>
                         <span className="brix-studio-tag brix-studio-tag--blue">$210k Under</span>
                       </div>
                       <p>Leveled across 4 OEM bids · 8 weeks faster lead time than alternate · RTA ready for signature.</p>
@@ -478,11 +478,11 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
 
                 <div className="brix-studio-footer">
                   <span>Connected:</span>
-                  <span className="brix-studio-conn">Procore</span>
-                  <span className="brix-studio-conn">Primavera P6</span>
-                  <span className="brix-studio-conn">Autodesk ACC</span>
-                  <span className="brix-studio-conn">CxAlloy</span>
-                  <span className="brix-studio-conn">SAP Ariba</span>
+                  <span className="brix-studio-conn">FieldCore</span>
+                  <span className="brix-studio-conn">Chronos Schedule</span>
+                  <span className="brix-studio-conn">ModelSync BIM</span>
+                  <span className="brix-studio-conn">Brix Commissioning</span>
+                  <span className="brix-studio-conn">LedgerFlow ERP</span>
                 </div>
               </div>
             </div>

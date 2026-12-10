@@ -30,9 +30,9 @@ const INITIAL_THREADS = [
     unread: 2,
     muted: false,
     messages: [
-      { id: "m1", from: "M. Reyes", mine: false, time: "09:12", text: "Eaton Greenwood just uploaded Log v14. Busbar sub-tier delay is +15d unless we stage at Irving Hub.", reactions: ["⚠️"] },
-      { id: "m2", from: "D. Patel", mine: false, time: "09:15", text: "Hall 3-4 GB200 liquid cooling manifolds passed pressure test at 150 PSI. Ready for L3.", reactions: ["✅", "🔥"] },
-      { id: "m3", from: "Brian", mine: true, time: "09:18", text: "Approved Irving Hub staging. Send me the Vertiv PKG-204 RTA link via Transfer so I can sign.", seen: true, reactions: ["👍"] }
+      { id: "m1", from: "M. Reyes", mine: false, time: "09:12", text: "VoltaGrid Greenwood just uploaded Log v14. Busbar sub-tier delay is +15d unless we stage at Irving Hub.", reactions: ["⚠️"] },
+      { id: "m2", from: "D. Patel", mine: false, time: "09:15", text: "Hall 3-4 BX-200 liquid cooling manifolds passed pressure test at 150 PSI. Ready for L3.", reactions: ["✅", "🔥"] },
+      { id: "m3", from: "Brian", mine: true, time: "09:18", text: "Approved Irving Hub staging. Send me the CryoCore PKG-204 RTA link via Transfer so I can sign.", seen: true, reactions: ["👍"] }
     ]
   },
   {
@@ -43,7 +43,7 @@ const INITIAL_THREADS = [
     unread: 1,
     muted: false,
     messages: [
-      { id: "m4", from: "M. Reyes", mine: false, time: "08:50", text: "PKG-204 bid leveling is locked. Vertiv leads at 94/100 ($210k under Eaton and 8 weeks faster).", reactions: [] }
+      { id: "m4", from: "M. Reyes", mine: false, time: "08:50", text: "PKG-204 bid leveling is locked. CryoCore leads at 94/100 ($210k under VoltaGrid and 8 weeks faster).", reactions: [] }
     ]
   },
   {
@@ -65,7 +65,7 @@ const INITIAL_THREADS = [
     unread: 0,
     muted: false,
     messages: [
-      { id: "m6", from: "L. Chen", mine: false, time: "Yesterday", text: "345kV substation energization checklist is 94% signed in CxAlloy.", reactions: ["👍"] }
+      { id: "m6", from: "L. Chen", mine: false, time: "Yesterday", text: "345kV substation energization checklist is 94% signed in Brix Commissioning.", reactions: ["👍"] }
     ]
   }
 ];
@@ -73,7 +73,7 @@ const INITIAL_THREADS = [
 const INITIAL_TRANSFERS = [
   {
     id: "tr-1",
-    title: "PKG-204 Vertiv Switchgear RTA & Bid Matrix.pdf",
+    title: "PKG-204 CryoCore Switchgear RTA & Bid Matrix.pdf",
     size: "14.8 MB",
     expiry: "7 Days",
     passcode: true,
@@ -104,10 +104,10 @@ const INITIAL_TRANSFERS = [
 ];
 
 const INITIAL_ALERTS = [
-  { id: "al-1", sev: "critical", cat: "Schedule", title: "OFCI-EL-0001 MV Switchgear +15d Slip (Eaton Log v14)", campus: "DFW 11.034", time: "4m ago", ack: false },
+  { id: "al-1", sev: "critical", cat: "Schedule", title: "OFCI-EL-0001 MV Switchgear +15d Slip (VoltaGrid Log v14)", campus: "DFW 11.034", time: "4m ago", ack: false },
   { id: "al-2", sev: "warning", cat: "Logistics", title: "Gate B 10:00 CST Concrete Pour Overlaps 60t Crane Lift", campus: "DFW 11.034", time: "14m ago", ack: false },
-  { id: "al-3", sev: "warning", cat: "Commercial", title: "Eaton Clause 11.2 Warranty Exception Flagged (+18m risk)", campus: "IAD 08.112", time: "32m ago", ack: false },
-  { id: "al-4", sev: "info", cat: "Commissioning", title: "GB200 Cold Aisle CDU Pressure Test Passed (150 PSI)", campus: "DFW 11.034", time: "1h ago", ack: true },
+  { id: "al-3", sev: "warning", cat: "Commercial", title: "VoltaGrid Clause 11.2 Warranty Exception Flagged (+18m risk)", campus: "IAD 08.112", time: "32m ago", ack: false },
+  { id: "al-4", sev: "info", cat: "Commissioning", title: "BX-200 Cold Aisle CDU Pressure Test Passed (150 PSI)", campus: "DFW 11.034", time: "1h ago", ack: true },
   { id: "al-5", sev: "critical", cat: "Safety", title: "Crane Swing Radius Proximity Alert Cleared at Hall 4", campus: "CMH 05.019", time: "2h ago", ack: true }
 ];
 
@@ -133,7 +133,7 @@ export default function BrixCommunicationsHub({ onNotify }) {
   const [typingThreadId, setTypingThreadId] = useState("");
   const msgEndRef = useRef(null);
 
-  // Secure Transfer state (DocSend + WeTransfer style)
+  // Secure Transfer state (Brix Share + Brix Transfer style)
   const [transfers, setTransfers] = useState(() => saved.transfers || INITIAL_TRANSFERS);
   const [trTitle, setTrTitle] = useState("");
   const [trSize, setTrSize] = useState("42.0 MB");
@@ -299,7 +299,7 @@ export default function BrixCommunicationsHub({ onNotify }) {
           <div>
             <h2 className="brix-card__title">Brix Comms, Secure Transfer, Alerts &amp; Native Apps</h2>
             <p className="brix-card__sub">
-              Real-time team Messenger, tracked link &amp; large-file Transfer, live incident Alerts, and installable iOS, Android, macOS, and Windows apps.
+              Real-time team Messenger, tracked link &amp; large-file Transfer, live incident Alerts, and installable iOS, Android, Brix Desktop, and Windows apps.
             </p>
           </div>
           <div className="brix-seg">
@@ -665,7 +665,7 @@ export default function BrixCommunicationsHub({ onNotify }) {
 
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <strong style={{ fontSize: 14 }}>Notification Routing Channels</strong>
-                <BrixSwitch label="Desktop & Browser Push" description="Instant macOS / Windows native banner notifications" checked={channels.browserPush} onChange={(v) => setChannels((p) => ({ ...p, browserPush: v }))} />
+                <BrixSwitch label="Desktop & Browser Push" description="Instant Brix Desktop / Windows native banner notifications" checked={channels.browserPush} onChange={(v) => setChannels((p) => ({ ...p, browserPush: v }))} />
                 <BrixSwitch label="iOS & Android Mobile Push" description="Real-time lock-screen alerts for Gate B & critical float" checked={channels.mobilePush} onChange={(v) => setChannels((p) => ({ ...p, mobilePush: v }))} />
                 <BrixSwitch label="SMS Critical Escalation" description="Auto-page Project Directors on >10d OEM slip" checked={channels.smsCritical} onChange={(v) => setChannels((p) => ({ ...p, smsCritical: v }))} />
                 <BrixSwitch label="Daily 07:00 Executive Digest" description="Morning briefing email across all 6 campuses" checked={channels.emailDigest} onChange={(v) => setChannels((p) => ({ ...p, emailDigest: v }))} />
@@ -674,7 +674,7 @@ export default function BrixCommunicationsHub({ onNotify }) {
           </div>
         )}
 
-        {/* ===================== 4. NATIVE iOS, ANDROID, macOS & WINDOWS INSTALL HUB ===================== */}
+        {/* ===================== 4. NATIVE iOS, ANDROID, Brix Desktop & WINDOWS INSTALL HUB ===================== */}
         {tab === "apps" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div className="brix-inner-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 14, padding: 18 }}>
@@ -696,7 +696,7 @@ export default function BrixCommunicationsHub({ onNotify }) {
               {[
                 { os: "iOS (iPhone & iPad)", ver: "iOS 17+ · Standalone App", steps: "Scan the QR code in Safari -> tap Share -> 'Add to Home Screen' for full-screen native app with Face ID session & haptic UI." },
                 { os: "Android (Phone & Tablet)", ver: "Android 12+ · Chrome TWA / PWA", steps: "Scan the QR code in Chrome -> tap 'Install App' to add Brix OS to your app drawer with push notifications." },
-                { os: "macOS (Apple Silicon & Intel)", ver: "macOS Sonoma / Sequoia", steps: "Click 'Install App Now' in Chrome/Edge or Safari -> File -> 'Add to Dock' for a dedicated macOS Dock app with ⌘K support." },
+                { os: "Brix Desktop (Brix Studio Silicon & Intel)", ver: "Brix Desktop Sonoma / Sequoia", steps: "Click 'Install App Now' in Chrome/Edge or Safari -> File -> 'Add to Dock' for a dedicated Brix Desktop Dock app with ⌘K support." },
                 { os: "Windows 11 / 10 Desktop", ver: "x64 & ARM64 Desktop App", steps: "Click 'Install App Now' in Edge or Chrome to pin Brix OS directly to your Windows Taskbar and Start Menu." }
               ].map((p) => (
                 <article key={p.os} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8, padding: 16 }}>

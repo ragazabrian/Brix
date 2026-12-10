@@ -1,4 +1,4 @@
-/* Brix Editable CRM & Supply Chain Database (Notion + Monday.com + Asana + Google Sheets)
+/* Brix Editable CRM & Supply Chain Database (Brix Docs + Brix Boards + Brix Tasks + Brix Sheets)
  * Inline Cell Editing · Keyboard Nav · Drag-and-Drop Kanban · Gantt Timeline · Custom Columns · Templates
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
@@ -33,10 +33,10 @@ const BUILTIN_TEMPLATES = [
       { key: "priority", label: "Priority", type: "text" }
     ],
     rows: [
-      { name: "13.8kV Main-Tie-Main Switchgear Lineup", spec: "4000A · 65kAIC · Arc-Resistant", vendor: "Eaton Power Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "critical", needBy: "2027-01-18", floatDays: -9, valueNum: 2850000, owner: "B. Ragaza", fatStatus: "Scheduled Dec 18", priority: "P0 · Blocker" },
-      { name: "3.0 MW Lithium-Ion UPS Module B", spec: "480V · UL 1778 · Seismic D", vendor: "Vertiv Critical Power", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "at-risk", needBy: "2027-02-02", floatDays: -3, valueNum: 1940000, owner: "M. Reyes", fatStatus: "Pending Witness", priority: "P1 · High" },
-      { name: "4000A Sandwich Copper Busway Run", spec: "IP54 · Plug-In Tap Boxes", vendor: "Schneider Electric", project: "IAD 08.112", category: "Electrical · Medium Voltage", status: "on-track", needBy: "2027-02-14", floatDays: 6, valueNum: 890000, owner: "L. Chen", fatStatus: "Passed", priority: "P2 · Normal" },
-      { name: "345kV Step-Down Power Transformer", spec: "120 MVA · ONAN/ONAF", vendor: "Hitachi Energy", project: "CMH 05.019", category: "Electrical · Medium Voltage", status: "pending", needBy: "2027-03-10", floatDays: 12, valueNum: 4120000, owner: "B. Ragaza", fatStatus: "In Fabrication", priority: "P1 · High" }
+      { name: "13.8kV Main-Tie-Main Switchgear Lineup", spec: "4000A · 65kAIC · Arc-Resistant", vendor: "VoltaGrid Power", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "critical", needBy: "2027-01-18", floatDays: -9, valueNum: 2850000, owner: "B. Ragaza", fatStatus: "Scheduled Dec 18", priority: "P0 · Blocker" },
+      { name: "3.0 MW Lithium-Ion UPS Module B", spec: "480V · UL 1778 · Seismic D", vendor: "CryoCore Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "at-risk", needBy: "2027-02-02", floatDays: -3, valueNum: 1940000, owner: "M. Reyes", fatStatus: "Pending Witness", priority: "P1 · High" },
+      { name: "4000A Sandwich Copper Busway Run", spec: "IP54 · Plug-In Tap Boxes", vendor: "Helios Switchgear", project: "IAD 08.112", category: "Electrical · Medium Voltage", status: "on-track", needBy: "2027-02-14", floatDays: 6, valueNum: 890000, owner: "L. Chen", fatStatus: "Passed", priority: "P2 · Normal" },
+      { name: "345kV Step-Down Power Transformer", spec: "120 MVA · ONAN/ONAF", vendor: "Aurelia Grid", project: "CMH 05.019", category: "Electrical · Medium Voltage", status: "pending", needBy: "2027-03-10", floatDays: 12, valueNum: 4120000, owner: "B. Ragaza", fatStatus: "In Fabrication", priority: "P1 · High" }
     ]
   },
   {
@@ -44,15 +44,15 @@ const BUILTIN_TEMPLATES = [
     name: "Vendor CRM & Bid Pipeline",
     category: "CRM / Procurement",
     view: "board",
-    desc: "Monday/Asana-style OEM deal board with Deal Stage, Primary Contact, and Bid Delta columns.",
+    desc: "Monday/Brix Tasks-style OEM deal board with Deal Stage, Primary Contact, and Bid Delta columns.",
     columns: [
       { key: "dealStage", label: "CRM Stage", type: "text" },
       { key: "contact", label: "OEM Contact", type: "text" }
     ],
     rows: [
-      { name: "PKG-310 · Liquid Cooling CDU Framework", spec: "1.5 MW ORv3 · 24 Units", vendor: "Vertiv Critical Power", project: "DFW 11.034", category: "Mechanical · Cooling", status: "on-track", needBy: "2027-02-20", floatDays: 8, valueNum: 6400000, owner: "B. Ragaza", dealStage: "BAFO Ready", contact: "S. Morales (VP)" },
-      { name: "PKG-311 · Tier-4F Backup Generation", spec: "8x 3.25 MW · Acoustic Enc.", vendor: "Caterpillar Power", project: "IAD 08.112", category: "Generation · Standby", status: "at-risk", needBy: "2027-03-04", floatDays: -4, valueNum: 9200000, owner: "D. Patel", dealStage: "Redlining", contact: "R. Alvarez" },
-      { name: "PKG-312 · Prefab Electrical Skids", spec: "6x E-House · Factory Tested", vendor: "Schneider Electric", project: "CMH 05.019", category: "Electrical · Medium Voltage", status: "pending", needBy: "2027-03-22", floatDays: 5, valueNum: 5150000, owner: "M. Reyes", dealStage: "RFP Issued", contact: "K. Tanaka" }
+      { name: "PKG-310 · Liquid Cooling CDU Framework", spec: "1.5 MW ORv3 · 24 Units", vendor: "CryoCore Systems", project: "DFW 11.034", category: "Mechanical · Cooling", status: "on-track", needBy: "2027-02-20", floatDays: 8, valueNum: 6400000, owner: "B. Ragaza", dealStage: "BAFO Ready", contact: "S. Morales (VP)" },
+      { name: "PKG-311 · Tier-4F Backup Generation", spec: "8x 3.25 MW · Acoustic Enc.", vendor: "IronPeak Generation", project: "IAD 08.112", category: "Generation · Standby", status: "at-risk", needBy: "2027-03-04", floatDays: -4, valueNum: 9200000, owner: "D. Patel", dealStage: "Redlining", contact: "R. Alvarez" },
+      { name: "PKG-312 · Prefab Electrical Skids", spec: "6x E-House · Factory Tested", vendor: "Helios Switchgear", project: "CMH 05.019", category: "Electrical · Medium Voltage", status: "pending", needBy: "2027-03-22", floatDays: 5, valueNum: 5150000, owner: "M. Reyes", dealStage: "RFP Issued", contact: "K. Tanaka" }
     ]
   },
   {
@@ -66,9 +66,9 @@ const BUILTIN_TEMPLATES = [
       { key: "craneRig", label: "Crane / Rigging", type: "text" }
     ],
     rows: [
-      { name: "Heavy Haul · Chiller Deck Lift #1", spec: "2,200T Centrifugal · 48,000 lbs", vendor: "Trane Mission Critical", project: "DFW 11.034", category: "Mechanical · Cooling", status: "at-risk", needBy: "2026-12-22", floatDays: -2, valueNum: 1680000, owner: "Site Ops", gateSlot: "Gate A · 09:00", craneRig: "200T All-Terrain" },
-      { name: "Heavy Haul · MV Switchgear Rigging", spec: "4 Crates · Air-Ride Flatbed", vendor: "Eaton Power Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "critical", needBy: "2026-12-29", floatDays: -11, valueNum: 2100000, owner: "Site Ops", gateSlot: "Gate B · Reroute", craneRig: "60T Mobile Crane" },
-      { name: "Busway Staging · Hall 4 Level 2", spec: "14 Crates · Forklift Unload", vendor: "Schneider Electric", project: "PHX 03.008", category: "Electrical · Medium Voltage", status: "on-track", needBy: "2027-01-05", floatDays: 5, valueNum: 740000, owner: "M. Reyes", gateSlot: "Gate North · 07:30", craneRig: "15k Telehandler" }
+      { name: "Heavy Haul · Chiller Deck Lift #1", spec: "2,200T Centrifugal · 48,000 lbs", vendor: "Aether Thermal", project: "DFW 11.034", category: "Mechanical · Cooling", status: "at-risk", needBy: "2026-12-22", floatDays: -2, valueNum: 1680000, owner: "Site Ops", gateSlot: "Gate A · 09:00", craneRig: "200T All-Terrain" },
+      { name: "Heavy Haul · MV Switchgear Rigging", spec: "4 Crates · Air-Ride Flatbed", vendor: "VoltaGrid Power", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "critical", needBy: "2026-12-29", floatDays: -11, valueNum: 2100000, owner: "Site Ops", gateSlot: "Gate B · Reroute", craneRig: "60T Mobile Crane" },
+      { name: "Busway Staging · Hall 4 Level 2", spec: "14 Crates · Forklift Unload", vendor: "Helios Switchgear", project: "PHX 03.008", category: "Electrical · Medium Voltage", status: "on-track", needBy: "2027-01-05", floatDays: 5, valueNum: 740000, owner: "M. Reyes", gateSlot: "Gate North · 07:30", craneRig: "15k Telehandler" }
     ]
   },
   {
@@ -76,15 +76,15 @@ const BUILTIN_TEMPLATES = [
     name: "Commissioning (Cx L1–L5) Tracker",
     category: "Commissioning",
     view: "board",
-    desc: "Asana-style commissioning readiness board tracking L1 Factory through L5 Integrated Systems Testing.",
+    desc: "Brix Tasks-style commissioning readiness board tracking L1 Factory through L5 Integrated Systems Testing.",
     columns: [
       { key: "cxLevel", label: "Cx Level", type: "text" },
       { key: "witness", label: "CxA Sign-off", type: "text" }
     ],
     rows: [
-      { name: "Hall 4 · Integrated Systems Test (IST)", spec: "100% Load Bank · 72h Burn-in", vendor: "Vertiv Critical Power", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "on-track", needBy: "2027-02-28", floatDays: 4, valueNum: 450000, owner: "L. Chen", cxLevel: "L5 · IST", witness: "Approved" },
-      { name: "CUP · Black-Start Generator Failover", spec: "N+2 Sync Transfer < 10s", vendor: "Caterpillar Power", project: "IAD 08.112", category: "Generation · Standby", status: "pending", needBy: "2027-03-14", floatDays: 2, valueNum: 380000, owner: "D. Patel", cxLevel: "L4 · Functional", witness: "Scheduled" },
-      { name: "Roof Cooling Loop · Hydrostatic Flush", spec: "150 PSI · Glycol Mix Verified", vendor: "Trane Mission Critical", project: "DFW 11.034", category: "Mechanical · Cooling", status: "at-risk", needBy: "2027-01-25", floatDays: -5, valueNum: 290000, owner: "B. Ragaza", cxLevel: "L3 · Pre-Func", witness: "Open Punch" }
+      { name: "Hall 4 · Integrated Systems Test (IST)", spec: "100% Load Bank · 72h Burn-in", vendor: "CryoCore Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage", status: "on-track", needBy: "2027-02-28", floatDays: 4, valueNum: 450000, owner: "L. Chen", cxLevel: "L5 · IST", witness: "Approved" },
+      { name: "CUP · Black-Start Generator Failover", spec: "N+2 Sync Transfer < 10s", vendor: "IronPeak Generation", project: "IAD 08.112", category: "Generation · Standby", status: "pending", needBy: "2027-03-14", floatDays: 2, valueNum: 380000, owner: "D. Patel", cxLevel: "L4 · Functional", witness: "Scheduled" },
+      { name: "Roof Cooling Loop · Hydrostatic Flush", spec: "150 PSI · Glycol Mix Verified", vendor: "Aether Thermal", project: "DFW 11.034", category: "Mechanical · Cooling", status: "at-risk", needBy: "2027-01-25", floatDays: -5, valueNum: 290000, owner: "B. Ragaza", cxLevel: "L3 · Pre-Func", witness: "Open Punch" }
     ]
   }
 ];
@@ -323,7 +323,7 @@ export default function EditableDatabase({
 
   const peekItem = useMemo(() => items.find((i) => i.id === peekItemId) || null, [items, peekItemId]);
 
-  // Live Google Sheets Summary Bar Calculations
+  // Live Brix Sheets Summary Bar Calculations
   const summaryStats = useMemo(() => {
     const totalVal = items.reduce((s, it) => s + (Number(it.valueNum) || parseMoney(it.value)), 0);
     const avgFloat = items.length ? items.reduce((s, it) => s + (Number(it.floatDays) || 0), 0) / items.length : 0;
@@ -437,7 +437,7 @@ export default function EditableDatabase({
     const created = onAddItem({
       name: "Untitled OFCI Package",
       spec: "Click to edit spec · UL Listed",
-      vendor: "Eaton Power Systems",
+      vendor: "VoltaGrid Power",
       project: "DFW 11.034",
       category: disciplineFilter === "All Disciplines" ? "Electrical · Medium Voltage" : disciplineFilter,
       status: statusOverride,
@@ -488,7 +488,7 @@ export default function EditableDatabase({
 
   return (
     <section className="brix-card">
-      {/* Notion / Monday / Asana Multi-View Toolbar */}
+      {/* Brix Docs / Monday / Brix Tasks Multi-View Toolbar */}
       <div className="brix-card__head">
         <div>
           <h2 className="brix-card__title">Master P&amp;D Database · Editable CRM Workspace</h2>
@@ -631,7 +631,7 @@ export default function EditableDatabase({
             className="brix-btn brix-btn--ghost brix-btn--sm"
             style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
             onClick={() => setWrapCells((v) => !v)}
-            title="Toggle Excel-style single-line clip vs wrapped text"
+            title="Toggle Brix Sheets-style single-line clip vs wrapped text"
           >
             {wrapCells ? "Text: Wrap" : "Text: Clip"}
           </button>
@@ -699,7 +699,7 @@ export default function EditableDatabase({
         </div>
       )}
 
-      {/* Live Monday.com Automations Panel */}
+      {/* Live Brix Boards Automations Panel */}
       {automationsOpen && (
         <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8, borderColor: "var(--brix-accent)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -760,7 +760,7 @@ export default function EditableDatabase({
         </form>
       )}
 
-      {/* Bulk Action Bar (Monday.com / Asana Style) */}
+      {/* Bulk Action Bar (Brix Boards / Brix Tasks Style) */}
       {selectedIds.size > 0 && (
         <div className="brix-bulk-bar">
           <strong className="tabular" style={{ fontSize: 13 }}>{selectedIds.size} selected</strong>
@@ -944,7 +944,7 @@ export default function EditableDatabase({
                                       type="button"
                                       className="brix-code-peek"
                                       onClick={() => setPeekItemId(item.id)}
-                                      title="Open Notion-style record drawer"
+                                      title="Open Brix Docs-style record drawer"
                                     >
                                       <strong>{item.code}</strong>
                                       <span style={{ fontSize: 10.5, color: "var(--brix-accent)" }}>Open ↗</span>
@@ -1270,7 +1270,7 @@ export default function EditableDatabase({
                   </div>
                 </div>
 
-                {/* Live Record Comments (Notion / Asana Activity) */}
+                {/* Live Record Comments (Brix Docs / Brix Tasks Activity) */}
                 <div style={{ marginTop: 8 }}>
                   <label className="brix-field-label">Activity &amp; Notes ({(peekItem.notes || []).length})</label>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 8 }}>
@@ -1342,7 +1342,7 @@ export default function EditableDatabase({
             <div className="brix-card__head">
               <div>
                 <h3 className="brix-card__title">Workspace Templates Gallery</h3>
-                <p className="brix-card__sub">Apply a ready-made Notion / Monday / Asana template or save your current columns as a reusable template.</p>
+                <p className="brix-card__sub">Apply a ready-made Brix Docs / Monday / Brix Tasks template or save your current columns as a reusable template.</p>
               </div>
               <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setTemplatesOpen(false)} aria-label="Close">
                 <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />

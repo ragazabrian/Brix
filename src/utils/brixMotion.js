@@ -1,4 +1,4 @@
-/* Brix Platform · Centralized Physics Motion Presets (Apple Spring Choreography)
+/* Brix Platform · Centralized Physics Motion Presets (Brix Studio Spring Choreography)
  * Powered by Motion (motion/react) · Automatically respects OS & HIG Reduce Motion
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */

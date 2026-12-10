@@ -68,15 +68,15 @@ export const COMPONENT_TAXONOMY = [
 ];
 
 export const SYSTEM_DIRECTORIES = [
-  { id: "dir-foundations", title: "Foundations Directory", count: "8 Layers", desc: "Color, Typography (H1-H6 / P1-P6), Spacing, Layout, Borders, Radius, Elevation, and Motion.", ref: "Apple HIG · Material 3 · Geist" },
+  { id: "dir-foundations", title: "Foundations Directory", count: "8 Layers", desc: "Color, Typography (H1-H6 / P1-P6), Spacing, Layout, Borders, Radius, Elevation, and Motion.", ref: "Brix Adaptive HIG · Material 3 · Geist" },
   { id: "dir-components", title: "Components Directory", count: "48 Specs", desc: "Canonical cross-system component inventory with ARIA roles, keyboard maps, and token bindings.", ref: "Carbon · Polaris · Radix · Primer" },
-  { id: "dir-patterns", title: "UX Patterns Directory", count: "14 Patterns", desc: "Command Palette, Side Peek, Inline Sheet Editing, Drag-Drop Kanban, Stepper, and Empty States.", ref: "Linear · Notion · Monday · Stripe" },
+  { id: "dir-patterns", title: "UX Patterns Directory", count: "14 Patterns", desc: "Command Palette, Side Peek, Inline Sheet Editing, Drag-Drop Kanban, Stepper, and Empty States.", ref: "Brix Sprints · Brix Docs · Monday · Brix Primitives" },
   { id: "dir-tokens", title: "Token Architecture", count: "3 Tiers", desc: "Primitives (--prim-*) -> Semantics (--sem-*) -> Component (--brix-*) with live Dark/Light parity.", ref: "W3C DTCG · Material 3 · Spectrum" },
-  { id: "dir-a11y", title: "Accessibility & HIG", count: "WCAG AA/AAA", desc: "Dynamic Type scaling, Increase Contrast, Reduce Motion, 44px touch targets, and focus-visible rings.", ref: "Apple HIG · WAI-ARIA 1.2" },
-  { id: "dir-ai", title: "AI Agents & Voice UX", count: "6 Patterns", desc: "Streaming markdown, provenance citations, two-way voice waveforms, step indicators, and eval traces.", ref: "Brix AI · BetterGov AI Studio" },
-  { id: "dir-data", title: "Data Visualization", count: "7 Charts", desc: "Interactive crosshair area charts, 12-week density heatmaps, conversion waterfalls, and sparklines.", ref: "Stripe · Carbon · Polaris" },
-  { id: "dir-spatial", title: "3D Spatial & Geo", count: "2 Engines", desc: "Three.js PBR studio digital twin with CAD explode + Leaflet multi-layer satellite campus maps.", ref: "Spatial WebGL · Apple Vision" },
-  { id: "dir-content", title: "UX Writing & Voice", count: "Active Voice", desc: "Verb-first single-line CTAs, scannable tabular numerals, clear error recovery, and zero jargon.", ref: "Polaris · Apple HIG · Primer" },
+  { id: "dir-a11y", title: "Accessibility & HIG", count: "WCAG AA/AAA", desc: "Dynamic Type scaling, Increase Contrast, Reduce Motion, 44px touch targets, and focus-visible rings.", ref: "Brix Adaptive HIG · WAI-ARIA 1.2" },
+  { id: "dir-ai", title: "AI Agents & Voice UX", count: "6 Patterns", desc: "Streaming markdown, provenance citations, two-way voice waveforms, step indicators, and eval traces.", ref: "Brix AI · Brix AI Studio" },
+  { id: "dir-data", title: "Data Visualization", count: "7 Charts", desc: "Interactive crosshair area charts, 12-week density heatmaps, conversion waterfalls, and sparklines.", ref: "Brix Primitives · Carbon · Polaris" },
+  { id: "dir-spatial", title: "3D Spatial & Geo", count: "2 Engines", desc: "Three.js PBR studio digital twin with CAD explode + Leaflet multi-layer satellite campus maps.", ref: "Spatial WebGL · Brix Studio Vision" },
+  { id: "dir-content", title: "UX Writing & Voice", count: "Active Voice", desc: "Verb-first single-line CTAs, scannable tabular numerals, clear error recovery, and zero jargon.", ref: "Polaris · Brix Adaptive HIG · Primer" },
   { id: "dir-governance", title: "Governance & QA Gate", count: "100% Automated", desc: "Zero-em-dash check, brand hygiene gate, CSP security headers, XSS sanitization, and release risk score.", ref: "Enterprise DesignOps" }
 ];
 
@@ -231,13 +231,13 @@ export default function DesignSystemsCatalog({ onNotify, onNavigate }) {
       {activeTab === "benchmarks" && (
         <div className="brix-grid-3" style={{ gap: 10 }}>
           {[
-            { sys: "Apple HIG", focus: "Liquid Glass, Dynamic Type, 44px touch ergonomics, Reduce Motion" },
+            { sys: "Brix Adaptive HIG", focus: "Liquid Glass, Dynamic Type, 44px touch ergonomics, Reduce Motion" },
             { sys: "Material 3", focus: "3-tier token architecture, expressive tonal surfaces, state layers" },
-            { sys: "Stripe Sail", focus: "ContextView drawers, PropertyList metadata, Banner clarity, Sparklines" },
+            { sys: "Brix Primitives Sail", focus: "ContextView drawers, PropertyList metadata, Banner clarity, Sparklines" },
             { sys: "IBM Carbon", focus: "Enterprise high-density data grids, breadcrumbs, structured schematics" },
             { sys: "Shopify Polaris", focus: "Active-voice UX copywriting, merchant-grade bulk actions, empty states" },
             { sys: "GitHub Primer", focus: "Keyboard-first ⌘K command palette, diff viewers, tabular issue rows" },
-            { sys: "Linear & Vercel Geist", focus: "Monochrome obsidian studio contrast, hairline borders, 150ms springs" },
+            { sys: "Brix Sprints & Vercel Geist", focus: "Monochrome obsidian studio contrast, hairline borders, 150ms springs" },
             { sys: "Radix Primitives", focus: "Unstyled WAI-ARIA dialog, switch, accordion, and focus-trap rigor" },
             { sys: "Atlassian & Fluent", focus: "Multi-view Kanban/Timeline/Sheet workflows and collaborative comments" }
           ].map((b) => (

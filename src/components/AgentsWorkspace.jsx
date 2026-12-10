@@ -24,17 +24,17 @@ const AGENT_TABS = [
     placeholder: "Ask Supply Chain Agent anything...",
     hero: {
       kicker: "Critical Path Action",
-      title: "Resolve Eaton v14 +15d MV Switchgear slip on DFW 11.034",
-      actor: "Brian + Eaton OEM Sync",
+      title: "Resolve VoltaGrid v14 +15d MV Switchgear slip on DFW 11.034",
+      actor: "Brian + VoltaGrid OEM Sync",
       meta: "OFCI-EL-0001 · Hall 2 Energization",
-      prompt: "Analyze Eaton Log v14 +15d busbar delay on OFCI-EL-0001 and propose mitigation."
+      prompt: "Analyze VoltaGrid Log v14 +15d busbar delay on OFCI-EL-0001 and propose mitigation."
     },
     meeting: {
       kicker: "Bid Leveling Sync",
-      title: "Vertiv Critical Power PKG-204 Recommendation to Award",
+      title: "CryoCore Systems PKG-204 Recommendation to Award",
       actor: "Brian + Commercial Team",
       meta: "94/100 score · $210k under budget",
-      prompt: "Summarize PKG-204 bid leveling between Vertiv, Eaton, and Schneider."
+      prompt: "Summarize PKG-204 bid leveling between CryoCore, VoltaGrid, and Helios."
     },
     actionCard: {
       kicker: "Commercial Review",
@@ -46,16 +46,16 @@ const AGENT_TABS = [
       kicker: "Site Logistics · 10:00 CST",
       title: "Resolve Gate B crane lift & concrete pour overlap",
       docTitle: "DFW 11.034 Gate B Schedule",
-      docMeta: "Updated 4m ago · Procore Sync",
+      docMeta: "Updated 4m ago · FieldCore Sync",
       targetPage: "last-mile"
     },
     knowledge: [
-      { name: "Procore Submittals", color: "#3b82f6", count: "1,420 docs" },
-      { name: "Primavera P6", color: "#22c55e", count: "6 campuses" },
-      { name: "Autodesk ACC / BIM", color: "#f97316", count: "Rev 14 live" }
+      { name: "FieldCore Submittals", color: "#3b82f6", count: "1,420 docs" },
+      { name: "Chronos Schedule", color: "#22c55e", count: "6 campuses" },
+      { name: "ModelSync BIM / BIM", color: "#f97316", count: "Rev 14 live" }
     ],
     tasks: [
-      { id: "t1", label: "Approve Eaton v14 schedule mitigation", done: false },
+      { id: "t1", label: "Approve VoltaGrid v14 schedule mitigation", done: false },
       { id: "t2", label: "Verify Hall 4 busway crate clearance", done: true },
       { id: "t3", label: "Sync DFW 11.034 float with P6", done: false }
     ]
@@ -66,10 +66,10 @@ const AGENT_TABS = [
     placeholder: "Ask Brix AI anything across your 6 campuses...",
     hero: {
       kicker: "Suggested task",
-      title: "Approve $210k Vertiv PKG-204 Recommendation to Award",
+      title: "Approve $210k CryoCore PKG-204 Recommendation to Award",
       actor: "Brian + Executive Sponsor",
-      meta: "8 weeks faster than Eaton",
-      prompt: "Draft executive sign-off email for Vertiv PKG-204 award."
+      meta: "8 weeks faster than VoltaGrid",
+      prompt: "Draft executive sign-off email for CryoCore PKG-204 award."
     },
     meeting: {
       kicker: "Recent meeting",
@@ -108,17 +108,17 @@ const AGENT_TABS = [
     placeholder: "Ask Procurement Agent to compare bids, redlines, or RFPs...",
     hero: {
       kicker: "Suggested task",
-      title: "Redline Eaton Clause 11.2 warranty commencement risk",
+      title: "Redline VoltaGrid Clause 11.2 warranty commencement risk",
       actor: "Brian + Legal & Commercial",
       meta: "Critical commercial exception",
-      prompt: "Generate redline language for Eaton Clause 11.2 warranty commencement."
+      prompt: "Generate redline language for VoltaGrid Clause 11.2 warranty commencement."
     },
     meeting: {
       kicker: "Recent meeting",
-      title: "Trane Chiller Acoustic & Tariff Escalation Sync",
+      title: "Aether Chiller Acoustic & Tariff Escalation Sync",
       actor: "Brian + D. Patel",
       meta: "3 participants · Cap at 3% LME",
-      prompt: "Summarize Trane Mission Critical tariff escalation cap options."
+      prompt: "Summarize Aether Thermal tariff escalation cap options."
     },
     actionCard: {
       kicker: "Suggested task",
@@ -140,7 +140,7 @@ const AGENT_TABS = [
     ],
     tasks: [
       { id: "p1", label: "Export PKG-204 RTA report", done: false },
-      { id: "p2", label: "Send seismic Zone 4 RFI to Mitsubishi", done: false },
+      { id: "p2", label: "Send seismic Zone 4 RFI to Kuroda", done: false },
       { id: "p3", label: "Lock copper escalation cap", done: true }
     ]
   },
@@ -432,9 +432,9 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify, onExpor
           </div>
           <div className="brix-hcard-list">
             {[
-              { id: "r1", title: "Resolve Eaton v14 Slip (OFCI-EL-0001)", meta: "+15d on DFW 11.034", status: "critical", action: () => onNavigate?.("vendor-logs") },
+              { id: "r1", title: "Resolve VoltaGrid v14 Slip (OFCI-EL-0001)", meta: "+15d on DFW 11.034", status: "critical", action: () => onNavigate?.("vendor-logs") },
               { id: "r2", title: "Reroute Gate B Concrete Conflict", meta: "10:00 CST lift overlap", status: "at-risk", action: () => onNavigate?.("last-mile") },
-              { id: "r3", title: "Export PKG-204 Vertiv Award RTA", meta: "$210k under budget", status: "on-track", action: () => (onExportRta ? onExportRta() : onNavigate?.("procure")) }
+              { id: "r3", title: "Export PKG-204 CryoCore Award RTA", meta: "$210k under budget", status: "on-track", action: () => (onExportRta ? onExportRta() : onNavigate?.("procure")) }
             ].map((rec) => (
               <button key={rec.id} type="button" className="brix-hcard-row" onClick={rec.action}>
                 <div style={{ minWidth: 0 }}>
@@ -540,7 +540,7 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify, onExpor
       </motion.div>
       </AnimatePresence>
 
-      {/* Fixed-Bottom Supply Chain Agent Chat Composer with BetterGov Bot Gradient Glow */}
+      {/* Fixed-Bottom Supply Chain Agent Chat Composer with Brix Bot Gradient Glow */}
       <form className="brix-agents-composer brix-agents-composer--bot-gradient" onSubmit={handleSubmitPrompt}>
         <div className="brix-agents-composer__row">
           <motion.img

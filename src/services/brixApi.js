@@ -1,5 +1,5 @@
 /* Brix Enterprise API Service Layer
- * Knowledge-Grounded Free AI API · Neural Studio Voice Engine · Live Open-Meteo Campus Weather API
+ * Knowledge-Grounded Free AI API · Neural Studio Voice Engine · Live Brix Weather Telemetry Campus Weather API
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import { checkRateLimit, sanitizeText } from "./security.js";
@@ -28,7 +28,7 @@ const WEATHER_CODES = {
   95: "Thunderstorm"
 };
 
-/* 1. LIVE CAMPUS WEATHER API (Open-Meteo Free Real-Time API, Zero Key) */
+/* 1. LIVE CAMPUS WEATHER API (Brix Weather Telemetry Free Real-Time API, Zero Key) */
 export async function fetchLiveCampusWeather(projectId) {
   const loc = CAMPUS_COORDS[projectId] || CAMPUS_COORDS.all;
   try {
@@ -55,11 +55,11 @@ export async function fetchLiveCampusWeather(projectId) {
   }
 }
 
-/* 2. STUDIO NEURAL VOICE ENGINE (ElevenLabs-Style Voice Personas + Optional ElevenLabs Key Hook) */
+/* 2. STUDIO NEURAL VOICE ENGINE (Brix Neural Voice-Style Voice Personas + Optional Brix Neural Voice Key Hook) */
 export const VOICE_PROFILES = [
-  { id: "rachel", name: "Rachel · Executive Studio", rate: 0.98, pitch: 1.02, prefer: ["Samantha", "Google US English", "Aria", "Ava", "Karen"] },
-  { id: "adam", name: "Adam · Calm Analyst", rate: 0.96, pitch: 0.92, prefer: ["Daniel", "Alex", "Guy", "Andrew", "Google UK English Male"] },
-  { id: "nova", name: "Nova · Crisp Briefing", rate: 1.03, pitch: 1.05, prefer: ["Zoe", "Siri", "Tessa", "Jenny", "Google UK English Female"] }
+  { id: "rachel", name: "Rachel · Executive Studio", rate: 0.98, pitch: 1.02, prefer: ["Samantha", "Brix SSO US English", "Aria", "Ava", "Karen"] },
+  { id: "adam", name: "Adam · Calm Analyst", rate: 0.96, pitch: 0.92, prefer: ["Daniel", "Alex", "Guy", "Andrew", "Brix SSO UK English Male"] },
+  { id: "nova", name: "Nova · Crisp Briefing", rate: 1.03, pitch: 1.05, prefer: ["Zoe", "Siri", "Tessa", "Jenny", "Brix SSO UK English Female"] }
 ];
 
 let activeAudioEl = null;
@@ -111,7 +111,7 @@ export async function speakStudioVoice(text, profileId = "rachel", onEnd) {
   }
   const profile = VOICE_PROFILES.find((p) => p.id === profileId) || VOICE_PROFILES[0];
 
-  // Optional live ElevenLabs API upgrade if user configured their own key locally
+  // Optional live Brix Neural Voice API upgrade if user configured their own key locally
   try {
     const elevenKey = localStorage.getItem("brix_elevenlabs_key");
     if (elevenKey && elevenKey.trim().length > 12) {
@@ -129,7 +129,7 @@ export async function speakStudioVoice(text, profileId = "rachel", onEnd) {
         audio.onended = () => { URL.revokeObjectURL(url); activeAudioEl = null; onEnd?.(); };
         audio.onerror = () => { URL.revokeObjectURL(url); activeAudioEl = null; onEnd?.(); };
         await audio.play();
-        return { engine: "ElevenLabs Turbo v2.5" };
+        return { engine: "Brix Neural Voice Turbo v2.5" };
       }
     }
   } catch { }
@@ -180,13 +180,13 @@ export async function queryBrixKnowledgeAi(rawPrompt, ctx) {
   if (lower.includes("slip") || lower.includes("ofci-el-0001") || lower.includes("eaton")) {
     return {
       tag: "source-derived",
-      text: `${topCritical.code} (${topCritical.name}) is currently at ${topCritical.floatDays}d float (${topCritical.status}). Source: ${topCritical.sourceNote}. Recommend approving the Eaton Log v14 diff or shifting float in Supply Chain Live Simulation.`
+      text: `${topCritical.code} (${topCritical.name}) is currently at ${topCritical.floatDays}d float (${topCritical.status}). Source: ${topCritical.sourceNote}. Recommend approving the VoltaGrid Log v14 diff or shifting float in Supply Chain Live Simulation.`
     };
   }
   if (lower.includes("vertiv") || lower.includes("bid") || lower.includes("compare")) {
     return {
       tag: "source-derived",
-      text: `PKG-204 Bid Leveling: Vertiv Critical Power leads at 94/100 ($4.61M · 34w lead time) vs Eaton at 86/100 ($4.82M · 42w) and Mitsubishi at 89/100 ($4.745M · seismic exception). Open Procure -> Bid Leveling Matrix to export the RTA.`
+      text: `PKG-204 Bid Leveling: CryoCore Systems leads at 94/100 ($4.61M · 34w lead time) vs VoltaGrid at 86/100 ($4.82M · 42w) and Kuroda at 89/100 ($4.745M · seismic exception). Open Procure -> Bid Leveling Matrix to export the RTA.`
     };
   }
   if (lower.includes("gate") || lower.includes("conflict") || lower.includes("deliver")) {
@@ -218,7 +218,7 @@ export async function queryBrixKnowledgeAi(rawPrompt, ctx) {
   const corpusHint = engMatches.length > 0
     ? ` Grounded engineering references: ${engMatches.slice(0, 2).map((b) => `${b.title} (${b.formulas[0]})`).join("; ")}.`
     : "";
-  const systemContext = `You are Brix AI, an executive hyperscale data center construction & multi-discipline engineering assistant trained on 14 open-access engineering textbooks (DC/AC/Digital Circuits, Structural Dynamics, Fluid Mechanics, Fracture Mechanics, Traffic Flow, Industrial Engineering, BIM/Revit, Construction & Infrastructure Management). Be concise (max 2 sentences, no em-dashes). Live workspace state on ${pageLabel}: ${totalPackages} OFCI packages (${onTrack} on track, ${atRisk} at risk, ${critical} critical), ${gateConflicts} gate conflicts, ${openRedlines} open contract redlines, ${openSafety} open safety alerts.${corpusHint}`;
+  const systemContext = `You are Brix AI, an executive hyperscale data center construction & multi-discipline engineering assistant trained on 14 open-access engineering textbooks (DC/AC/Digital Circuits, Structural Dynamics, Fluid Mechanics, Fracture Mechanics, Traffic Flow, Industrial Engineering, BIM/Brix BIM, Construction & Infrastructure Management). Be concise (max 2 sentences, no em-dashes). Live workspace state on ${pageLabel}: ${totalPackages} OFCI packages (${onTrack} on track, ${atRisk} at risk, ${critical} critical), ${gateConflicts} gate conflicts, ${openRedlines} open contract redlines, ${openSafety} open safety alerts.${corpusHint}`;
   try {
     const url = `https://text.pollinations.ai/${encodeURIComponent(`${systemContext}\nUser: ${prompt}`)}?model=openai`;
     const res = await fetch(url, { signal: AbortSignal.timeout(6500) });

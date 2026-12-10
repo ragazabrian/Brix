@@ -19,10 +19,10 @@ const DASH_STORAGE_KEY = "brix_custom_dashboards_v1";
 const WIDGET_LIBRARY = [
   { type: "kpi", label: "KPI Metric Tile", defaultTitle: "Active IT Capacity", value: "1.27 GW", delta: "+14% QoQ", span: 1 },
   { type: "spark", label: "Velocity Sparkline", defaultTitle: "Weekly Submittal Velocity", value: "94.2%", delta: "+3.4 pts", data: [64, 71, 69, 78, 84, 89, 94], span: 1 },
-  { type: "progress", label: "Commissioning Bars", defaultTitle: "CxAlloy L1-L5 Readiness", items: [{ k: "L1 Factory Witness", v: 98 }, { k: "L2 Pre-Commissioning", v: 91 }, { k: "L3 Functional Test", v: 78 }], span: 1 },
-  { type: "alerts", label: "Live Alerts Feed", defaultTitle: "Critical Path Escalations", alerts: ["OFCI-EL-0001 Switchgear (+15d slip)", "Gate B 10:00 CST concrete overlap", "Eaton Clause 11.2 warranty exception"], span: 1 },
-  { type: "oem", label: "OEM Lead-Time Watch", defaultTitle: "Vendor SLA Monitor", rows: [{ name: "Schneider Electric", val: "26w · 97% OTD", ok: true }, { name: "Vertiv Critical Power", val: "34w · 95% OTD", ok: true }, { name: "Eaton Power Systems", val: "42w · 84% OTD", ok: false }], span: 2 },
-  { type: "notes", label: "Executive Notes", defaultTitle: "Board Decisions & Action Items", text: "1. Sign Vertiv PKG-204 RTA ($210k savings).\n2. Reroute Gate B pour to Gate A at 09:00 CST.\n3. Confirm Hall 3-4 GB200 cold aisle L3 test.", span: 2 }
+  { type: "progress", label: "Commissioning Bars", defaultTitle: "Brix Commissioning L1-L5 Readiness", items: [{ k: "L1 Factory Witness", v: 98 }, { k: "L2 Pre-Commissioning", v: 91 }, { k: "L3 Functional Test", v: 78 }], span: 1 },
+  { type: "alerts", label: "Live Alerts Feed", defaultTitle: "Critical Path Escalations", alerts: ["OFCI-EL-0001 Switchgear (+15d slip)", "Gate B 10:00 CST concrete overlap", "VoltaGrid Clause 11.2 warranty exception"], span: 1 },
+  { type: "oem", label: "OEM Lead-Time Watch", defaultTitle: "Vendor SLA Monitor", rows: [{ name: "Helios Switchgear", val: "26w · 97% OTD", ok: true }, { name: "CryoCore Systems", val: "34w · 95% OTD", ok: true }, { name: "VoltaGrid Power", val: "42w · 84% OTD", ok: false }], span: 2 },
+  { type: "notes", label: "Executive Notes", defaultTitle: "Board Decisions & Action Items", text: "1. Sign CryoCore PKG-204 RTA ($210k savings).\n2. Reroute Gate B pour to Gate A at 09:00 CST.\n3. Confirm Hall 3-4 BX-200 cold aisle L3 test.", span: 2 }
 ];
 
 const PRESET_TEMPLATES = [
@@ -33,17 +33,17 @@ const PRESET_TEMPLATES = [
     widgets: [
       { id: "w1", type: "kpi", title: "Committed OFCI Capital", value: "$5.35B", delta: "94.2% On-Schedule", span: 1 },
       { id: "w2", type: "spark", title: "Portfolio Delivery Velocity", value: "94.2%", delta: "+4.1 pts vs Plan", data: [72, 75, 79, 83, 88, 91, 94], span: 1 },
-      { id: "w3", type: "alerts", title: "Critical Path Escalations", alerts: ["OFCI-EL-0001 MV Switchgear +15d slip", "Gate B crane lift overlap (10:00 CST)", "Vertiv PKG-204 RTA ready for sign-off"], span: 1 },
-      { id: "w4", type: "progress", title: "CxAlloy L1-L5 Commissioning", items: [{ k: "L1 Factory Witness", v: 98 }, { k: "L3 Functional Testing", v: 78 }, { k: "L5 Handover", v: 48 }], span: 1 },
-      { id: "w5", type: "oem", title: "OEM Lead-Time & OTD Matrix", rows: [{ name: "Schneider Electric", val: "26w · 97% OTD", ok: true }, { name: "Vertiv Critical Power", val: "34w · 95% OTD", ok: true }, { name: "Eaton Power Systems", val: "42w · 84% OTD", ok: false }], span: 2 }
+      { id: "w3", type: "alerts", title: "Critical Path Escalations", alerts: ["OFCI-EL-0001 MV Switchgear +15d slip", "Gate B crane lift overlap (10:00 CST)", "CryoCore PKG-204 RTA ready for sign-off"], span: 1 },
+      { id: "w4", type: "progress", title: "Brix Commissioning L1-L5 Commissioning", items: [{ k: "L1 Factory Witness", v: 98 }, { k: "L3 Functional Testing", v: 78 }, { k: "L5 Handover", v: 48 }], span: 1 },
+      { id: "w5", type: "oem", title: "OEM Lead-Time & OTD Matrix", rows: [{ name: "Helios Switchgear", val: "26w · 97% OTD", ok: true }, { name: "CryoCore Systems", val: "34w · 95% OTD", ok: true }, { name: "VoltaGrid Power", val: "42w · 84% OTD", ok: false }], span: 2 }
     ]
   },
   {
     id: "tpl-cx",
     name: "Commissioning L1-L5 War Room",
-    desc: "Live GB200 liquid cooling, cold aisle thermal telemetry, and handover punchlist.",
+    desc: "Live BX-200 liquid cooling, cold aisle thermal telemetry, and handover punchlist.",
     widgets: [
-      { id: "cx1", type: "kpi", title: "GB200 Cold Aisle Temp", value: "68.0°F", delta: "150 PSI Verified", span: 1 },
+      { id: "cx1", type: "kpi", title: "BX-200 Cold Aisle Temp", value: "68.0°F", delta: "150 PSI Verified", span: 1 },
       { id: "cx2", type: "kpi", title: "DFW Phase 1 Handover", value: "19 Days", delta: "92% Ready", span: 1 },
       { id: "cx3", type: "progress", title: "Hall 3-4 Commissioning Stages", items: [{ k: "L1 FAT Signed", v: 100 }, { k: "L2 Busbar & IVC", v: 96 }, { k: "L3 CDU Loop FPT", v: 92 }, { k: "L4 IST Failover", v: 84 }], span: 2 },
       { id: "cx4", type: "notes", title: "Commissioning Lead Sign-Off Notes", text: "All 12 liquid-cooled GPU cabinet rows pressurized. Ready for N+2 UPS load-bank pull on Thursday.", span: 2 }
@@ -56,7 +56,7 @@ const PRESET_TEMPLATES = [
     widgets: [
       { id: "pr1", type: "kpi", title: "Verified Buyout Savings", value: "$18.4M", delta: "+$210k PKG-204", span: 1 },
       { id: "pr2", type: "spark", title: "Bid Cycle Speed (Days)", value: "11.2d", delta: "-38% faster", data: [24, 21, 19, 17, 15, 13, 11], span: 1 },
-      { id: "pr3", type: "oem", title: "Active OEM Commercial Exposure", rows: [{ name: "Vertiv Critical Power", val: "94/100 · Recommended", ok: true }, { name: "Trane Mission Critical", val: "Cap LME Copper at 3%", ok: true }, { name: "Eaton Power Systems", val: "Clause 11.2 Redline", ok: false }], span: 2 }
+      { id: "pr3", type: "oem", title: "Active OEM Commercial Exposure", rows: [{ name: "CryoCore Systems", val: "94/100 · Recommended", ok: true }, { name: "Aether Thermal", val: "Cap LME Copper at 3%", ok: true }, { name: "VoltaGrid Power", val: "Clause 11.2 Redline", ok: false }], span: 2 }
     ]
   },
   {
@@ -79,12 +79,12 @@ function generateAiDashboardFromPrompt(promptText) {
   if (q.includes("thermal") || q.includes("commission") || q.includes("cooling") || q.includes("gb200")) {
     widgets.push(
       { id: `ai-${ts}-1`, type: "kpi", title: "Rack Thermal Density", value: "120 kW/Rack", delta: "Cold Aisle 68°F", span: 1 },
-      { id: `ai-${ts}-2`, type: "progress", title: "CxAlloy L1-L5 Readiness", items: [{ k: "L1 Factory Witness", v: 100 }, { k: "L3 Liquid Cooling FPT", v: 92 }, { k: "L4 Integrated Systems", v: 84 }], span: 1 }
+      { id: `ai-${ts}-2`, type: "progress", title: "Brix Commissioning L1-L5 Readiness", items: [{ k: "L1 Factory Witness", v: 100 }, { k: "L3 Liquid Cooling FPT", v: 92 }, { k: "L4 Integrated Systems", v: 84 }], span: 1 }
     );
   } else if (q.includes("cost") || q.includes("budget") || q.includes("bid") || q.includes("procure") || q.includes("finance")) {
     widgets.push(
       { id: `ai-${ts}-1`, type: "kpi", title: "Committed Capital", value: "$5.35B", delta: "$18.4M Under Budget", span: 1 },
-      { id: `ai-${ts}-2`, type: "oem", title: "OEM Commercial Risk & OTD", rows: [{ name: "Vertiv Critical Power", val: "94/100 · $210k under", ok: true }, { name: "Eaton Power Systems", val: "Clause 11.2 + 42w lead", ok: false }], span: 1 }
+      { id: `ai-${ts}-2`, type: "oem", title: "OEM Commercial Risk & OTD", rows: [{ name: "CryoCore Systems", val: "94/100 · $210k under", ok: true }, { name: "VoltaGrid Power", val: "Clause 11.2 + 42w lead", ok: false }], span: 1 }
     );
   } else if (q.includes("safety") || q.includes("gate") || q.includes("logistics") || q.includes("field")) {
     widgets.push(
@@ -99,8 +99,8 @@ function generateAiDashboardFromPrompt(promptText) {
   }
 
   widgets.push(
-    { id: `ai-${ts}-3`, type: "alerts", title: "AI-Detected Priority Signals", alerts: ["OFCI-EL-0001 Eaton v14 (+15d float impact)", "PKG-204 Vertiv Recommendation to Award ready", "Hall 3-4 IFC4 Rev 14 clash-free"], span: 1 },
-    { id: `ai-${ts}-4`, type: "notes", title: `AI Brief · ${promptText.slice(0, 42)}`, text: `Generated live workspace for "${promptText}". Connected to Procore, Primavera P6, CxAlloy, and 3D Campus Telemetry. Edit any widget or save as a team template.`, span: 1 }
+    { id: `ai-${ts}-3`, type: "alerts", title: "AI-Detected Priority Signals", alerts: ["OFCI-EL-0001 VoltaGrid v14 (+15d float impact)", "PKG-204 CryoCore Recommendation to Award ready", "Hall 3-4 IFC4 Rev 14 clash-free"], span: 1 },
+    { id: `ai-${ts}-4`, type: "notes", title: `AI Brief · ${promptText.slice(0, 42)}`, text: `Generated live workspace for "${promptText}". Connected to FieldCore, Chronos Schedule, Brix Commissioning, and 3D Campus Telemetry. Edit any widget or save as a team template.`, span: 1 }
   );
 
   return {
@@ -247,7 +247,7 @@ export default function DashboardBuilder({ onNotify }) {
         <form onSubmit={handleAiGenerate} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
           <input
             type="text"
-            placeholder="Describe a dashboard to build with AI (e.g. 'GB200 Commissioning & Thermal War Room for DFW')..."
+            placeholder="Describe a dashboard to build with AI (e.g. 'BX-200 Commissioning & Thermal War Room for DFW')..."
             value={aiPrompt}
             onChange={(e) => setAiPrompt(e.target.value)}
             style={{ flex: "1 1 320px", minHeight: 42, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13.5 }}

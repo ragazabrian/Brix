@@ -7,12 +7,12 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const CAMPUS_PROFILES = [
-  { id: "dfw-11", short: "DFW 11.034", name: "DFW 11.034 · Dallas Hyperscale", spec: "148 MW · Dual-Hall GB200 Liquid-Cooled AI Campus · Irving, TX" },
+  { id: "dfw-11", short: "DFW 11.034", name: "DFW 11.034 · Dallas Hyperscale", spec: "148 MW · Dual-Hall BX-200 Liquid-Cooled AI Campus · Irving, TX" },
   { id: "iad-08", short: "IAD 08.112", name: "IAD 08.112 · Ashburn Critical Core", spec: "210 MW · Multi-Story Data Center Alley + Glass Atrium · Ashburn, VA" },
   { id: "cmh-05", short: "CMH 05.019", name: "CMH 05.019 · Columbus AI Cluster", spec: "330 MW · Active Structural Steel & Dual Tower Cranes · New Albany, OH" },
   { id: "phx-03", short: "PHX 03.008", name: "PHX 03.008 · Mesa Edge Facility", spec: "120 MW · Solar Carport Canopies & Desert Cooling Yard · Mesa, AZ" },
   { id: "pdx-02", short: "PDX 02.041", name: "PDX 02.041 · Hillsboro Compute", spec: "180 MW · 345kV Hydro Substation Gantries & Free-Air Cooling · OR" },
-  { id: "slc-04", short: "SLC 04.012", name: "SLC 04.012 · Salt Lake Mega-Site", spec: "280 MW · 3-Hall Linear Mega-Campus & Extended CUP · West Jordan, UT" }
+  { id: "slc-04", short: "SLC 04.012", name: "SLC 04.012 · Salt Lake Mega-Site", spec: "280 MW · 3-Hall Brix Sprints Mega-Campus & Extended CUP · West Jordan, UT" }
 ];
 
 const PARTS = [
@@ -54,7 +54,7 @@ const PARTS = [
     status: "critical",
     readiness: 74,
     mw: "3.0 MW N+2",
-    detail: "Main-Tie-Main 13.8kV switchgear & lithium battery cabinets · Eaton Log v14 recovery active"
+    detail: "Main-Tie-Main 13.8kV switchgear & lithium battery cabinets · VoltaGrid Log v14 recovery active"
   },
   {
     id: "mep-busway",
@@ -74,7 +74,7 @@ const PARTS = [
     status: "at-risk",
     readiness: 76,
     mw: "12x 2,200T",
-    detail: "8 Trane centrifugal chillers with spinning condenser fans · Crane lift 09:30 to 11:30"
+    detail: "8 Aether centrifugal chillers with spinning condenser fans · Crane lift 09:30 to 11:30"
   },
   {
     id: "cup",
@@ -302,7 +302,7 @@ export default function BuildingTwin3D({
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
-    // Real Studio IBL Environment Reflections (Spline / Apple Keynote Look)
+    // Real Studio IBL Environment Reflections (Brix 3D / Brix Studio Keynote Look)
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
@@ -347,7 +347,7 @@ export default function BuildingTwin3D({
     const rackTex = createServerRackTexture();
     const facadeTex = createFacadeTexture();
 
-    // Sleek Rounded Architectural Studio Plinth (Spline / Meng To Pedestal)
+    // Sleek Rounded Architectural Studio Plinth (Brix 3D / Brix Studio Pedestal)
     const plinthMat = new THREE.MeshPhysicalMaterial({
       color: 0x12161f,
       roughness: 0.55,

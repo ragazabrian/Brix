@@ -1,5 +1,5 @@
 /* Brix Platform · Interactive Executive Infographics Suite
- * 1. Capital & Power Sankey Flow · 2. Apple-Style Multi-Ring CxAlloy L1-L5 Gauge
+ * 1. Capital & Power Sankey Flow · 2. Brix Studio-Style Multi-Ring Brix Commissioning L1-L5 Gauge
  * 3. MW Capacity vs. Readiness Bubble Matrix · 4. OEM P50-P90 Lead-Time Dumbbell Chart
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
@@ -7,7 +7,7 @@ import React, { useState } from "react";
 
 const SANKEY_DISCIPLINES = [
   { id: "elec", label: "Electrical & MV Switchgear", spend: "$2.18B", share: 41, mw: "520 MW", onTrack: 88, color: "#296ef1", targets: ["dfw", "iad", "cmh"] },
-  { id: "cool", label: "GB200 Liquid Cooling & CDU", spend: "$1.42B", share: 27, mw: "340 MW", onTrack: 94, color: "#0ea5e9", targets: ["dfw", "cmh", "phx"] },
+  { id: "cool", label: "BX-200 Liquid Cooling & CDU", spend: "$1.42B", share: 27, mw: "340 MW", onTrack: 94, color: "#0ea5e9", targets: ["dfw", "cmh", "phx"] },
   { id: "mech", label: "Mechanical & Adiabatic Chillers", spend: "$1.04B", share: 19, mw: "245 MW", onTrack: 91, color: "#6366f1", targets: ["iad", "phx", "slc"] },
   { id: "gen", label: "Generators & 345kV Substation", spend: "$0.71B", share: 13, mw: "163 MW", onTrack: 96, color: "#22c55e", targets: ["dfw", "pdx", "slc"] }
 ];
@@ -37,7 +37,7 @@ const CX_PROFILES = {
     rings: [
       { id: "l1", label: "L1 Factory Witness", pct: 100, color: "#22c55e", note: "All 38 FATs passed" },
       { id: "l2", label: "L2 Pre-Commissioning", pct: 96, color: "#0ea5e9", note: "Switchgear busbar verified" },
-      { id: "l3", label: "L3 Functional Testing", pct: 92, color: "#296ef1", note: "GB200 cold aisle 68°F" },
+      { id: "l3", label: "L3 Functional Testing", pct: 92, color: "#296ef1", note: "BX-200 cold aisle 68°F" },
       { id: "l4", label: "L4 Integrated Systems", pct: 84, color: "#6366f1", note: "N+2 failover test queued" },
       { id: "l5", label: "L5 Handover & Live", pct: 71, color: "#f59e0b", note: "Handover in 19 days" }
     ]
@@ -45,7 +45,7 @@ const CX_PROFILES = {
   iad: {
     label: "IAD 08.112",
     rings: [
-      { id: "l1", label: "L1 Factory Witness", pct: 95, color: "#22c55e", note: "Vertiv PKG-204 pending award" },
+      { id: "l1", label: "L1 Factory Witness", pct: 95, color: "#22c55e", note: "CryoCore PKG-204 pending award" },
       { id: "l2", label: "L2 Pre-Commissioning", pct: 84, color: "#0ea5e9", note: "Substation energized" },
       { id: "l3", label: "L3 Functional Testing", pct: 68, color: "#296ef1", note: "Phase 2 chilled water flush" },
       { id: "l4", label: "L4 Integrated Systems", pct: 52, color: "#6366f1", note: "Scheduled next month" },
@@ -64,11 +64,11 @@ const BUBBLE_SITES = [
 ];
 
 const OEM_DUMBBELL = [
-  { oem: "Schneider Electric", p50: 26, p90: 31, otd: "97%", spend: "$842M", status: "on-track" },
-  { oem: "Vertiv Critical Power", p50: 34, p90: 40, otd: "95%", spend: "$910M", status: "on-track" },
-  { oem: "Trane Mission Critical", p50: 38, p90: 46, otd: "91%", spend: "$760M", status: "at-risk" },
-  { oem: "Eaton Power Systems", p50: 42, p90: 54, otd: "84%", spend: "$1.04B", status: "critical" },
-  { oem: "Caterpillar Power", p50: 52, p90: 64, otd: "88%", spend: "$690M", status: "at-risk" }
+  { oem: "Helios Switchgear", p50: 26, p90: 31, otd: "97%", spend: "$842M", status: "on-track" },
+  { oem: "CryoCore Systems", p50: 34, p90: 40, otd: "95%", spend: "$910M", status: "on-track" },
+  { oem: "Aether Thermal", p50: 38, p90: 46, otd: "91%", spend: "$760M", status: "at-risk" },
+  { oem: "VoltaGrid Power", p50: 42, p90: 54, otd: "84%", spend: "$1.04B", status: "critical" },
+  { oem: "IronPeak Generation", p50: 52, p90: 64, otd: "88%", spend: "$690M", status: "at-risk" }
 ];
 
 export default function InteractiveInfographics({ onInspectCampus, onAskAi, onNavigate }) {
@@ -87,7 +87,7 @@ export default function InteractiveInfographics({ onInspectCampus, onAskAi, onNa
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* ROW 1: Capital & Power Sankey Flow + Apple-Style Multi-Ring CxAlloy Gauge */}
+      {/* ROW 1: Capital & Power Sankey Flow + Brix Studio-Style Multi-Ring Brix Commissioning Gauge */}
       <div className="brix-infog-grid">
         {/* 1. Interactive Capital & Power Flow Sankey */}
         <section className="brix-card">
@@ -202,11 +202,11 @@ export default function InteractiveInfographics({ onInspectCampus, onAskAi, onNa
           </div>
         </section>
 
-        {/* 2. Apple Activity-Ring Style CxAlloy L1-L5 Commissioning Gauge */}
+        {/* 2. Brix Studio Activity-Ring Style Brix Commissioning L1-L5 Commissioning Gauge */}
         <section className="brix-card">
           <div className="brix-card__head" style={{ flexWrap: "wrap", gap: 8 }}>
             <div>
-              <h3 className="brix-card__title">CxAlloy L1–L5 Commissioning Rings</h3>
+              <h3 className="brix-card__title">Brix Commissioning L1–L5 Commissioning Rings</h3>
               <p className="brix-card__sub">Interactive concentric progress rings across factory witness to handover.</p>
             </div>
             <div className="brix-seg">

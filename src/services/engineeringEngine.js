@@ -1,7 +1,7 @@
 /* Brix Platform · Multi-Discipline Engineering Computation Kernel & 14-Volume Textbook Corpus
  * Grounded in 14 open-access engineering textbooks (Electrical DC/AC/Digital, Industrial Engineering,
  * Structural Dynamics, Fluid Mechanics, Traffic Flow Theory, Fracture Mechanics, Transportation Math/Physics,
- * Infrastructure Management, Architectural Structural Design, BIM/Revit, and Building Construction Management).
+ * Infrastructure Management, Architectural Structural Design, BIM/Brix BIM, and Building Construction Management).
  * Pure-JS · Zero-Eval CSP-Safe · Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 
@@ -81,7 +81,7 @@ export const ENGINEERING_CORPUS = [
     file: "fluidMechanics.pdf",
     topics: ["Reynolds Number", "Darcy-Weisbach Head Loss", "Bernoulli Equation", "Pump Hydraulic Power", "Heat Transfer & Cooling Loops"],
     formulas: ["Re = (ρ · v · D) / μ", "h_f = f · (L / D) · (v² / 2g)", "Q_heat = ṁ · c_p · ΔT", "P_pump = (ρ · g · Q · H) / η"],
-    brixUsage: "120 kW/rack GB200 liquid cooling CDU flow rate (GPM), chilled water pipe head loss, and pump kW sizing."
+    brixUsage: "120 kW/rack BX-200 liquid cooling CDU flow rate (GPM), chilled water pipe head loss, and pump kW sizing."
   },
   {
     id: "book-traffic",
@@ -101,7 +101,7 @@ export const ENGINEERING_CORPUS = [
     discipline: "Materials & QA",
     sizeMb: 40.91,
     file: "Fracture+Mechanics.pdf",
-    topics: ["Linear Elastic Fracture Mechanics (LEFM)", "Stress Intensity Factor K_I", "Critical Crack Length", "Fatigue Paris Law", "Weld Inspection"],
+    topics: ["Brix Sprints Elastic Fracture Mechanics (LEFM)", "Stress Intensity Factor K_I", "Critical Crack Length", "Fatigue Paris Law", "Weld Inspection"],
     formulas: ["K_I = Y · σ · √(π · a)", "a_c = (1 / π) · (K_IC / (Y · σ))²", "da/dN = C · (ΔK)^m"],
     brixUsage: "Structural steel weld QA/QC, crane boom fatigue inspection, and high-pressure manifold fracture safety."
   },
@@ -140,11 +140,11 @@ export const ENGINEERING_CORPUS = [
   },
   {
     id: "book-bim-revit",
-    title: "Building Information Modeling using Revit for Architects and Engineers",
+    title: "Building Information Modeling using Brix BIM for Architects and Engineers",
     author: "Open Textbook Library",
     discipline: "Architecture & BIM",
     sizeMb: 0.48,
-    file: "Building-Information-Modeling-using-Revit-for-Architects-and-Engineers-1730155473.html",
+    file: "Building-Information-Modeling-using-Brix BIM-for-Architects-and-Engineers-1730155473.html",
     topics: ["BIM LOD 100-500", "MEP Clash Detection", "Parametric Families", "Worksharing & ACC", "Quantity Takeoffs (QTO)"],
     formulas: ["Power Density = IT_MW × 1000 / WhiteSpace_ft²", "Clash Tolerance ≤ 25 mm (LOD 400)"],
     brixUsage: "3D Building Twin layer mapping, LOD 400 MEP clearance validation, and automated OFCI quantity takeoffs."
@@ -234,7 +234,7 @@ export function computeDigitalRedundancy({
   };
 }
 
-/** 3. Fluid Mechanics & GB200 Liquid Cooling CDU Sizing (Bar-Meir Fluid Mechanics) */
+/** 3. Fluid Mechanics & BX-200 Liquid Cooling CDU Sizing (Bar-Meir Fluid Mechanics) */
 export function computeFluidCooling({
   itLoadKw = 1500,
   deltaTC = 10,
@@ -415,7 +415,7 @@ export function computeTrafficLogistics({
   };
 }
 
-/** 8. BIM / Revit Density & MEP Clearance Validator */
+/** 8. BIM / Brix BIM Density & MEP Clearance Validator */
 export function computeBimCoordination({
   itMw = 148,
   whiteSpaceSqFt = 220000,
@@ -434,8 +434,8 @@ export function computeBimCoordination({
     wattsPerSqFt: Number(wattsPerSqFt.toFixed(1)),
     requiredMinMm,
     clashFree: clr >= requiredMinMm,
-    coolingClass: wattsPerSqFt >= 500 ? "Direct-to-Chip Liquid (GB200/NVL72)" : wattsPerSqFt >= 250 ? "Rear-Door Hybrid Cooling" : "Air-Cooled Cold Aisle",
-    citation: "BIM using Revit for Architects & Engineers · LOD 400 MEP Coordination"
+    coolingClass: wattsPerSqFt >= 500 ? "Direct-to-Chip Liquid (BX-200/BX-72)" : wattsPerSqFt >= 250 ? "Rear-Door Hybrid Cooling" : "Air-Cooled Cold Aisle",
+    citation: "BIM using Brix BIM for Architects & Engineers · LOD 400 MEP Coordination"
   };
 }
 

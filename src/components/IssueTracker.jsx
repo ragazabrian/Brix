@@ -1,4 +1,4 @@
-/* Brix Platform · Linear & Jira-Style Engineering Issue & Ticket Tracker
+/* Brix Platform · Brix Sprints & Brix Issues-Style Engineering Issue & Ticket Tracker
  * Create Tickets · List & Drag-and-Drop Board Views · Cycles/Sprints · Subtasks · Comments · localStorage Sync
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
@@ -24,7 +24,7 @@ const PRIORITIES = [
 const INITIAL_ISSUES = [
   {
     id: "BRX-101",
-    title: "Resolve Eaton Greenwood Log v14 +15d MV Switchgear Slip",
+    title: "Resolve VoltaGrid Greenwood Log v14 +15d MV Switchgear Slip",
     desc: "Copper busbar sub-tier delay impacts DFW 11.034 Hall 2 energization. Expedite staging via Irving Hub.",
     status: "Blocked",
     priority: "Urgent",
@@ -37,13 +37,13 @@ const INITIAL_ISSUES = [
       { id: "s2", label: "Issue expedited freight PO to Barnhart", done: false }
     ],
     comments: [
-      { id: "c1", author: "M. Reyes", time: "09:14", text: "Eaton confirmed factory test completes Friday; air-ride truck reserved." }
+      { id: "c1", author: "M. Reyes", time: "09:14", text: "VoltaGrid confirmed factory test completes Friday; air-ride truck reserved." }
     ]
   },
   {
     id: "BRX-102",
-    title: "Sign Vertiv Critical Power PKG-204 Recommendation to Award",
-    desc: "Vertiv leads bid matrix at 94/100 ($210k under Eaton and 8 weeks faster lead time).",
+    title: "Sign CryoCore Systems PKG-204 Recommendation to Award",
+    desc: "CryoCore leads bid matrix at 94/100 ($210k under VoltaGrid and 8 weeks faster lead time).",
     status: "In Review",
     priority: "High",
     campus: "IAD 08.112",
@@ -71,7 +71,7 @@ const INITIAL_ISSUES = [
   },
   {
     id: "BRX-104",
-    title: "Complete Hall 3-4 GB200 Cold Aisle L3 Functional Testing",
+    title: "Complete Hall 3-4 BX-200 Cold Aisle L3 Functional Testing",
     desc: "Verify 120 kW/rack direct-to-chip CDU pressure stability at 68°F cold aisle.",
     status: "In Progress",
     priority: "Medium",
@@ -85,7 +85,7 @@ const INITIAL_ISSUES = [
   {
     id: "BRX-105",
     title: "Audit IBC Seismic Design Category D Anchorage on Roof Chillers",
-    desc: "Require PE-stamped seismic calculations from Trane & Mitsubishi before submittal approval.",
+    desc: "Require PE-stamped seismic calculations from Aether & Kuroda before submittal approval.",
     status: "Backlog",
     priority: "Medium",
     campus: "CMH 05.019",
@@ -193,7 +193,7 @@ export default function IssueTracker({ onNotify, onAskAi }) {
       <section className="brix-card">
         <div className="brix-card__head" style={{ flexWrap: "wrap", gap: 12 }}>
           <div>
-            <h2 className="brix-card__title">Tickets, Issues &amp; Sprints (Linear / Jira)</h2>
+            <h2 className="brix-card__title">Tickets, Issues &amp; Sprints (Brix Sprints / Brix Issues)</h2>
             <p className="brix-card__sub">
               Create engineering, OFCI, BIM, and field tickets; drag across Kanban columns, manage sprint cycles, subtasks, and triage with Brix AI.
             </p>

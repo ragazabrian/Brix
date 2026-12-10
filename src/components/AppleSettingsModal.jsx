@@ -1,4 +1,4 @@
-/* Brix Platform · Apple macOS + Studio AI Settings Window
+/* Brix Platform · Brix Studio Brix Desktop + Studio AI Settings Window
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useState } from "react";
@@ -222,7 +222,7 @@ export default function AppleSettingsModal({
       }}
     >
       <motion.div className="brix-apple-settings" {...MODAL_PANEL_MOTION}>
-        {/* Left macOS Translucent Sidebar */}
+        {/* Left Brix Desktop Translucent Sidebar */}
         <aside className="brix-apple-settings__nav">
           <div className="brix-apple-settings__search">
             <HugeiconsIcon icon={Search01Icon} size={13} strokeWidth={2} />
@@ -298,7 +298,7 @@ export default function AppleSettingsModal({
                   <div className="brix-apple-row">
                     <div>
                       <div className="brix-apple-row__title">Sign-In Provider</div>
-                      <div className="brix-apple-row__sub">Authenticated via {authSession?.provider === "work-email" ? "Work Email" : "Google One-Tap"}</div>
+                      <div className="brix-apple-row__sub">Authenticated via {authSession?.provider === "work-email" ? "Work Email" : "Brix Single Sign-On"}</div>
                     </div>
                     <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={onSignOut}>
                       Sign out
@@ -324,7 +324,7 @@ export default function AppleSettingsModal({
                     </div>
                     <div className="brix-apple-theme-meta">
                       <HugeiconsIcon icon={Moon02Icon} size={13} />
-                      <span>Obsidian Dark</span>
+                      <span>Brix Graph Dark</span>
                       {theme === "dark" && <HugeiconsIcon icon={Tick02Icon} size={13} strokeWidth={2.4} />}
                     </div>
                   </button>
@@ -484,7 +484,7 @@ export default function AppleSettingsModal({
                   </div>
                 </div>
 
-                <div className="brix-apple-label">Optional ElevenLabs Turbo v2.5 Key (Local Only)</div>
+                <div className="brix-apple-label">Optional Brix Neural Voice Turbo v2.5 Key (Local Only)</div>
                 <form
                   className="brix-apple-group"
                   onSubmit={(e) => {
@@ -492,7 +492,7 @@ export default function AppleSettingsModal({
                     try {
                       if (elevenKeyDraft.trim()) {
                         localStorage.setItem("brix_elevenlabs_key", elevenKeyDraft.trim());
-                        onNotify?.("Saved ElevenLabs Turbo v2.5 key locally (browser-only)");
+                        onNotify?.("Saved Brix Neural Voice Turbo v2.5 key locally (browser-only)");
                       } else {
                         localStorage.removeItem("brix_elevenlabs_key");
                         onNotify?.("Cleared key; using free built-in Neural Studio Voice");

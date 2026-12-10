@@ -14,22 +14,22 @@ import {
 
 const INITIAL_SUBMITTALS = [
   { id: "SUB-412", spec: "26 24 13", title: "4000A MV Switchgear Coordination Study · Rev 14", disc: "Electrical", reviewer: "L. Chen (EoR)", due: "2d", status: "Pending Review" },
-  { id: "SUB-418", spec: "23 64 16", title: "GB200 Direct-to-Chip CDU Manifold Shop Drawings", disc: "Liquid Cooling", reviewer: "D. Patel (MEP)", due: "Today", status: "Approved" },
+  { id: "SUB-418", spec: "23 64 16", title: "BX-200 Direct-to-Chip CDU Manifold Shop Drawings", disc: "Liquid Cooling", reviewer: "D. Patel (MEP)", due: "Today", status: "Approved" },
   { id: "SUB-425", spec: "05 12 00", title: "Seismic Zone D Busway Bracing PE Calculations", disc: "Structural", reviewer: "B. Ragaza", due: "1d", status: "Revise & Resubmit" },
   { id: "SUB-431", spec: "26 32 13", title: "3.25 MW Tier-4F Acoustic Enclosure Attenuation", disc: "Power Gen", reviewer: "M. Reyes", due: "4d", status: "Approved" }
 ];
 
 const INITIAL_DCIM_HALLS = [
   { id: "h12", name: "Hall 1 & 2 · Core Compute", mwCap: 36, mwLoad: 29.4, pue: "1.16", tempF: "70.2°F", upsRedundancy: "N+2 Active", status: "Normal" },
-  { id: "h34", name: "Hall 3 & 4 · GB200 Liquid Cooled", mwCap: 48, mwLoad: 44.1, pue: "1.11", tempF: "68.0°F", upsRedundancy: "2N Active", status: "Normal" },
+  { id: "h34", name: "Hall 3 & 4 · BX-200 Liquid Cooled", mwCap: 48, mwLoad: 44.1, pue: "1.11", tempF: "68.0°F", upsRedundancy: "2N Active", status: "Normal" },
   { id: "sub", name: "345kV Main Utility Substation", mwCap: 148, mwLoad: 112.8, pue: "1.14", tempF: "64.5°F", upsRedundancy: "Dual Feed", status: "Normal" }
 ];
 
 const INITIAL_OFCI_MATCH = [
-  { id: "PO-8841", pkg: "OFCI-EL-0001 · Eaton MV Switchgear", amount: "$4.82M", po: true, fat: true, received: false, invoice: "Hold (-15d Slip)" },
-  { id: "PO-8849", pkg: "OFCI-LC-0003 · Vertiv 1.5 MW CDU", amount: "$3.28M", po: true, fat: true, received: true, invoice: "Ready to Release" },
-  { id: "PO-8854", pkg: "OFCI-EL-0004 · Schneider 4000A Busway", amount: "$1.65M", po: true, fat: true, received: true, invoice: "Paid · Verified" },
-  { id: "PO-8862", pkg: "OFCI-ME-0002 · Trane 2,200T Chiller", amount: "$4.11M", po: true, fat: true, received: false, invoice: "In Transit" }
+  { id: "PO-8841", pkg: "OFCI-EL-0001 · VoltaGrid MV Switchgear", amount: "$4.82M", po: true, fat: true, received: false, invoice: "Hold (-15d Slip)" },
+  { id: "PO-8849", pkg: "OFCI-LC-0003 · CryoCore 1.5 MW CDU", amount: "$3.28M", po: true, fat: true, received: true, invoice: "Ready to Release" },
+  { id: "PO-8854", pkg: "OFCI-EL-0004 · Helios 4000A Busway", amount: "$1.65M", po: true, fat: true, received: true, invoice: "Paid · Verified" },
+  { id: "PO-8862", pkg: "OFCI-ME-0002 · Aether 2,200T Chiller", amount: "$4.11M", po: true, fat: true, received: false, invoice: "In Transit" }
 ];
 
 const INITIAL_SHIPMENTS = [

@@ -1,5 +1,5 @@
 /* Brix Platform · AI-Native Construction Supply Chain & Procurement OS
- * Obsidian Studio UI · BetterGov.PH Design System · Hugeicons · Enterprise Package Catalog
+ * Brix Graph Studio UI · Brix Design System Design System · Hugeicons · Enterprise Package Catalog
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -211,15 +211,15 @@ const INITIAL_MATERIAL_PASSES = [
 ];
 
 const INITIAL_FIELD_MESSAGES = [
-  { id: "fm-1", channel: "#dfw-electrical", author: "M. Reyes", time: "08:42", text: "@Brian Eaton Greenwood confirmed busbar test passed. Ready to move OFCI-EL-0004 crates to Level 2.", seen: "Seen by 4", moveReq: "Move Request #MR-88: Shift 14 Busway crates Gate A -> Hall 4 L2", approved: false },
+  { id: "fm-1", channel: "#dfw-electrical", author: "M. Reyes", time: "08:42", text: "@Brian VoltaGrid Greenwood confirmed busbar test passed. Ready to move OFCI-EL-0004 crates to Level 2.", seen: "Seen by 4", moveReq: "Move Request #MR-88: Shift 14 Busway crates Gate A -> Hall 4 L2", approved: false },
   { id: "fm-2", channel: "#gate-logistics", author: "Site Security", time: "09:05", text: "Carrier Barnhart Heavy Haul checked in at Gate A via QR Pass MP-2041 (OTP 482-910 verified).", seen: "Seen by 6", moveReq: null, approved: false },
-  { id: "fm-3", channel: "#submittal-approvals", author: "D. Patel", time: "09:18", text: "@L.Chen Trane Rev C acoustic response uploaded. Awaiting final sign-off before Tuesday.", seen: "Seen by 3", moveReq: null, approved: false }
+  { id: "fm-3", channel: "#submittal-approvals", author: "D. Patel", time: "09:18", text: "@L.Chen Aether Rev C acoustic response uploaded. Awaiting final sign-off before Tuesday.", seen: "Seen by 3", moveReq: null, approved: false }
 ];
 
 const INITIAL_CONTRACT_CLAUSES = [
-  { id: "cr-1", pkg: "PKG-204 · Eaton Power Systems", clause: "Clause 11.2 · Warranty Commencement", risk: "critical", issue: "Starts 18 months from factory shipment instead of site energization.", redline: "Amend to 24 months from Substantial Completion / Commissioning.", resolved: false },
-  { id: "cr-2", pkg: "PKG-204 · Mitsubishi Electric", clause: "Exceptions Row 3 · Seismic Zone 4", risk: "at-risk", issue: "Vendor excludes IBC Seismic Design Category D anchorage calculations.", redline: "Require PE-stamped seismic calcs included in base lump sum.", resolved: false },
-  { id: "cr-3", pkg: "OFCI-ME-0002 · Trane Mission Critical", clause: "Clause 7.4 · Copper & Tariff Escalation", risk: "at-risk", issue: "Uncapped material escalation pass-through after 90 days.", redline: "Cap escalation at 3% indexed to LME Copper with 30-day notice.", resolved: false }
+  { id: "cr-1", pkg: "PKG-204 · VoltaGrid Power", clause: "Clause 11.2 · Warranty Commencement", risk: "critical", issue: "Starts 18 months from factory shipment instead of site energization.", redline: "Amend to 24 months from Substantial Completion / Commissioning.", resolved: false },
+  { id: "cr-2", pkg: "PKG-204 · Kuroda Power", clause: "Exceptions Row 3 · Seismic Zone 4", risk: "at-risk", issue: "Vendor excludes IBC Seismic Design Category D anchorage calculations.", redline: "Require PE-stamped seismic calcs included in base lump sum.", resolved: false },
+  { id: "cr-3", pkg: "OFCI-ME-0002 · Aether Thermal", clause: "Clause 7.4 · Copper & Tariff Escalation", risk: "at-risk", issue: "Uncapped material escalation pass-through after 90 days.", redline: "Cap escalation at 3% indexed to LME Copper with 30-day notice.", resolved: false }
 ];
 
 const INITIAL_SAFETY_ZONES = [
@@ -357,7 +357,7 @@ export default function App() {
   const [lookaheadMode, setLookaheadMode] = useState("onsite");
   const [quickPrompt, setQuickPrompt] = useState("");
 
-  // Live Simulation & Figma 810:19568 Interactive States
+  // Live Simulation & Brix Design 810:19568 Interactive States
   const [simItemId, setSimItemId] = useState("pd-0001");
   const [simShiftDays, setSimShiftDays] = useState(0);
   const [selectedCell, setSelectedCell] = useState(null);
@@ -370,7 +370,7 @@ export default function App() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [createTab, setCreateTab] = useState("package");
-  const [newPkg, setNewPkg] = useState({ name: "", spec: "", vendor: "Eaton Power Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage" });
+  const [newPkg, setNewPkg] = useState({ name: "", spec: "", vendor: "VoltaGrid Power", project: "DFW 11.034", category: "Electrical · Medium Voltage" });
   const [selectedVendorChangeId, setSelectedVendorChangeId] = useState("vc-1");
   const [onboardStep, setOnboardStep] = useState(1);
   const [workspacePlan, setWorkspacePlan] = useState("Growth · $199/mo");
@@ -390,7 +390,7 @@ export default function App() {
   const [contractClauses, setContractClauses] = useState(() => savedWs.contractClauses || INITIAL_CONTRACT_CLAUSES);
   const [safetyZones, setSafetyZones] = useState(() => savedWs.safetyZones || INITIAL_SAFETY_ZONES);
 
-  // Brix AI Drawer (BetterGov Chat UI + 3-State Mascot + Voice + Checklist)
+  // Brix AI Drawer (Brix Chat UI + 3-State Mascot + Voice + Checklist)
   const [aiOpen, setAiOpen] = useState(false);
   const [aiInput, setAiInput] = useState("");
   const [aiBotState, setAiBotState] = useState("idle");
@@ -403,15 +403,15 @@ export default function App() {
   const chatEndRef = useRef(null);
   const recognitionRef = useRef(null);
   const [aiTodos, setAiTodos] = useState([
-    { id: "t-1", label: "Approve Eaton Log v14 diff", badge: "Due 09:00", done: false },
+    { id: "t-1", label: "Approve VoltaGrid Log v14 diff", badge: "Due 09:00", done: false },
     { id: "t-2", label: "Reroute Gate B pour conflict", badge: "Today", done: false },
-    { id: "t-3", label: "Verify Vertiv PKG-204 RTA", badge: "Done", done: true }
+    { id: "t-3", label: "Verify CryoCore PKG-204 RTA", badge: "Done", done: true }
   ]);
   const [aiMessages, setAiMessages] = useState([
     {
       role: "ai",
       tag: "observed",
-      text: "UPS Switchgear (OFCI-EL-0001) slipped 15 days in Eaton Log v14 and is pacing DFW 11.034. Ask about float impact, vendor bids, or gate conflicts."
+      text: "UPS Switchgear (OFCI-EL-0001) slipped 15 days in VoltaGrid Log v14 and is pacing DFW 11.034. Ask about float impact, vendor bids, or gate conflicts."
     }
   ]);
 
@@ -605,8 +605,8 @@ export default function App() {
       if (Array.isArray(saved) && saved.length) return saved;
     } catch { }
     return [
-      { id: "act-1", text: "Eaton Log v14 ingested (+15d busbar slip flagged)", time: "Just now", page: "vendor-logs", unread: true },
-      { id: "act-2", text: "Vertiv PKG-204 leveled at 94/100 ($210k under budget)", time: "6m ago", page: "bid-leveling", unread: true },
+      { id: "act-1", text: "VoltaGrid Log v14 ingested (+15d busbar slip flagged)", time: "Just now", page: "vendor-logs", unread: true },
+      { id: "act-2", text: "CryoCore PKG-204 leveled at 94/100 ($210k under budget)", time: "6m ago", page: "bid-leveling", unread: true },
       { id: "act-3", text: "DFW 11.034 Gate B concrete pour & crane conflict detected", time: "14m ago", page: "last-mile", unread: false }
     ];
   });
@@ -771,7 +771,7 @@ export default function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  // Real Studio Neural Voice Executive Summary (ElevenLabs-style Personas + Live Clock)
+  // Real Studio Neural Voice Executive Summary (Brix Neural Voice-style Personas + Live Clock)
   const [briefSeconds, setBriefSeconds] = useState(0);
   const [voiceEngineLabel, setVoiceEngineLabel] = useState("Neural Studio");
   const toggleBriefAudio = async () => {
@@ -782,7 +782,7 @@ export default function App() {
     }
     setBriefSeconds(0);
     setBriefPlaying(true);
-    const script = `Good morning Brian. ${criticalCount} critical packages need action across ${pdItems.length} tracked records. UPS Switchgear slipped 15 days in Eaton Log v14. Schneider 4000 amp busway finished 5 days early at the Irving hub.`;
+    const script = `Good morning Brian. ${criticalCount} critical packages need action across ${pdItems.length} tracked records. UPS Switchgear slipped 15 days in VoltaGrid Log v14. Helios 4000 amp busway finished 5 days early at the Irving hub.`;
     const res = await speakStudioVoice(script, voiceProfileId, () => setBriefPlaying(false));
     if (res?.engine) setVoiceEngineLabel(res.engine);
   };
@@ -825,7 +825,7 @@ export default function App() {
       name: draft.name || "Untitled OFCI Package",
       spec: draft.spec || "Custom Specification",
       project: draft.project || "DFW 11.034",
-      vendor: draft.vendor || "Eaton Power Systems",
+      vendor: draft.vendor || "VoltaGrid Power",
       category: draft.category || "Electrical · Medium Voltage",
       status: draft.status || "pending",
       needBy: draft.needBy || "2027-04-01",
@@ -956,9 +956,9 @@ export default function App() {
       `# Recommendation to Award: ${BID_MATRIX.packageTitle}`,
       `Generated by Brix OS · ${new Date().toISOString().slice(0, 10)}`,
       ``,
-      `## Recommended Vendor: Vertiv Critical Power (Score: 94 / 100)`,
-      `- Total Lump Sum: $4,610,000 ($210,000 under Eaton)`,
-      `- Guaranteed Factory Lead Time: 34 weeks (8 weeks faster than Eaton)`,
+      `## Recommended Vendor: CryoCore Systems (Score: 94 / 100)`,
+      `- Total Lump Sum: $4,610,000 ($210,000 under VoltaGrid)`,
+      `- Guaranteed Factory Lead Time: 34 weeks (8 weeks faster than VoltaGrid)`,
       `- Full UL 1778 & Seismic Compliance with 2 FAT Witness slots included`,
       ``,
       `## Bid Leveling Matrix`,
@@ -1202,7 +1202,7 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Collapsible BetterGov-Style Sub-Navigation Panel (Left) */}
+      {/* Collapsible Brix-Style Sub-Navigation Panel (Left) */}
       <AnimatePresence initial={false}>
       {subnavOpen && (
         <motion.aside
@@ -1297,7 +1297,7 @@ export default function App() {
       )}
       </AnimatePresence>
 
-      {/* Main Obsidian Floating Canvas */}
+      {/* Main Brix Graph Floating Canvas */}
       <div className="brix-main">
         <header className="brix-topbar">
           <div className="brix-topbar__left">
@@ -2236,9 +2236,9 @@ export default function App() {
                     <tbody>
                       {[
                         { item: "Graphene-Enhanced Structural Concrete (Hall 4)", vendor: "Universal Mix Supply", co2: "8,420 tCO2e", delta: "-24% lower", status: "on-track" },
-                        { item: "Medium-Voltage Copper Busway & Switchgear", vendor: "Eaton Power Systems", co2: "6,190 tCO2e", delta: "-8% lower", status: "on-track" },
-                        { item: "Tier-4F Diesel Standby Generators (4x)", vendor: "Caterpillar Critical Power", co2: "11,340 tCO2e", delta: "+3% over", status: "at-risk" },
-                        { item: "Recycled EAF Structural Steel Framing", vendor: "Nucor Data Infra", co2: "9,810 tCO2e", delta: "-19% lower", status: "on-track" }
+                        { item: "Medium-Voltage Copper Busway & Switchgear", vendor: "VoltaGrid Power", co2: "6,190 tCO2e", delta: "-8% lower", status: "on-track" },
+                        { item: "Tier-4F Diesel Standby Generators (4x)", vendor: "IronPeak Critical Power", co2: "11,340 tCO2e", delta: "+3% over", status: "at-risk" },
+                        { item: "Recycled EAF Structural Steel Framing", vendor: "ForgeSpan Data Infra", co2: "9,810 tCO2e", delta: "-19% lower", status: "on-track" }
                       ].map((row) => (
                         <tr key={row.item}>
                           <td><strong>{row.item}</strong></td>
@@ -2680,7 +2680,7 @@ export default function App() {
         </main>
       </div>
 
-      {/* Docked Right-Side BetterGov AI Chat Panel */}
+      {/* Docked Right-Side Brix AI Chat Panel */}
       <AnimatePresence>
       {aiOpen && (
         <motion.aside
@@ -2891,7 +2891,7 @@ export default function App() {
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", position: "relative", zIndex: 2 }}>
             {[
               "Why did OFCI-EL-0001 slip?",
-              "Compare Vertiv vs Eaton",
+              "Compare CryoCore vs VoltaGrid",
               "Check Gate B conflict"
             ].map((prompt) => (
               <button
@@ -2943,7 +2943,7 @@ export default function App() {
       )}
       </AnimatePresence>
 
-      {/* Delivery Detail & Interactive Site Plan Drawer (Figma 810:19568) */}
+      {/* Delivery Detail & Interactive Site Plan Drawer (Brix Design 810:19568) */}
       {selectedDelivery && (
         <div
           className="brix-drawer-backdrop"
@@ -3059,7 +3059,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Apple macOS + Studio Two-Pane System Settings Window */}
+      {/* Brix Studio Brix Desktop + Studio Two-Pane System Settings Window */}
       {profileOpen && (
         <AppleSettingsModal
           onClose={() => setProfileOpen(false)}
@@ -3190,7 +3190,7 @@ export default function App() {
                         pdId: "pd-0002",
                         itemCode: "OFCI-ME-0002",
                         itemName: "2,200-Ton Centrifugal Chiller #2",
-                        vendor: "Trane Mission Critical",
+                        vendor: "Aether Thermal",
                         logVersion: `Log v${12 + vendorChanges.length}`,
                         field: "Factory Ship Date",
                         oldVal: "2026-12-18",
@@ -3203,7 +3203,7 @@ export default function App() {
                       setSelectedVendorChangeId(nextId);
                       setCreateOpen(false);
                       setPage("vendor-logs");
-                      notify("Ingested Trane Factory Log diff into review queue");
+                      notify("Ingested Aether Factory Log diff into review queue");
                     }}
                   >
                     Simulate Live Vendor Log Diff
@@ -3226,7 +3226,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Destructive Archive Confirmation Modal (Figma 810:19568 · 13) */}
+      {/* Destructive Archive Confirmation Modal (Brix Design 810:19568 · 13) */}
       {deleteTarget && (
         <div
           className="brix-drawer-backdrop"
@@ -3443,7 +3443,7 @@ export default function App() {
       )}
       </AnimatePresence>
 
-      {/* Apple iOS / Android Floating Liquid Glass Bottom Tab Bar (Mobile & Tablet) */}
+      {/* Brix Studio iOS / Android Floating Liquid Glass Bottom Tab Bar (Mobile & Tablet) */}
       <nav className="brix-mobile-tabbar" aria-label="Mobile primary navigation">
         <button
           type="button"

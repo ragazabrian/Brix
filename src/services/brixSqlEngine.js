@@ -22,24 +22,24 @@ export function createSeedDatabase() {
     ofci_packages: {
       columns: ["code", "campus_code", "equipment", "discipline", "vendor", "value_musd", "float_days", "status", "need_by"],
       rows: [
-        { code: "OFCI-EL-0001", campus_code: "DFW 11.034", equipment: "3.0 MW MV Switchgear Lineup", discipline: "Electrical", vendor: "Eaton Power Systems", value_musd: 14.8, float_days: -15, status: "critical", need_by: "2026-12-28" },
-        { code: "OFCI-LC-0003", campus_code: "DFW 11.034", equipment: "1.5 MW GB200 Liquid Cooling CDU", discipline: "Liquid Cooling", vendor: "Vertiv Critical Power", value_musd: 11.2, float_days: 4, status: "on-track", need_by: "2026-12-19" },
-        { code: "OFCI-ME-0002", campus_code: "DFW 11.034", equipment: "2,200T Adiabatic Centrifugal Chiller", discipline: "Mechanical", vendor: "Trane Mission Critical", value_musd: 16.4, float_days: -6, status: "at-risk", need_by: "2027-01-12" },
-        { code: "OFCI-EL-0004", campus_code: "DFW 11.034", equipment: "4000A Sandwich Copper Busway", discipline: "Electrical", vendor: "Schneider Electric", value_musd: 6.8, float_days: 5, status: "on-track", need_by: "2026-12-22" },
-        { code: "OFCI-GN-0008", campus_code: "IAD 08.112", equipment: "3.25 MW Tier-4F Standby GenSet", discipline: "Power Gen", vendor: "Caterpillar Power", value_musd: 22.5, float_days: 2, status: "on-track", need_by: "2027-01-20" },
-        { code: "PKG-204", campus_code: "IAD 08.112", equipment: "Critical Power Switchgear RFP", discipline: "Electrical", vendor: "Vertiv Critical Power", value_musd: 4.61, float_days: 8, status: "on-track", need_by: "2027-02-04" },
-        { code: "OFCI-ST-0012", campus_code: "CMH 05.019", equipment: "Hall C Structural Steel Package", discipline: "Structural", vendor: "Nucor Vulcraft", value_musd: 19.3, float_days: -18, status: "critical", need_by: "2026-12-30" },
-        { code: "OFCI-ME-0019", campus_code: "PHX 03.008", equipment: "Solar Carport Inverter Array", discipline: "Electrical", vendor: "Schneider Electric", value_musd: 8.4, float_days: 6, status: "on-track", need_by: "2027-01-15" }
+        { code: "OFCI-EL-0001", campus_code: "DFW 11.034", equipment: "3.0 MW MV Switchgear Lineup", discipline: "Electrical", vendor: "VoltaGrid Power", value_musd: 14.8, float_days: -15, status: "critical", need_by: "2026-12-28" },
+        { code: "OFCI-LC-0003", campus_code: "DFW 11.034", equipment: "1.5 MW BX-200 Liquid Cooling CDU", discipline: "Liquid Cooling", vendor: "CryoCore Systems", value_musd: 11.2, float_days: 4, status: "on-track", need_by: "2026-12-19" },
+        { code: "OFCI-ME-0002", campus_code: "DFW 11.034", equipment: "2,200T Adiabatic Centrifugal Chiller", discipline: "Mechanical", vendor: "Aether Thermal", value_musd: 16.4, float_days: -6, status: "at-risk", need_by: "2027-01-12" },
+        { code: "OFCI-EL-0004", campus_code: "DFW 11.034", equipment: "4000A Sandwich Copper Busway", discipline: "Electrical", vendor: "Helios Switchgear", value_musd: 6.8, float_days: 5, status: "on-track", need_by: "2026-12-22" },
+        { code: "OFCI-GN-0008", campus_code: "IAD 08.112", equipment: "3.25 MW Tier-4F Standby GenSet", discipline: "Power Gen", vendor: "IronPeak Generation", value_musd: 22.5, float_days: 2, status: "on-track", need_by: "2027-01-20" },
+        { code: "PKG-204", campus_code: "IAD 08.112", equipment: "Critical Power Switchgear RFP", discipline: "Electrical", vendor: "CryoCore Systems", value_musd: 4.61, float_days: 8, status: "on-track", need_by: "2027-02-04" },
+        { code: "OFCI-ST-0012", campus_code: "CMH 05.019", equipment: "Hall C Structural Steel Package", discipline: "Structural", vendor: "ForgeSpan Steel", value_musd: 19.3, float_days: -18, status: "critical", need_by: "2026-12-30" },
+        { code: "OFCI-ME-0019", campus_code: "PHX 03.008", equipment: "Solar Carport Inverter Array", discipline: "Electrical", vendor: "Helios Switchgear", value_musd: 8.4, float_days: 6, status: "on-track", need_by: "2027-01-15" }
       ]
     },
     oem_vendors: {
       columns: ["id", "name", "median_lead_wks", "p90_lead_wks", "otd_pct", "committed_musd", "risk_tier"],
       rows: [
-        { id: "v-schneider", name: "Schneider Electric", median_lead_wks: 26, p90_lead_wks: 31, otd_pct: 97, committed_musd: 842, risk_tier: "Low" },
-        { id: "v-vertiv", name: "Vertiv Critical Power", median_lead_wks: 34, p90_lead_wks: 40, otd_pct: 95, committed_musd: 910, risk_tier: "Low" },
-        { id: "v-trane", name: "Trane Mission Critical", median_lead_wks: 38, p90_lead_wks: 46, otd_pct: 91, committed_musd: 760, risk_tier: "Medium" },
-        { id: "v-eaton", name: "Eaton Power Systems", median_lead_wks: 42, p90_lead_wks: 54, otd_pct: 84, committed_musd: 1040, risk_tier: "High" },
-        { id: "v-cat", name: "Caterpillar Power", median_lead_wks: 52, p90_lead_wks: 64, otd_pct: 88, committed_musd: 690, risk_tier: "Medium" }
+        { id: "v-schneider", name: "Helios Switchgear", median_lead_wks: 26, p90_lead_wks: 31, otd_pct: 97, committed_musd: 842, risk_tier: "Low" },
+        { id: "v-vertiv", name: "CryoCore Systems", median_lead_wks: 34, p90_lead_wks: 40, otd_pct: 95, committed_musd: 910, risk_tier: "Low" },
+        { id: "v-trane", name: "Aether Thermal", median_lead_wks: 38, p90_lead_wks: 46, otd_pct: 91, committed_musd: 760, risk_tier: "Medium" },
+        { id: "v-eaton", name: "VoltaGrid Power", median_lead_wks: 42, p90_lead_wks: 54, otd_pct: 84, committed_musd: 1040, risk_tier: "High" },
+        { id: "v-cat", name: "IronPeak Generation", median_lead_wks: 52, p90_lead_wks: 64, otd_pct: 88, committed_musd: 690, risk_tier: "Medium" }
       ]
     },
     gate_passes: {
@@ -54,7 +54,7 @@ export function createSeedDatabase() {
       columns: ["id", "csi_spec", "title", "discipline", "reviewer", "status"],
       rows: [
         { id: "SUB-412", csi_spec: "26 24 13", title: "4000A MV Switchgear Coordination Study", discipline: "Electrical", reviewer: "L. Chen", status: "Pending Review" },
-        { id: "SUB-418", csi_spec: "23 64 16", title: "GB200 CDU Manifold Shop Drawings", discipline: "Liquid Cooling", reviewer: "D. Patel", status: "Approved" },
+        { id: "SUB-418", csi_spec: "23 64 16", title: "BX-200 CDU Manifold Shop Drawings", discipline: "Liquid Cooling", reviewer: "D. Patel", status: "Approved" },
         { id: "SUB-425", csi_spec: "05 12 00", title: "Seismic Zone D Busway Bracing Calcs", discipline: "Structural", reviewer: "B. Ragaza", status: "Revise & Resubmit" }
       ]
     }

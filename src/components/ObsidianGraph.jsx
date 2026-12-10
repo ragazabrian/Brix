@@ -1,4 +1,4 @@
-/* Brix Obsidian-Style Force-Directed Knowledge Graph
+/* Brix Brix Graph-Style Force-Directed Knowledge Graph
  * Live Physics Engine (Spring + Repulsion + Gravity) · Drag Nodes · Hover Neighborhoods · Zoom & Filter
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
@@ -12,19 +12,19 @@ const GRAPH_NODES = [
   { id: "phx", label: "PHX 03.008 Mesa", type: "campus", r: 11, meta: "86% Hall B · $620M committed · 166 packages" },
 
   // Critical OFCI Packages
-  { id: "p-el1", label: "OFCI-EL-0001 UPS", type: "package", status: "critical", r: 11, meta: "3.0 MW Switchgear · -15d float · Eaton Log v14" },
-  { id: "p-me2", label: "OFCI-ME-0002 Chiller", type: "package", status: "at-risk", r: 10, meta: "2,200T Centrifugal Chiller · -6d float · Trane" },
-  { id: "p-el4", label: "OFCI-EL-0004 Busway", type: "package", status: "on-track", r: 10, meta: "4000A Copper Busway · +5d early · Schneider" },
+  { id: "p-el1", label: "OFCI-EL-0001 UPS", type: "package", status: "critical", r: 11, meta: "3.0 MW Switchgear · -15d float · VoltaGrid Log v14" },
+  { id: "p-me2", label: "OFCI-ME-0002 Chiller", type: "package", status: "at-risk", r: 10, meta: "2,200T Centrifugal Chiller · -6d float · Aether" },
+  { id: "p-el4", label: "OFCI-EL-0004 Busway", type: "package", status: "on-track", r: 10, meta: "4000A Copper Busway · +5d early · Helios" },
   { id: "p-gn8", label: "OFCI-GN-0008 GenSet", type: "package", status: "on-track", r: 10, meta: "3.25 MW Tier-4F Generator · FAT passed · Cat" },
-  { id: "p-lc3", label: "OFCI-LC-0003 CDU", type: "package", status: "on-track", r: 10, meta: "1.5 MW Liquid Cooling CDU · Vertiv · ORv3" },
-  { id: "p-204", label: "PKG-204 Switchgear RFP", type: "package", status: "at-risk", r: 10, meta: "Vertiv 94/100 ($4.61M) vs Eaton 86/100 ($4.82M)" },
+  { id: "p-lc3", label: "OFCI-LC-0003 CDU", type: "package", status: "on-track", r: 10, meta: "1.5 MW Liquid Cooling CDU · CryoCore · ORv3" },
+  { id: "p-204", label: "PKG-204 Switchgear RFP", type: "package", status: "at-risk", r: 10, meta: "CryoCore 94/100 ($4.61M) vs VoltaGrid 86/100 ($4.82M)" },
 
   // OEM Vendors
-  { id: "v-eaton", label: "Eaton Power Systems", type: "vendor", r: 10, meta: "42w median lead time · 1 open log diff (v14)" },
-  { id: "v-vertiv", label: "Vertiv Critical Power", type: "vendor", r: 10, meta: "34w median lead time · Recommended for PKG-204" },
-  { id: "v-trane", label: "Trane Mission Critical", type: "vendor", r: 9.5, meta: "38w lead time · Rev C acoustic submittal" },
-  { id: "v-schneider", label: "Schneider Electric", type: "vendor", r: 9.5, meta: "26w lead time · Irving Hub staging active" },
-  { id: "v-cat", label: "Caterpillar Power", type: "vendor", r: 9.5, meta: "52w lead time · P90 tail risk monitored" },
+  { id: "v-eaton", label: "VoltaGrid Power", type: "vendor", r: 10, meta: "42w median lead time · 1 open log diff (v14)" },
+  { id: "v-vertiv", label: "CryoCore Systems", type: "vendor", r: 10, meta: "34w median lead time · Recommended for PKG-204" },
+  { id: "v-trane", label: "Aether Thermal", type: "vendor", r: 9.5, meta: "38w lead time · Rev C acoustic submittal" },
+  { id: "v-schneider", label: "Helios Switchgear", type: "vendor", r: 9.5, meta: "26w lead time · Irving Hub staging active" },
+  { id: "v-cat", label: "IronPeak Generation", type: "vendor", r: 9.5, meta: "52w lead time · P90 tail risk monitored" },
 
   // OCP Specs & Standards
   { id: "s-orv3", label: "OCP Open Rack v3", type: "spec", r: 9.5, meta: "Rev 2.0 · 48V busbar & blind-mate liquid cooling" },
@@ -216,7 +216,7 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
       const isLight = theme === "light";
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle Obsidian dot grid
+      // Subtle Brix Graph dot grid
       ctx.fillStyle = isLight ? "rgba(17,18,22,0.08)" : "rgba(255,255,255,0.06)";
       const gap = 26;
       for (let gx = (simRef.current.panX % gap); gx < w; gx += gap) {

@@ -47,10 +47,10 @@ const fmtM = (n) => `$${(Number(n) / 1_000_000).toFixed(2)}M`;
    1. BUDGETS VS QUOTES & 6-STAGE COST BRIDGE
    ============================================================================ */
 const INITIAL_BUDGETS = [
-  { id: "b-1", pkg: "PKG-204 · MV Switchgear Lineup", campus: "DFW 11.034", original: 2100000, revisions: [{ delta: 150000, reason: "Seismic Zone D bus bracing upgrade", by: "B. Ragaza", ts: "2026-11-18" }], bidsIn: 2740000, leveled: 2680000, awarded: 2680000, committed: 0, supplier: "Vertiv Critical Power" },
-  { id: "b-2", pkg: "OFCI-ME-0002 · 2,200T Chillers (4x)", campus: "DFW 11.034", original: 4200000, revisions: [], bidsIn: 4380000, leveled: 4320000, awarded: 0, committed: 0, supplier: "Trane Mission Critical" },
-  { id: "b-3", pkg: "OFCI-EL-0004 · 4000A Copper Busway", campus: "IAD 08.112", original: 1850000, revisions: [], bidsIn: 1790000, leveled: 1740000, awarded: 1740000, committed: 1740000, supplier: "Schneider Electric" },
-  { id: "b-4", pkg: "OFCI-GN-0008 · Tier-4F Generators", campus: "CMH 05.019", original: 6400000, revisions: [{ delta: 220000, reason: "Acoustic enclosure attenuation", by: "D. Patel", ts: "2026-12-01" }], bidsIn: 6580000, leveled: 6510000, awarded: 6510000, committed: 6510000, supplier: "Caterpillar Power" }
+  { id: "b-1", pkg: "PKG-204 · MV Switchgear Lineup", campus: "DFW 11.034", original: 2100000, revisions: [{ delta: 150000, reason: "Seismic Zone D bus bracing upgrade", by: "B. Ragaza", ts: "2026-11-18" }], bidsIn: 2740000, leveled: 2680000, awarded: 2680000, committed: 0, supplier: "CryoCore Systems" },
+  { id: "b-2", pkg: "OFCI-ME-0002 · 2,200T Chillers (4x)", campus: "DFW 11.034", original: 4200000, revisions: [], bidsIn: 4380000, leveled: 4320000, awarded: 0, committed: 0, supplier: "Aether Thermal" },
+  { id: "b-3", pkg: "OFCI-EL-0004 · 4000A Copper Busway", campus: "IAD 08.112", original: 1850000, revisions: [], bidsIn: 1790000, leveled: 1740000, awarded: 1740000, committed: 1740000, supplier: "Helios Switchgear" },
+  { id: "b-4", pkg: "OFCI-GN-0008 · Tier-4F Generators", campus: "CMH 05.019", original: 6400000, revisions: [{ delta: 220000, reason: "Acoustic enclosure attenuation", by: "D. Patel", ts: "2026-12-01" }], bidsIn: 6580000, leveled: 6510000, awarded: 6510000, committed: 6510000, supplier: "IronPeak Generation" }
 ];
 
 export function BudgetsView({ onDownload, onNotify }) {
@@ -321,10 +321,10 @@ export function RfpBuilderView({ onDownload, onNotify }) {
    3. OEM & SUBCONTRACTOR DIRECTORY
    ============================================================================ */
 const INITIAL_SUPPLIERS = [
-  { id: "sup-1", name: "Vertiv Critical Power", trade: "Electrical · UPS & Liquid Cooling", region: "North America / EMEA", cert: "UL 1778 · OCP ORv3", lead: "34w", score: 95, contact: "S. Morales · bids@vertiv-oem.example", invited: true },
-  { id: "sup-2", name: "Eaton Power Systems", trade: "Electrical · MV Switchgear", region: "North America", cert: "UL 1558 · Seismic D", lead: "42w", score: 86, contact: "K. Lindholm · greenwood@eaton-oem.example", invited: true },
-  { id: "sup-3", name: "Schneider Electric", trade: "Electrical · Busway & Prefab E-House", region: "Global", cert: "IEC 61439 · ISO 14001", lead: "26w", score: 97, contact: "R. Patel · irving@schneider-oem.example", invited: false },
-  { id: "sup-4", name: "Trane Mission Critical", trade: "Mechanical · Centrifugal Chillers", region: "North America", cert: "AHRI 550/590 · ASHRAE", lead: "38w", score: 91, contact: "M. Alvarez · chillers@trane-oem.example", invited: false },
+  { id: "sup-1", name: "CryoCore Systems", trade: "Electrical · UPS & Liquid Cooling", region: "North America / EMEA", cert: "UL 1778 · OCP ORv3", lead: "34w", score: 95, contact: "S. Morales · bids@vertiv-oem.example", invited: true },
+  { id: "sup-2", name: "VoltaGrid Power", trade: "Electrical · MV Switchgear", region: "North America", cert: "UL 1558 · Seismic D", lead: "42w", score: 86, contact: "K. Lindholm · greenwood@eaton-oem.example", invited: true },
+  { id: "sup-3", name: "Helios Switchgear", trade: "Electrical · Busway & Prefab E-House", region: "Global", cert: "IEC 61439 · ISO 14001", lead: "26w", score: 97, contact: "R. Patel · irving@schneider-oem.example", invited: false },
+  { id: "sup-4", name: "Aether Thermal", trade: "Mechanical · Centrifugal Chillers", region: "North America", cert: "AHRI 550/590 · ASHRAE", lead: "38w", score: 91, contact: "M. Alvarez · chillers@trane-oem.example", invited: false },
   { id: "sup-5", name: "Rosendin Mission Critical", trade: "Subcontractor · Electrical Install", region: "US Hyperscale", cert: "EMR 0.62 · $2.5B Bonding", lead: "Field Crew", score: 94, contact: "T. Nguyen · prebuild@rosendin.example", invited: false }
 ];
 
@@ -404,8 +404,8 @@ export function SupplierDirectoryView({ onNotify }) {
    ============================================================================ */
 const INITIAL_SLIDES = [
   { id: "sl-1", tag: "EXECUTIVE SUMMARY", title: "Q4 Hyperscale Portfolio Readiness: 94.4% OTD", metric: "$4.48B Committed", body: "Active OFCI packages tracked across 6 hyperscale campuses. Phase 1 Dallas Hall 4 is 94% ready to commission; UPS Switchgear (OFCI-EL-0001) recovery plan active." },
-  { id: "sl-2", tag: "BUDGET BRIDGE", title: "Original vs. Projected Cost Variance (+3.2%)", metric: "$14.55M Original", body: "Two approved scope revisions logged with full audit history. Vertiv Critical Power saves $210k and 8 weeks of lead time on PKG-204." },
-  { id: "sl-3", tag: "CRITICAL PATH", title: "Gate B Conflict Resolution & Crane Lift Plan", metric: "0 Unresolved Conflicts", body: "Rerouting Eaton heavy haul from Gate B (10:00 CST concrete pour) to Gate A 09:00 window preserves 60t mobile crane lift schedule." },
+  { id: "sl-2", tag: "BUDGET BRIDGE", title: "Original vs. Projected Cost Variance (+3.2%)", metric: "$14.55M Original", body: "Two approved scope revisions logged with full audit history. CryoCore Systems saves $210k and 8 weeks of lead time on PKG-204." },
+  { id: "sl-3", tag: "CRITICAL PATH", title: "Gate B Conflict Resolution & Crane Lift Plan", metric: "0 Unresolved Conflicts", body: "Rerouting VoltaGrid heavy haul from Gate B (10:00 CST concrete pour) to Gate A 09:00 window preserves 60t mobile crane lift schedule." },
   { id: "sl-4", tag: "COMMISSIONING", title: "Cx L1 to L5 Integrated Systems Milestones", metric: "78% L4 Complete", body: "Hall 4 liquid cooling manifolds pressurized and busway staged 5 days ahead of baseline at Irving logistics hub." }
 ];
 
@@ -722,22 +722,22 @@ export function AiEvalsView({ onNotify }) {
    7. RFI ROUTING & +-15% BID OUTLIER CHECKER
    ============================================================================ */
 const INITIAL_RFIS = [
-  { id: "RFI-104", pkg: "PKG-204 · Switchgear", vendor: "Vertiv Critical Power", question: "Confirm IBC Seismic Design Category D anchorage bolt pattern for Hall 4 pad.", eor: "M. Reyes (EoR)", status: "open", publishMode: null },
-  { id: "RFI-105", pkg: "OFCI-ME-0002 · Chillers", vendor: "Trane Mission Critical", question: "Verify glycol concentration (30% vs 35%) for roof condenser coil rating.", eor: "D. Patel (Mech)", status: "open", publishMode: null },
-  { id: "RFI-106", pkg: "OFCI-EL-0004 · Busway", vendor: "Schneider Electric", question: "Clarify tap-off box lug size for 4000A copper riser feed.", eor: "L. Chen (Elec)", status: "answered", publishMode: "Published to All Bidders" }
+  { id: "RFI-104", pkg: "PKG-204 · Switchgear", vendor: "CryoCore Systems", question: "Confirm IBC Seismic Design Category D anchorage bolt pattern for Hall 4 pad.", eor: "M. Reyes (EoR)", status: "open", publishMode: null },
+  { id: "RFI-105", pkg: "OFCI-ME-0002 · Chillers", vendor: "Aether Thermal", question: "Verify glycol concentration (30% vs 35%) for roof condenser coil rating.", eor: "D. Patel (Mech)", status: "open", publishMode: null },
+  { id: "RFI-106", pkg: "OFCI-EL-0004 · Busway", vendor: "Helios Switchgear", question: "Clarify tap-off box lug size for 4000A copper riser feed.", eor: "L. Chen (Elec)", status: "answered", publishMode: "Published to All Bidders" }
 ];
 
 const OUTLIER_BIDS = [
-  { scope: "13.8kV Main-Tie-Main Switchgear", scopeQty: 4, quoteQty: 4, vendor: "Vertiv Critical Power", quote: 4610000, avg: 4725000 },
-  { scope: "13.8kV Main-Tie-Main Switchgear", scopeQty: 4, quoteQty: 4, vendor: "Eaton Power Systems", quote: 4820000, avg: 4725000 },
+  { scope: "13.8kV Main-Tie-Main Switchgear", scopeQty: 4, quoteQty: 4, vendor: "CryoCore Systems", quote: 4610000, avg: 4725000 },
+  { scope: "13.8kV Main-Tie-Main Switchgear", scopeQty: 4, quoteQty: 4, vendor: "VoltaGrid Power", quote: 4820000, avg: 4725000 },
   { scope: "13.8kV Main-Tie-Main Switchgear", scopeQty: 4, quoteQty: 3, vendor: "Regional Switchgear Co.", quote: 3820000, avg: 4725000 },
-  { scope: "2,200T Centrifugal Chiller Set", scopeQty: 6, quoteQty: 6, vendor: "Trane Mission Critical", quote: 5490000, avg: 4680000 }
+  { scope: "2,200T Centrifugal Chiller Set", scopeQty: 6, quoteQty: 6, vendor: "Aether Thermal", quote: 5490000, avg: 4680000 }
 ];
 
 export function RfiAndOutlierView({ onNotify }) {
   const [rfis, setRfis] = useState(() => loadModState("rfis", INITIAL_RFIS));
   const [newQ, setNewQ] = useState("");
-  const [newVendor, setNewVendor] = useState("Eaton Power Systems");
+  const [newVendor, setNewVendor] = useState("VoltaGrid Power");
 
   useEffect(() => { saveModState("rfis", rfis); }, [rfis]);
 
@@ -1008,7 +1008,7 @@ export function QaUatView({ onNotify, higPrefs, setHigPrefs, onNavigate }) {
             {[
               { law: "Hick's Law", tier: "Fundamental", how: "60px icon rail + single-line subnav + ⌘K Command Palette reduce choice latency." },
               { law: "Fitts's Law", tier: "Fundamental", how: "Generous 36px–44px hit targets, pinned primary actions, and full-row clickable zones." },
-              { law: "Jakob's Law", tier: "Fundamental", how: "Familiar Notion/Monday/Sheets editing, drag-drop Kanban, and standard Esc/⌘K shortcuts." },
+              { law: "Jakob's Law", tier: "Fundamental", how: "Familiar Brix Docs/Monday/Sheets editing, drag-drop Kanban, and standard Esc/⌘K shortcuts." },
               { law: "Miller's Law", tier: "Fundamental", how: "Information chunked into 4–6 KPI tiles, 6-stage Spine, and paginated 25-row sheets." },
               { law: "Von Restorff Effect", tier: "Advanced", how: "Monochrome executive surfaces isolate one Civic Blue CTA and red critical beacons." },
               { law: "Doherty Threshold", tier: "Advanced", how: "Optimistic state updates, localStorage sync, and streaming AI keep latency < 400ms." },
@@ -1042,7 +1042,7 @@ export function QaUatView({ onNotify, higPrefs, setHigPrefs, onNavigate }) {
                 num: "01",
                 title: "Generative / Foundational Research",
                 method: "Contextual Inquiry · Jobs-to-be-Done (JTBD)",
-                finding: "Buyers, superintendents, and EoRs lose decision reasoning across Excel, email, and P6. Solved with Decision Context Ledger, 6-Stage Budgets, and Vendor Log Diffs.",
+                finding: "Buyers, superintendents, and EoRs lose decision reasoning across Brix Sheets, email, and P6. Solved with Decision Context Ledger, 6-Stage Budgets, and Vendor Log Diffs.",
                 metric: "9 Core Personas Mapped"
               },
               {
@@ -1076,11 +1076,11 @@ export function QaUatView({ onNotify, higPrefs, setHigPrefs, onNavigate }) {
         </section>
       </div>
 
-      {/* Apple Human Interface Guidelines (HIG) · Foundations, Patterns & Live Controls */}
+      {/* Brix Studio Human Interface Guidelines (HIG) · Foundations, Patterns & Live Controls */}
       <section className="brix-card">
         <div className="brix-card__head" style={{ flexWrap: "wrap", gap: 10 }}>
           <div>
-            <h2 className="brix-card__title">Apple Human Interface Guidelines (HIG) · Live Compliance</h2>
+            <h2 className="brix-card__title">Brix Studio Human Interface Guidelines (HIG) · Live Compliance</h2>
             <p className="brix-card__sub">
               Official HIG foundations, Liquid Glass materials, Dynamic Type, contrast, motion, and input ergonomics enforced across Brix.
             </p>
@@ -1104,7 +1104,7 @@ export function QaUatView({ onNotify, higPrefs, setHigPrefs, onNavigate }) {
               rel="noopener noreferrer"
               className="brix-btn brix-btn--ghost brix-btn--sm"
             >
-              Apple HIG Reference ↗
+              Brix Adaptive HIG Reference ↗
             </a>
           </div>
         </div>
@@ -1192,7 +1192,7 @@ export function QaUatView({ onNotify, higPrefs, setHigPrefs, onNavigate }) {
         </div>
       </section>
 
-      {/* Stripe Apps-Style UI Extension Component Kit (Live Interactive Primitives) */}
+      {/* Brix Primitives Apps-Style UI Extension Component Kit (Live Interactive Primitives) */}
       <section className="brix-card">
         <div className="brix-card__head" style={{ flexWrap: "wrap", gap: 10 }}>
           <div>
@@ -1305,7 +1305,7 @@ const INITIAL_DECISIONS = [
     type: "Change Order",
     title: "Switchgear Seismic Zone D Bus Bracing Upgrade",
     accountable: "Brian Jess Ragaza (DesignOps Lead)",
-    knownAtTime: "Geotech addendum rev 2 increased peak ground acceleration on Hall 4 pad; Eaton Greenwood confirmed +$150k and 0d schedule impact if authorized before Dec 12.",
+    knownAtTime: "Geotech addendum rev 2 increased peak ground acceleration on Hall 4 pad; VoltaGrid Greenwood confirmed +$150k and 0d schedule impact if authorized before Dec 12.",
     impact: "+$150,000 · 0d float",
     status: "Approved",
     ts: "2026-12-08"
@@ -1313,9 +1313,9 @@ const INITIAL_DECISIONS = [
   {
     id: "DEC-042",
     type: "Buyout",
-    title: "Award PKG-204 MV Switchgear to Vertiv Critical Power",
+    title: "Award PKG-204 MV Switchgear to CryoCore Systems",
     accountable: "M. Reyes (Lead Procurement)",
-    knownAtTime: "Vertiv bid $4.61M with 34w guaranteed lead time vs Eaton $4.82M at 42w. Full UL 1778 compliance verified with 2 FAT witness slots included.",
+    knownAtTime: "CryoCore bid $4.61M with 34w guaranteed lead time vs VoltaGrid $4.82M at 42w. Full UL 1778 compliance verified with 2 FAT witness slots included.",
     impact: "-$210,000 · +8w faster",
     status: "Approved",
     ts: "2026-12-09"
@@ -1323,7 +1323,7 @@ const INITIAL_DECISIONS = [
   {
     id: "DEC-043",
     type: "Submittal",
-    title: "Trane Rev C Acoustic Attenuation Enclosure Sign-Off",
+    title: "Aether Rev C Acoustic Attenuation Enclosure Sign-Off",
     accountable: "D. Patel (Mechanical EoR)",
     knownAtTime: "Property line noise limit requires 65 dBA at 100 ft. Rev C meets target without crane weight penalty on Roof Chiller Deck.",
     impact: "0d float · Compliant",

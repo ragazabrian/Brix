@@ -1,6 +1,6 @@
 /* Brix Real Interactive Global & US Hyperscale Campus Map (100% Free · Zero API Key Required)
- * Free Google Maps Tiles (Streets + Hybrid) · OpenStreetMap · Carto Executive · Esri Satellite
- * Live Free Nominatim Place Search · Free OSRM Highway Routing & ETA · One-Click Google Maps Deep Link
+ * Free Atlas Maps Tiles (Streets + Hybrid) · Topo Map · Carto Executive · Orbital Imagery
+ * Live Free Nominatim Place Search · Free OSRM Highway Routing & ETA · One-Click Atlas Maps Deep Link
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useRef, useState } from "react";
@@ -20,22 +20,22 @@ const TILE_LAYERS = {
   "google-streets": {
     url: "https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
     subdomains: ["0", "1", "2", "3"],
-    attr: "Map data &copy; Google (Free Tile Layer)"
+    attr: "Map data &copy; Brix SSO (Free Tile Layer)"
   },
   "google-hybrid": {
     url: "https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",
     subdomains: ["0", "1", "2", "3"],
-    attr: "Imagery &copy; Google Hybrid (Free Tile Layer)"
+    attr: "Imagery &copy; Brix SSO Hybrid (Free Tile Layer)"
   },
   dark: {
     url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
     subdomains: ["a", "b", "c", "d"],
-    attr: "&copy; OpenStreetMap &copy; CARTO"
+    attr: "&copy; Topo Map &copy; CARTO"
   },
   light: {
     url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
     subdomains: ["a", "b", "c", "d"],
-    attr: "&copy; OpenStreetMap &copy; CARTO"
+    attr: "&copy; Topo Map &copy; CARTO"
   },
   satellite: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -45,7 +45,7 @@ const TILE_LAYERS = {
   streets: {
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     subdomains: ["a", "b", "c"],
-    attr: "&copy; OpenStreetMap contributors"
+    attr: "&copy; Topo Map contributors"
   }
 };
 
@@ -144,7 +144,7 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
     mapRef.current?.flyTo([38.2, -97.5], 4, { duration: 0.9 });
   };
 
-  // Free OpenStreetMap Nominatim global geocoding search (Zero API Key)
+  // Free Topo Map Nominatim global geocoding search (Zero API Key)
   const handlePlaceSearch = async (e) => {
     e.preventDefault();
     const q = placeQuery.trim();
@@ -229,11 +229,11 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
       <div className="brix-3d-toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
         <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
           {[
-            { id: "google-streets", label: "Google Map" },
-            { id: "google-hybrid", label: "Google Satellite" },
+            { id: "google-streets", label: "Street View" },
+            { id: "google-hybrid", label: "Satellite View" },
             { id: "auto", label: "Executive Dark" },
-            { id: "streets", label: "OpenStreetMap" },
-            { id: "satellite", label: "Esri Satellite" }
+            { id: "streets", label: "Topo Map" },
+            { id: "satellite", label: "Orbital Imagery" }
           ].map((s) => (
             <button
               key={s.id}
@@ -318,7 +318,7 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
               rel="noopener noreferrer"
               className="brix-btn brix-btn--ghost brix-btn--sm"
             >
-              Open in Google Maps ↗
+              Open in Atlas Maps ↗
             </a>
             {onSelectCampus && activePin.id !== "custom-search" && (
               <button
