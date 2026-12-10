@@ -262,7 +262,9 @@ export default function App() {
             setPage("home");
           }}
         >
-          <span className="brix-brand__mark" aria-hidden="true">Bx</span>
+          <span className="brix-brand__mark" aria-hidden="true">
+            <img src="./brix-logo.svg" alt="" className="brix-brand__img" />
+          </span>
           <span className="brix-brand__name">Brix</span>
         </a>
 

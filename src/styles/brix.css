@@ -123,17 +123,21 @@ body {
 }
 
 .brix-brand__mark {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 13px;
-  background: linear-gradient(135deg, #296ef1 0%, #5b94ff 100%);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: grid;
   place-items: center;
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: -0.04em;
-  color: #ffffff;
-  box-shadow: 0 6px 18px rgba(41, 110, 241, 0.35);
+  padding: 6px;
+}
+
+.brix-brand__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .brix-brand__name {
