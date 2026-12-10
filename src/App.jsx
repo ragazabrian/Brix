@@ -2,7 +2,7 @@
  * Obsidian Studio UI · BetterGov.PH Design System · Hugeicons · 1,000-Package Catalog
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Add01Icon,
@@ -207,6 +207,20 @@ export default function App() {
   ]);
 
   const activeProject = PROJECTS.find((p) => p.id === projectId) || PROJECTS[0];
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setAiOpen(false);
+        setSelectedDelivery(null);
+        setProfileOpen(false);
+        setCreateOpen(false);
+        setDeleteTarget(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const notify = (msg) => {
     setToast(msg);
@@ -547,17 +561,14 @@ export default function App() {
             <>
               <section className="brix-hero-banner">
                 <div>
-                  <div className="brix-hero-banner__eyebrow">
-                    BRIX WORKSPACE · {projectId === "all" ? "6 HYPERSCALE CAMPUSES (314 MW)" : `${activeProject.code} (${activeProject.mw})`}
-                  </div>
                   <h2 className="brix-hero-banner__title">Good to see you, Brian Jess Ragaza</h2>
                   <p className="brix-hero-banner__sub">
-                    {criticalCount} critical packages flagged across 1,000 tracked OFCI records. UPS Switchgear
+                    {criticalCount} critical packages need action across 1,000 tracked records. UPS Switchgear
                     (OFCI-EL-0001) slipped 15 days in Eaton Log v14 and is driving critical path on DFW 11.034.
                   </p>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                     <button type="button" className="brix-btn brix-btn--white" onClick={() => setAiOpen(true)}>
-                      <span>Ask the agent</span>
+                      <span>Ask Brix AI</span>
                       <span
                         style={{
                           width: 24,
@@ -1147,7 +1158,29 @@ export default function App() {
                       </tr>
                     </thead>
                     <tbody>
-                      {visiblePdItems.map((item) => (
+                      {visiblePdItems.length === 0 ? (
+                        <tr>
+                          <td colSpan={8}>
+                            <div className="brix-empty-state">
+                              <strong>No packages match your active filters.</strong>
+                              <span>Try clearing your search query, discipline, or status filter to view all 1,000 packages.</span>
+                              <button
+                                type="button"
+                                className="brix-btn brix-btn--primary brix-btn--sm"
+                                onClick={() => {
+                                  setSearchQuery("");
+                                  setDisciplineFilter("All Disciplines");
+                                  setStatusFilter("all");
+                                  setProjectId("all");
+                                  setPdPage(1);
+                                }}
+                              >
+                                Reset filters
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : visiblePdItems.map((item) => (
                         <tr key={item.id}>
                           <td>
                             <strong>{item.code}</strong>
@@ -2716,24 +2749,32 @@ export default function App() {
                   notify(`Created ${created.code} in P&D Master Log`);
                 }}
               >
-                <input
-                  type="text"
-                  required
-                  placeholder="Equipment name (e.g. 2.5 MW Rotary UPS)"
-                  value={newPkg.name}
-                  onChange={(e) => setNewPkg({ ...newPkg, name: e.target.value })}
-                  style={{ minHeight: 40, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }}
-                />
-                <input
-                  type="text"
-                  placeholder="Engineering spec (e.g. 13.8kV · 65kAIC · UL 1778)"
-                  value={newPkg.spec}
-                  onChange={(e) => setNewPkg({ ...newPkg, spec: e.target.value })}
-                  style={{ minHeight: 40, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }}
-                />
+                <div>
+                  <label className="brix-field-label" htmlFor="brixNewPkgName">Equipment name</label>
+                  <input
+                    id="brixNewPkgName"
+                    type="text"
+                    required
+                    placeholder="e.g. 2.5 MW Rotary UPS"
+                    value={newPkg.name}
+                    onChange={(e) => setNewPkg({ ...newPkg, name: e.target.value })}
+                    style={{ width: "100%", minHeight: 40, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }}
+                  />
+                </div>
+                <div>
+                  <label className="brix-field-label" htmlFor="brixNewPkgSpec">Engineering specification</label>
+                  <input
+                    id="brixNewPkgSpec"
+                    type="text"
+                    placeholder="e.g. 13.8kV · 65kAIC · UL 1778"
+                    value={newPkg.spec}
+                    onChange={(e) => setNewPkg({ ...newPkg, spec: e.target.value })}
+                    style={{ width: "100%", minHeight: 40, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }}
+                  />
+                </div>
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
                   <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCreateOpen(false)}>Cancel</button>
-                  <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Add to P&amp;D Log</button>
+                  <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Add package to P&amp;D Log</button>
                 </div>
               </form>
             ) : (

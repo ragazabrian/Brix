@@ -29,9 +29,9 @@
   --brix-rail-icon: #525560;
   --brix-rail-icon-active: #111216;
 
-  --brix-radius-shell: 20px;
-  --brix-radius-card: 18px;
-  --brix-radius-inner: 12px;
+  --brix-radius-shell: 18px;
+  --brix-radius-card: 16px;
+  --brix-radius-inner: 10px;
   --brix-radius-pill: 9999px;
   --brix-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -84,6 +84,51 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  caret-color: var(--brix-accent);
+}
+
+::selection {
+  background: rgba(41, 110, 241, 0.28);
+  color: inherit;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+a {
+  text-underline-offset: 0.22em;
+}
+
+.brix-content,
+.brix-subnav,
+.brix-drawer__body {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.brix-content:hover,
+.brix-subnav:hover,
+.brix-drawer__body:hover {
+  scrollbar-color: var(--brix-border-strong) transparent;
+}
+
+.brix-empty-state {
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--brix-muted);
+}
+
+.brix-field-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brix-ink);
+  margin-bottom: 5px;
 }
 
 .tabular {
