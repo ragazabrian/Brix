@@ -47,7 +47,7 @@
 
   /* Typography & Motion Primitives */
   --prim-font-sans: "Inter", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --prim-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --prim-font-mono: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --prim-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ============================================================================
@@ -5396,7 +5396,7 @@ select {
   text-overflow: ellipsis;
 }
 
-.brix-sheet-table.is-clipped td > * {
+.brix-sheet-table.is-clipped td>* {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5523,6 +5523,19 @@ select {
 .brix-card__sub {
   font-size: 13.5px;
   line-height: 1.5;
+}
+
+/* Single Unified Typeface Enforcement (Inter Only Across Entire Application) */
+:root {
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-code: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html, body, button, input, select, textarea, code, pre, kbd, samp {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
 @container brixmain (max-width: 960px) {

@@ -431,7 +431,7 @@
 :root {
   --type-family-primary: var(--font-display, "HelveticaNowDisplay", "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
   --type-family-secondary: var(--font-body, "HelveticaNowDisplay", "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
-  --type-family-mono: var(--font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+  --type-family-mono: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --type-weight-regular: 400;
   --type-weight-medium: 500;
   --type-weight-bold: 600;
