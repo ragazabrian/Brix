@@ -5,6 +5,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  BrixAccordion,
+  BrixBanner,
+  BrixChipList,
+  BrixSparkline,
+  BrixSwitch,
+  PropertyList
+} from "./BrixPrimitives.jsx";
+import {
   Add01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -874,6 +882,17 @@ const INITIAL_SESSIONS = [
 
 export function QaUatView({ onNotify, higPrefs, setHigPrefs }) {
   const [higCategory, setHigCategory] = useState("All");
+  const [bannerOpen, setBannerOpen] = useState(true);
+  const [extChips, setExtChips] = useState([
+    { id: "c1", label: "ContextView" },
+    { id: "c2", label: "PropertyList" },
+    { id: "c3", label: "Banner" },
+    { id: "c4", label: "Accordion" },
+    { id: "c5", label: "Switch" },
+    { id: "c6", label: "Sparkline" }
+  ]);
+  const [autoAuditSwitch, setAutoAuditSwitch] = useState(true);
+  const [strictTokensSwitch, setStrictTokensSwitch] = useState(true);
   const [factors, setFactors] = useState({ perms: false, migrations: false, money: true, ai: true, integrations: true, diff: false });
   const [uatRows, setUatRows] = useState(() => loadModState("uatRows", INITIAL_UAT_ROWS));
   const [sessions, setSessions] = useState(() => loadModState("outcomeSessions", INITIAL_SESSIONS));
@@ -1169,6 +1188,103 @@ export function QaUatView({ onNotify, higPrefs, setHigPrefs }) {
                 <div style={{ fontSize: 12, color: "var(--brix-muted)", lineHeight: 1.5 }}>{item.desc}</div>
               </article>
             ))}
+        </div>
+      </section>
+
+      {/* Stripe Apps-Style UI Extension Component Kit (Live Interactive Primitives) */}
+      <section className="brix-card">
+        <div className="brix-card__head" style={{ flexWrap: "wrap", gap: 10 }}>
+          <div>
+            <h2 className="brix-card__title">UI Extension Component Kit · Live Primitives</h2>
+            <p className="brix-card__sub">
+              Structured Banner, PropertyList, Switch, Accordion, ChipList, and Sparkline primitives engineered for high-density operational drawers.
+            </p>
+          </div>
+          <a
+            href="https://docs.stripe.com/stripe-apps/components"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="brix-btn brix-btn--ghost brix-btn--sm"
+          >
+            Component Spec ↗
+          </a>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {bannerOpen && (
+            <BrixBanner
+              type="info"
+              title="ContextView & FocusView Primitives Ready"
+              description="All Brix inspection drawers and modals compose Banner, PropertyList, Accordion, and Switch tokens with zero layout shift."
+              actionLabel="Copy Audit ID"
+              onAction={() => onNotify?.("Copied Component Audit ID: BRIX-UI-2026")}
+              onDismiss={() => setBannerOpen(false)}
+            />
+          )}
+
+          <div className="brix-grid-2" style={{ alignItems: "start" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <PropertyList
+                onCopy={(msg) => onNotify?.(msg)}
+                items={[
+                  { label: "Component Kit", value: "Brix UI Extension v2.0", copyable: true },
+                  { label: "Package ID", value: "OFCI-EL-0001", mono: true, copyable: true },
+                  { label: "Contract Value", value: "$14.8M", mono: true },
+                  { label: "30D Velocity Trend", value: <BrixSparkline data={[24, 28, 27, 35, 39, 44, 48, 56]} color="#296ef1" /> }
+                ]}
+              />
+              <BrixChipList
+                chips={extChips}
+                onRemove={(id) => {
+                  setExtChips((prev) => prev.filter((c) => c.id !== id));
+                  onNotify?.("Removed filter chip");
+                }}
+              />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <BrixSwitch
+                label="Continuous Token Parity Check"
+                description="Verify semantic contrast and hairline borders across dark and light modes."
+                checked={autoAuditSwitch}
+                onChange={(v) => {
+                  setAutoAuditSwitch(v);
+                  onNotify?.(`Token Parity Check ${v ? "enabled" : "paused"}`);
+                }}
+              />
+              <BrixSwitch
+                label="Strict Single-Line Control Labels"
+                description="Enforce nowrap across buttons, chips, pills, and sidebar links."
+                checked={strictTokensSwitch}
+                onChange={(v) => {
+                  setStrictTokensSwitch(v);
+                  onNotify?.(`Single-Line Label Guard ${v ? "enabled" : "disabled"}`);
+                }}
+              />
+              <BrixAccordion
+                items={[
+                  {
+                    id: "acc-1",
+                    title: "ContextView & FocusView Drawer Ergonomics",
+                    badge: "Layout",
+                    content: "Side drawers preserve parent canvas context while FocusView overlays isolate multi-step RFP creation, bid leveling, and 3D hall inspections."
+                  },
+                  {
+                    id: "acc-2",
+                    title: "PropertyList & Copy-on-Click Telemetry",
+                    badge: "Data",
+                    content: "Structured two-column metadata lists align tabular package codes, contract values, and one-click clipboard copy without visual clutter."
+                  },
+                  {
+                    id: "acc-3",
+                    title: "Accessible Switches, Banners & Chips",
+                    badge: "A11y",
+                    content: "Every switch exposes role='switch' and aria-checked, critical banners emit role='alert', and removable chips support keyboard focus."
+                  }
+                ]}
+              />
+            </div>
+          </div>
         </div>
       </section>
     </div>
