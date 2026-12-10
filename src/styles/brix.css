@@ -2609,3 +2609,38 @@ select {
   pointer-events: none;
   color: var(--brix-muted);
 }
+
+
+/* ============================================================================
+   SLEEK MONOCHROME COMMAND WORKSPACE
+   ============================================================================ */
+.brix-welcome-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 2px 2px 4px;
+}
+
+.brix-exec-table th {
+  font-size: 10.5px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brix-quiet);
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.brix-exec-table td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.brix-subnav-onboard {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--brix-surface-2);
+  border: 1px solid var(--brix-border);
+}

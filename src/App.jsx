@@ -1,5 +1,5 @@
 /* Brix Platform · AI-Native Construction Supply Chain & Procurement OS
- * Obsidian Studio UI · BetterGov.PH Design System · Hugeicons · 1,000-Package Catalog
+ * Obsidian Studio UI · BetterGov.PH Design System · Hugeicons · Enterprise Package Catalog
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -258,7 +258,7 @@ export default function App() {
   const [connectors, setConnectors] = useState(() => savedWs.connectors || INITIAL_CONNECTORS);
   const [meetings, setMeetings] = useState(() => savedWs.meetings || MEETINGS);
 
-  // Supply Chain filters & pagination (1,000 records)
+  // Supply Chain filters & pagination
   const [disciplineFilter, setDisciplineFilter] = useState("All Disciplines");
   const [statusFilter, setStatusFilter] = useState("all");
   const [pdPage, setPdPage] = useState(1);
@@ -266,6 +266,11 @@ export default function App() {
   // Home briefing controls
   const [briefPlaying, setBriefPlaying] = useState(false);
   const [changeFilter, setChangeFilter] = useState("platform");
+  const [recFilter, setRecFilter] = useState("active"); // active | all
+  const [homeTab, setHomeTab] = useState("packages"); // packages | vendors
+  const [homeTableSearch, setHomeTableSearch] = useState("");
+  const [dismissedRecs, setDismissedRecs] = useState([]);
+  const [onboardHidden, setOnboardHidden] = useState(false);
   const [lookaheadMode, setLookaheadMode] = useState("onsite");
   const [quickPrompt, setQuickPrompt] = useState("");
 
@@ -1064,6 +1069,36 @@ export default function App() {
               </button>
             )}
           </div>
+
+          {/* Compact Onboarding Hub Progress Card pinned at bottom of Subnav */}
+          {!onboardHidden && (
+            <div className="brix-subnav-onboard">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                <strong style={{ fontSize: 12 }}>Onboarding hub</strong>
+                <button
+                  type="button"
+                  aria-label="Dismiss onboarding hub"
+                  onClick={() => setOnboardHidden(true)}
+                  style={{ background: "none", border: "none", color: "var(--brix-muted)", cursor: "pointer", padding: 0, lineHeight: 1 }}
+                >
+                  <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} />
+                </button>
+              </div>
+              <div className="brix-bar-track" style={{ height: 5, marginBottom: 6 }}>
+                <div className="brix-bar-fill" style={{ width: `${Math.round((onboardStep / 3) * 100)}%`, background: "#296ef1" }} />
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, color: "var(--brix-muted)" }}>
+                <span className="tabular">{Math.round((onboardStep / 3) * 100)}% Completed</span>
+                <button
+                  type="button"
+                  style={{ background: "none", border: "none", color: "var(--brix-accent)", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: 0 }}
+                  onClick={() => setProfileOpen(true)}
+                >
+                  Open →
+                </button>
+              </div>
+            </div>
+          )}
         </aside>
       )}
 
@@ -1137,65 +1172,202 @@ export default function App() {
 
         <main className="brix-content">
           <div key={page} className="brix-view-stage">
-          {/* ======================== 1. HOME (OBSIDIAN STUDIO COMMAND CENTER) ======================== */}
+          {/* ======================== 1. HOME (EXECUTIVE COMMAND WORKSPACE) ======================== */}
           {page === "home" && (
             <>
-              <section className="brix-hero-banner">
-                <div>
-                  <h2 className="brix-hero-banner__title">Good morning, Brian. Here is what needs your decision.</h2>
-                  <p className="brix-hero-banner__sub">
-                    {criticalCount} critical packages require attention. UPS Switchgear (OFCI-EL-0001) slipped 15 days
-                    in Eaton Log v14 and is pacing DFW 11.034 energization.
-                  </p>
-                  {/* Zeigarnik & Goal-Gradient Daily Priority Strip */}
-                  {(() => {
-                    const resolvedDiffs = vendorChanges.filter((c) => c.status !== "pending").length;
-                    const resolvedGates = deliveries.filter((d) => !d.conflict).length;
-                    const resolvedRedlines = contractClauses.filter((c) => c.resolved).length;
-                    const totalActions = vendorChanges.length + deliveries.length + contractClauses.length;
-                    const doneActions = resolvedDiffs + resolvedGates + resolvedRedlines;
-                    const pct = totalActions ? Math.round((doneActions / totalActions) * 100) : 100;
-                    return (
-                      <div style={{ margin: "12px 0 14px", maxWidth: 460 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 5 }}>
-                          <span style={{ color: "var(--brix-muted)" }}>Daily decision queue</span>
-                          <strong className="tabular">{doneActions} of {totalActions} resolved ({pct}%)</strong>
-                        </div>
-                        <div className="brix-bar-track" style={{ height: 6 }}>
-                          <div className="brix-bar-fill" style={{ width: `${pct}%`, background: "#296ef1" }} />
-                        </div>
-                      </div>
-                    );
-                  })()}
-                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    <button type="button" className="brix-btn brix-btn--primary" onClick={() => setPage("vendor-logs")}>
-                      <span>Review {pendingDiffs} Vendor Diffs</span>
-                      <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.2} />
-                    </button>
-                    <button
-                      type="button"
-                      className="brix-btn brix-btn--ghost"
-                      onClick={() => setPage("supply-chain")}
+              {/* Compact Executive Greeting Row (Zero Bloated Hero Box) */}
+              <div className="brix-welcome-bar">
+                <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                  <h2 className="brix-h1" style={{ fontSize: 22 }}>Welcome, Brian</h2>
+                  <span className="brix-prov brix-prov--observed">{criticalCount} Critical · {pendingDiffs} Vendor Diffs</span>
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCmdOpen(true)}>
+                    Quick Jump (⌘K)
+                  </button>
+                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCreateOpen(true)}>
+                    + New Package
+                  </button>
+                  <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setAiOpen(true)}>
+                    <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} />
+                    <span>AI Assistant</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Recommendations Action Table (High-Density Monochrome Executive Style) */}
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <HugeiconsIcon icon={SparklesIcon} size={16} color="var(--brix-accent)" strokeWidth={2} />
+                    <h3 className="brix-card__title">Recommendations</h3>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <select
+                      aria-label="Filter recommendations"
+                      value={recFilter}
+                      onChange={(e) => setRecFilter(e.target.value)}
+                      style={{ minHeight: 30, padding: "0 30px 0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
                     >
-                      Open Editable P&amp;D Sheet
-                    </button>
-                    <button
-                      type="button"
-                      className="brix-btn brix-btn--ghost"
-                      onClick={() => setCmdOpen(true)}
-                    >
-                      Quick Jump (⌘K)
+                      <option value="active">Active</option>
+                      <option value="all">All Recommendations</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="brix-table-wrap">
+                  <table className="brix-table brix-exec-table">
+                    <thead>
+                      <tr>
+                        <th>TITLE</th>
+                        <th>DESCRIPTION</th>
+                        <th>PRIORITY</th>
+                        <th>NEXT STEPS</th>
+                        <th>CATEGORY</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        { id: "rec-1", title: "Resolve Eaton Log v14 Slip (OFCI-EL-0001)", desc: "Copper busbar sub-tier delay pushed delivery +15d on DFW 11.034.", priority: "Critical", priCls: "critical", cta: "Review Diff", cat: "Supply Chain", action: () => setPage("vendor-logs") },
+                        { id: "rec-2", title: "Reroute Gate B Concrete Conflict", desc: "10:00 CST pour overlaps 60t mobile crane lift window at Gate B.", priority: "Important", priCls: "at-risk", cta: "Resolve Gate", cat: "Last-Mile", action: () => setPage("last-mile") },
+                        { id: "rec-3", title: "Export PKG-204 Recommendation to Award", desc: "Vertiv Critical Power leads at 94/100 ($210k under Eaton, 8w faster).", priority: "Ready", priCls: "on-track", cta: "Export RTA", cat: "Procure", action: exportRtaReport }
+                      ]
+                        .filter((r) => recFilter === "all" || !dismissedRecs.includes(r.id))
+                        .map((rec) => (
+                          <tr key={rec.id}>
+                            <td><strong style={{ fontSize: 13 }}>› {rec.title}</strong></td>
+                            <td style={{ color: "var(--brix-muted)" }}>{rec.desc}</td>
+                            <td>
+                              <span className={`brix-status brix-status--${rec.priCls}`}>{rec.priority}</span>
+                            </td>
+                            <td>
+                              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={rec.action}>
+                                  {rec.cta}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="brix-btn brix-btn--ghost brix-btn--sm"
+                                  aria-label={`Dismiss ${rec.title}`}
+                                  onClick={() => setDismissedRecs((prev) => [...prev, rec.id])}
+                                  style={{ padding: "0 7px" }}
+                                >
+                                  <HugeiconsIcon icon={Cancel01Icon} size={12} />
+                                </button>
+                              </div>
+                            </td>
+                            <td><span className="brix-prov">{rec.cat}</span></td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Tabbed Priority Packages & OEM Vendors Table (Compact Executive CRM Preview) */}
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <h3 className="brix-card__title">Priority Watchlist</h3>
+                    <div className="brix-seg">
+                      <button type="button" className={`brix-seg__btn ${homeTab === "packages" ? "is-active" : ""}`} onClick={() => setHomeTab("packages")}>
+                        OFCI Packages
+                      </button>
+                      <button type="button" className={`brix-seg__btn ${homeTab === "vendors" ? "is-active" : ""}`} onClick={() => setHomeTab("vendors")}>
+                        OEM Vendors
+                      </button>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <input
+                      type="search"
+                      placeholder={homeTab === "packages" ? "Filter packages..." : "Filter OEMs..."}
+                      value={homeTableSearch}
+                      onChange={(e) => setHomeTableSearch(e.target.value)}
+                      style={{ minHeight: 30, padding: "0 11px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
+                    />
+                    <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setPage(homeTab === "packages" ? "supply-chain" : "directory")}>
+                      Open Full Sheet →
                     </button>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setAiOpen(true)}
-                  aria-label="Open Brix AI Assistant"
-                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}
-                >
-                  <img src="./ai/bot-idle.svg" alt="Brix AI Mascot" className="brix-hero-mascot bg-bot bg-bot--idle" />
-                </button>
+
+                <div className="brix-table-wrap">
+                  {homeTab === "packages" ? (
+                    <table className="brix-table brix-exec-table">
+                      <thead>
+                        <tr>
+                          <th>PACKAGE</th>
+                          <th>STATUS &amp; SIGNAL</th>
+                          <th>NEED-BY</th>
+                          <th>CAMPUS</th>
+                          <th>VALUE</th>
+                          <th>ACTIONS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pdItems
+                          .filter((it) => `${it.code} ${it.name} ${it.vendor} ${it.project}`.toLowerCase().includes(homeTableSearch.trim().toLowerCase()))
+                          .slice(0, 5)
+                          .map((it) => (
+                            <tr key={it.id}>
+                              <td>
+                                <strong>{it.code} · {it.name}</strong>
+                                <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{it.vendor} · {it.spec}</div>
+                              </td>
+                              <td><StatusBadge status={it.status} /></td>
+                              <td className="tabular">{it.needBy}</td>
+                              <td>{it.project}</td>
+                              <td className="tabular" style={{ fontWeight: 600 }}>{it.value}</td>
+                              <td>
+                                <div style={{ display: "flex", gap: 6 }}>
+                                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => { setSimItemId(it.id); setPage("supply-chain"); }}>
+                                    Simulate
+                                  </button>
+                                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => handleSendAi(`Analyze ${it.code} (${it.name})`)}>
+                                    Ask AI
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <table className="brix-table brix-exec-table">
+                      <thead>
+                        <tr>
+                          <th>OEM VENDOR</th>
+                          <th>RELIABILITY</th>
+                          <th>MEDIAN LEAD</th>
+                          <th>COMMITTED</th>
+                          <th>ACTIONS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[
+                          { name: "Schneider Electric", score: "97% OTD", lead: "26w", spend: "$842M", status: "on-track" },
+                          { name: "Vertiv Critical Power", score: "95% OTD", lead: "34w", spend: "$910M", status: "on-track" },
+                          { name: "Trane Mission Critical", score: "91% OTD", lead: "38w", spend: "$760M", status: "at-risk" },
+                          { name: "Eaton Power Systems", score: "84% OTD", lead: "42w", spend: "$1.04B", status: "critical" }
+                        ]
+                          .filter((v) => v.name.toLowerCase().includes(homeTableSearch.trim().toLowerCase()))
+                          .map((v) => (
+                            <tr key={v.name}>
+                              <td><strong>{v.name}</strong></td>
+                              <td><StatusBadge status={v.status} /></td>
+                              <td className="tabular">{v.lead}</td>
+                              <td className="tabular" style={{ fontWeight: 600 }}>{v.spend}</td>
+                              <td>
+                                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => handleSendAi(`Benchmark ${v.name} (${v.score}, ${v.lead} lead time)`)}>
+                                  Ask AI
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
               </section>
 
               {/* 6-Stage Brix Construction Supply Chain Spine */}
@@ -1760,7 +1932,7 @@ export default function App() {
             </>
           )}
 
-          {/* ======================== 2. SUPPLY CHAIN (1,000 PACKAGES + LIVE SIMULATION) ======================== */}
+          {/* ======================== 2. SUPPLY CHAIN (OFCI PACKAGES + LIVE SIMULATION) ======================== */}
           {page === "supply-chain" && (
             <>
               <section className="brix-sim-panel" aria-label="Live Schedule Simulation">

@@ -1,4 +1,4 @@
-/* Brix Platform Domain Dataset (1,000 Multi-Spec OFCI Packages + LMD + Lead Time Index + OCP Knowledge)
+/* Brix Platform Domain Dataset (Multi-Spec OFCI Packages + LMD + Lead Time Index + OCP Knowledge)
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 
