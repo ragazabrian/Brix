@@ -582,26 +582,13 @@ export default function App() {
                     (OFCI-EL-0001) slipped 15 days in Eaton Log v14 and is driving critical path on DFW 11.034.
                   </p>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    <button type="button" className="brix-btn brix-btn--white" onClick={() => setAiOpen(true)}>
+                    <button type="button" className="brix-btn brix-btn--primary" onClick={() => setAiOpen(true)}>
                       <span>Ask Brix AI</span>
-                      <span
-                        style={{
-                          width: 24,
-                          height: 24,
-                          borderRadius: 999,
-                          background: "#111216",
-                          color: "#ffffff",
-                          display: "grid",
-                          placeItems: "center"
-                        }}
-                      >
-                        <HugeiconsIcon icon={ArrowRight01Icon} size={13} strokeWidth={2.2} />
-                      </span>
+                      <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.2} />
                     </button>
                     <button
                       type="button"
-                      className="brix-btn"
-                      style={{ background: "rgba(255,255,255,0.16)", color: "#ffffff", borderColor: "rgba(255,255,255,0.24)" }}
+                      className="brix-btn brix-btn--ghost"
                       onClick={() => setPage("supply-chain")}
                     >
                       Browse 1,000 Packages
@@ -777,12 +764,10 @@ export default function App() {
                         key={idx}
                         x={idx * 24 + 2}
                         y={104 - val}
-                        width="20"
+                        width="18"
                         height={val}
-                        rx="3"
-                        fill="rgba(236, 72, 153, 0.22)"
-                        stroke="#ec4899"
-                        strokeWidth="1"
+                        rx="4"
+                        fill={idx === 6 ? "#296ef1" : "rgba(41, 110, 241, 0.22)"}
                       />
                     ))}
                   </svg>
@@ -813,24 +798,11 @@ export default function App() {
 
                 <section className="brix-insights-card">
                   <div>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        background: "rgba(0,0,0,0.22)",
-                        fontSize: 12,
-                        fontWeight: 600
-                      }}
-                    >
-                      Insights
-                    </span>
+                    <span className="brix-prov brix-prov--observed">Commissioning Insight</span>
                   </div>
                   <div>
                     <div className="brix-insights-card__num tabular">94%</div>
-                    <div style={{ fontSize: 13.5, marginTop: 6, opacity: 0.92 }}>Phase 1 ready to commission</div>
+                    <div style={{ fontSize: 13.5, marginTop: 6, color: "var(--brix-muted)" }}>Phase 1 ready to commission</div>
                   </div>
                 </section>
               </div>
@@ -2192,12 +2164,10 @@ export default function App() {
                         key={idx}
                         x={idx * 24 + 2}
                         y={104 - val}
-                        width="20"
+                        width="18"
                         height={val}
-                        rx="3"
-                        fill="rgba(236, 72, 153, 0.22)"
-                        stroke="#ec4899"
-                        strokeWidth="1"
+                        rx="4"
+                        fill={idx === 6 ? "#296ef1" : "rgba(41, 110, 241, 0.22)"}
                       />
                     ))}
                   </svg>
@@ -2228,24 +2198,11 @@ export default function App() {
 
                 <section className="brix-insights-card">
                   <div>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        background: "rgba(0,0,0,0.22)",
-                        fontSize: 12,
-                        fontWeight: 600
-                      }}
-                    >
-                      Insights
-                    </span>
+                    <span className="brix-prov brix-prov--observed">Commissioning Insight</span>
                   </div>
                   <div>
                     <div className="brix-insights-card__num tabular">94%</div>
-                    <div style={{ fontSize: 13.5, marginTop: 6, opacity: 0.92 }}>Phase 1 ready to commission</div>
+                    <div style={{ fontSize: 13.5, marginTop: 6, color: "var(--brix-muted)" }}>Phase 1 ready to commission</div>
                   </div>
                 </section>
               </div>
@@ -2407,12 +2364,10 @@ export default function App() {
                         key={idx}
                         x={idx * 24 + 2}
                         y={104 - val}
-                        width="20"
+                        width="18"
                         height={val}
-                        rx="3"
-                        fill="rgba(236, 72, 153, 0.22)"
-                        stroke="#ec4899"
-                        strokeWidth="1"
+                        rx="4"
+                        fill={idx === 6 ? "#296ef1" : "rgba(41, 110, 241, 0.22)"}
                       />
                     ))}
                   </svg>
@@ -2443,24 +2398,11 @@ export default function App() {
 
                 <section className="brix-insights-card">
                   <div>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        background: "rgba(0,0,0,0.22)",
-                        fontSize: 12,
-                        fontWeight: 600
-                      }}
-                    >
-                      Insights
-                    </span>
+                    <span className="brix-prov brix-prov--observed">Commissioning Insight</span>
                   </div>
                   <div>
                     <div className="brix-insights-card__num tabular">94%</div>
-                    <div style={{ fontSize: 13.5, marginTop: 6, opacity: 0.92 }}>Phase 1 ready to commission</div>
+                    <div style={{ fontSize: 13.5, marginTop: 6, color: "var(--brix-muted)" }}>Phase 1 ready to commission</div>
                   </div>
                 </section>
               </div>

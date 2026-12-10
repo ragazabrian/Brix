@@ -543,52 +543,46 @@ a {
   width: 100%;
 }
 
-/* Hero Workspace Banner (Figma Playground Inspired + BetterGov Civic Blue) */
+/* Executive Editorial Hero Banner (Apple + Sana Labs + DesignSystems.surf Restraint) */
 .brix-hero-banner {
   position: relative;
   overflow: hidden;
   border-radius: var(--brix-radius-card);
-  padding: 28px 32px;
-  background: linear-gradient(125deg, #296ef1 0%, #3b5bfd 52%, #5b4cf5 100%);
-  color: #ffffff;
+  padding: 30px 32px;
+  background: var(--brix-panel);
+  background-image: radial-gradient(640px 260px at 92% 15%, rgba(41, 110, 241, 0.14), transparent 70%);
+  border: 1px solid var(--brix-border);
+  color: var(--brix-ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 28px;
   flex-wrap: wrap;
 }
 
-.brix-hero-banner__eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.84;
-  margin-bottom: 6px;
-}
-
 .brix-hero-banner__title {
-  margin: 0 0 8px;
-  font-size: clamp(24px, 2.8vw, 32px);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
+  margin: 0 0 10px;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--brix-ink);
 }
 
 .brix-hero-banner__sub {
-  margin: 0 0 18px;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.86);
-  max-width: 560px;
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--brix-muted);
+  max-width: 600px;
 }
 
 .brix-hero-mascot {
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
   object-fit: contain;
   flex-shrink: 0;
-  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.28));
+  filter: drop-shadow(0 16px 26px rgba(41, 110, 241, 0.24));
   transition: transform 0.25s var(--brix-ease);
 }
 
@@ -642,29 +636,30 @@ a {
   background: var(--brix-panel);
   border: 1px solid var(--brix-border);
   border-radius: var(--brix-radius-card);
-  padding: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .brix-stat-tile {
   background: var(--brix-panel);
   border: 1px solid var(--brix-border);
-  border-radius: 16px;
-  padding: 16px 18px;
+  border-radius: var(--brix-radius-card);
+  padding: 20px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   cursor: pointer;
   text-align: left;
   color: var(--brix-ink);
   font: inherit;
-  transition: border-color 0.16s ease, transform 0.14s var(--brix-ease);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s var(--brix-ease);
 }
 
 .brix-stat-tile:hover {
   border-color: var(--brix-border-strong);
+  background: var(--brix-surface-2);
   transform: translateY(-1px);
 }
 
@@ -1089,23 +1084,16 @@ a {
 
 .brix-pipe-bar {
   width: 100%;
-  border-radius: 10px 10px 6px 6px;
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(91, 92, 246, 0.34),
-    rgba(91, 92, 246, 0.34) 4px,
-    rgba(59, 130, 246, 0.14) 4px,
-    rgba(59, 130, 246, 0.14) 8px
-  );
-  border: 1px solid rgba(99, 102, 241, 0.35);
-  transition: transform 0.16s var(--brix-ease), background 0.16s ease, box-shadow 0.16s ease;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--brix-surface-2);
+  border: 1px solid var(--brix-border-strong);
+  transition: transform 0.16s var(--brix-ease), background 0.16s ease, border-color 0.16s ease;
 }
 
 .brix-pipe-col.is-active .brix-pipe-bar,
 .brix-pipe-col:hover .brix-pipe-bar {
-  background: linear-gradient(180deg, #6366f1 0%, #3b82f6 100%);
-  border-color: #818cf8;
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+  background: #296ef1;
+  border-color: #296ef1;
 }
 
 .brix-pipe-tooltip {
@@ -1182,21 +1170,23 @@ a {
 
 .brix-insights-card {
   border-radius: var(--brix-radius-card);
-  padding: 22px;
-  color: #ffffff;
-  background: linear-gradient(135deg, #fb7185 0%, #ec4899 42%, #6366f1 100%);
+  padding: 24px;
+  color: var(--brix-ink);
+  background: var(--brix-panel);
+  background-image: radial-gradient(320px 200px at 85% 10%, rgba(41, 110, 241, 0.16), transparent 72%);
+  border: 1px solid var(--brix-border);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-height: 196px;
-  box-shadow: 0 14px 34px rgba(99, 102, 241, 0.25);
 }
 
 .brix-insights-card__num {
   font-size: 52px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1;
+  color: var(--brix-ink);
 }
 
 /* Sites Portfolio Map & Cards */
