@@ -3,7 +3,15 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  BRIX_SPRING,
+  CHAT_BUBBLE_MOTION,
+  MODAL_BACKDROP_MOTION,
+  MODAL_PANEL_MOTION,
+  PAGE_TRANSITION
+} from "./utils/brixMotion.js";
 import {
   Add01Icon,
   Alert02Icon,
@@ -1032,22 +1040,28 @@ export default function App() {
 
   if (!authSession) {
     return (
-      <BrixLogin
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onSignIn={handleSignIn}
-      />
+      <MotionConfig reducedMotion={higPrefs.reduceMotion ? "always" : "user"}>
+        <BrixLogin
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onSignIn={handleSignIn}
+        />
+      </MotionConfig>
     );
   }
 
   return (
+    <MotionConfig reducedMotion={higPrefs.reduceMotion ? "always" : "user"}>
     <div className={`brix-shell ${subnavOpen ? "" : "is-subnav-collapsed"} ${aiOpen ? "is-ai-docked" : ""}`}>
       {/* Strictly Icon-Only Left Rail (Hugeicons, No Text Labels) */}
       <aside className="brix-rail" aria-label="Brix primary navigation">
-        <a
+        <motion.a
           href="#home"
           className="brix-brand"
           aria-label="Brix Home"
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.92 }}
+          transition={BRIX_SPRING.snappy}
           onClick={(e) => {
             e.preventDefault();
             setAiOpen(false);
@@ -1056,19 +1070,22 @@ export default function App() {
           }}
         >
           <img src="./brix-logo.svg" alt="Brix" className="brix-brand__img" />
-        </a>
+        </motion.a>
 
         <nav className="brix-rail__nav">
           {NAV_GROUPS.map((grp) => {
             const isActive = grp.isMascot ? (aiOpen || activeGroup.id === grp.id) : (!aiOpen && activeGroup.id === grp.id);
             return (
-              <button
+              <motion.button
                 key={grp.id}
                 type="button"
                 className={`brix-rail__btn ${isActive ? "is-active" : ""}`}
                 aria-label={grp.label}
                 data-tooltip={grp.label}
                 aria-current={isActive ? "page" : undefined}
+                whileHover={{ scale: 1.07 }}
+                whileTap={{ scale: 0.92 }}
+                transition={BRIX_SPRING.snappy}
                 onClick={() => {
                   if (grp.isMascot) {
                     setAiOpen((v) => !v);
@@ -1078,41 +1095,66 @@ export default function App() {
                   }
                 }}
               >
-                {grp.isMascot ? (
-                  <img src="./ai/bot-idle.svg" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />
-                ) : (
-                  <HugeiconsIcon icon={grp.icon} size={20} strokeWidth={1.75} />
+                {isActive && (
+                  <motion.span
+                    layoutId="brix-rail-active"
+                    className="brix-rail__active-pill"
+                    transition={BRIX_SPRING.pill}
+                    aria-hidden="true"
+                  />
                 )}
-              </button>
+                <span className="brix-rail__icon-wrap">
+                  {grp.isMascot ? (
+                    <img src="./ai/bot-idle.svg" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />
+                  ) : (
+                    <HugeiconsIcon icon={grp.icon} size={20} strokeWidth={1.75} />
+                  )}
+                </span>
+              </motion.button>
             );
           })}
         </nav>
 
         <div className="brix-rail__foot">
-          <button
+          <motion.button
             type="button"
             className="brix-rail__btn"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
             data-tooltip={theme === "dark" ? "Light Mode" : "Dark Mode"}
+            whileHover={{ scale: 1.08, rotate: theme === "dark" ? 18 : -18 }}
+            whileTap={{ scale: 0.9 }}
+            transition={BRIX_SPRING.snappy}
           >
             <HugeiconsIcon icon={theme === "dark" ? Sun01Icon : Moon02Icon} size={19} strokeWidth={1.75} />
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             type="button"
             className="brix-rail__btn brix-rail__avatar-btn"
             aria-label="Brian Jess Ragaza · Team & Settings"
             data-tooltip="Brian Jess Ragaza"
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
+            transition={BRIX_SPRING.snappy}
             onClick={() => setProfileOpen(true)}
           >
             <img src="./profile-brian.jpg" alt="Brian Jess Ragaza" className="brix-rail__avatar" />
-          </button>
+          </motion.button>
         </div>
       </aside>
 
       {/* Collapsible BetterGov-Style Sub-Navigation Panel (Left) */}
+      <AnimatePresence initial={false}>
       {subnavOpen && (
-        <aside className="brix-subnav" aria-label={`${activeGroup.label} sub-navigation`}>
+        <motion.aside
+          key="brix-subnav"
+          className="brix-subnav"
+          aria-label={`${activeGroup.label} sub-navigation`}
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -20 }}
+          transition={BRIX_SPRING.drawer}
+        >
           <div className="brix-subnav__head">
             <h2 className="brix-subnav__title">{activeGroup.label}</h2>
             <button
@@ -1128,26 +1170,40 @@ export default function App() {
           <div className="brix-subnav__list">
             {activeGroup.items.map((item) => {
               const badgeVal = liveBadges[item.id] ?? item.badge;
+              const isItemActive = page === item.id;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   type="button"
-                  className={`brix-subnav__item ${page === item.id ? "is-active" : ""}`}
+                  className={`brix-subnav__item ${isItemActive ? "is-active" : ""}`}
+                  whileHover={{ x: 2 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={BRIX_SPRING.snappy}
                   onClick={() => setPage(item.id)}
                 >
-                  <span>{item.label}</span>
-                  {badgeVal && <span className="brix-subnav__badge tabular">{badgeVal}</span>}
-                </button>
+                  {isItemActive && (
+                    <motion.span
+                      layoutId="brix-subnav-active"
+                      className="brix-subnav__active-pill"
+                      transition={BRIX_SPRING.pill}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span style={{ position: "relative", zIndex: 1 }}>{item.label}</span>
+                  {badgeVal && <span className="brix-subnav__badge tabular" style={{ position: "relative", zIndex: 1 }}>{badgeVal}</span>}
+                </motion.button>
               );
             })}
             {activeGroup.id === "grp-ai" && (
-              <button
+              <motion.button
                 type="button"
                 className="brix-subnav__item"
+                whileHover={{ x: 2 }}
+                whileTap={{ scale: 0.985 }}
                 onClick={() => setAiOpen(true)}
               >
                 <span>Open Brix AI Chat</span>
-              </button>
+              </motion.button>
             )}
           </div>
 
@@ -1180,8 +1236,9 @@ export default function App() {
               </div>
             </div>
           )}
-        </aside>
+        </motion.aside>
       )}
+      </AnimatePresence>
 
       {/* Main Obsidian Floating Canvas */}
       <div className="brix-main">
@@ -1251,7 +1308,8 @@ export default function App() {
         </header>
 
         <main className="brix-content">
-          <div key={page} className="brix-view-stage">
+          <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={page} className="brix-view-stage" {...PAGE_TRANSITION}>
           {page !== "home" && (
             <nav className="brix-breadcrumb" aria-label="Breadcrumb">
               <button type="button" className="brix-breadcrumb__btn" onClick={() => setPage("home")}>
@@ -3125,15 +3183,22 @@ export default function App() {
               ))}
             </div>
           )}
-          </div>
+          </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 
       {/* Docked Right-Side BetterGov AI Chat Panel */}
+      <AnimatePresence>
       {aiOpen && (
-        <aside
+        <motion.aside
+          key="brix-ai-drawer"
           className={`brix-subnav brix-subnav--chat bg-composer ${aiBotState === "thinking" || micListening ? "is-bloom-active" : ""}`}
           aria-label="Brix AI Chat"
+          initial={{ opacity: 0, x: 44, scale: 0.985 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: 44, scale: 0.985 }}
+          transition={BRIX_SPRING.drawer}
         >
           <div className="brix-subnav__head" style={{ paddingBottom: 10, borderBottom: "1px solid var(--brix-border)", position: "relative", zIndex: 2 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -3218,8 +3283,17 @@ export default function App() {
             </div>
           </div>
 
+          <AnimatePresence>
           {(micListening || aiSpeaking) && (
-            <div className="bg-voice-glow-card" style={{ padding: 12, position: "relative", zIndex: 2, "--vg-level": micListening ? voiceLevel : 0.72 }}>
+            <motion.div
+              key="brix-voice-card"
+              className="bg-voice-glow-card"
+              style={{ padding: 12, position: "relative", zIndex: 2, "--vg-level": micListening ? voiceLevel : 0.72 }}
+              initial={{ opacity: 0, y: -10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.96 }}
+              transition={BRIX_SPRING.snappy}
+            >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
                 <span style={{ fontSize: 12, fontWeight: 600 }}>
                   {micListening
@@ -3231,14 +3305,18 @@ export default function App() {
                 </div>
               </div>
               <div className="bg-voice-glow-bar" aria-hidden="true" />
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
 
           <div className="bg-chat-thread brix-subnav-chat__body" aria-live="polite" style={{ position: "relative", zIndex: 2 }}>
+            <AnimatePresence initial={false}>
             {aiMessages.map((m, i) => (
-              <div
-                key={i}
+              <motion.div
+                key={`msg-${i}-${m.role}`}
+                layout="position"
                 className={`bg-chat-msg ${m.role === "user" ? "bg-chat-msg--user" : "bg-chat-msg--bot"}`}
+                {...CHAT_BUBBLE_MOTION}
               >
                 {m.role === "ai" && m.tag && (
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5, gap: 8 }}>
@@ -3262,11 +3340,21 @@ export default function App() {
                     <span className="brix-stream-cursor" aria-hidden="true" />
                   )}
                 </div>
-              </div>
+              </motion.div>
             ))}
+            </AnimatePresence>
 
+            <AnimatePresence>
             {aiBotState === "thinking" && streamingIdx === -1 && (
-              <div className="bg-beam-card" style={{ padding: 12, borderRadius: 14 }}>
+              <motion.div
+                key="brix-ai-thinking"
+                className="bg-beam-card"
+                style={{ padding: 12, borderRadius: 14 }}
+                initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                transition={BRIX_SPRING.snappy}
+              >
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <img src="./ai/bot-thinking.svg" alt="" className="bg-bot bg-bot--thinking" style={{ width: 24, height: 24 }} />
@@ -3276,8 +3364,9 @@ export default function App() {
                     <span /><span /><span /><span /><span />
                   </div>
                 </div>
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
 
             <div className="bg-checklist" style={{ padding: 12, marginTop: 4 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
@@ -3358,8 +3447,9 @@ export default function App() {
           </form>
 
           <div className="bg-composer__bloom" aria-hidden="true" />
-        </aside>
+        </motion.aside>
       )}
+      </AnimatePresence>
 
       {/* Delivery Detail & Interactive Site Plan Drawer (Figma 810:19568) */}
       {selectedDelivery && (
@@ -3771,18 +3861,21 @@ export default function App() {
       )}
 
       {/* Global Command Palette (⌘K / Ctrl+K · Hick's Law & Doherty Threshold Instant Jump) */}
+      <AnimatePresence>
       {cmdOpen && (
-        <div
+        <motion.div
+          key="brix-cmd-backdrop"
           className="brix-drawer-backdrop"
           style={{ justifyContent: "center", alignItems: "flex-start", paddingTop: "12vh", paddingLeft: 16, paddingRight: 16 }}
           role="dialog"
           aria-modal="true"
           aria-label="Quick Command Palette"
+          {...MODAL_BACKDROP_MOTION}
           onClick={(e) => {
             if (e.target === e.currentTarget) setCmdOpen(false);
           }}
         >
-          <div className="brix-card" style={{ maxWidth: 540, width: "100%", padding: 14, gap: 10 }}>
+          <motion.div className="brix-card" style={{ maxWidth: 540, width: "100%", padding: 14, gap: 10 }} {...MODAL_PANEL_MOTION}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid var(--brix-border)", paddingBottom: 10 }}>
               <HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={2} />
               <input
@@ -3836,15 +3929,28 @@ export default function App() {
                 <span className="brix-prov">Action</span>
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {toast && (
-        <div className="brix-toast" role="status" aria-live="polite">
+        <motion.div
+          key="brix-toast"
+          className="brix-toast"
+          role="status"
+          aria-live="polite"
+          initial={{ opacity: 0, y: 24, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 16, scale: 0.95 }}
+          transition={BRIX_SPRING.snappy}
+        >
           {toast}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }

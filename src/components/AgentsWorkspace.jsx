@@ -2,7 +2,9 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { BRIX_SPRING, STAGGER_CARD, STAGGER_CONTAINER } from "../utils/brixMotion.js";
 import {
   Add01Icon,
   ArrowUp01Icon,
@@ -232,32 +234,59 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
     <section className="brix-agents-hub">
       {/* Top Minimal Persona Tabs */}
       <div className="brix-agents-tabs" role="tablist" aria-label="Brix Agents">
-        {AGENT_TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={activeTabId === t.id}
-            className={`brix-agents-tab ${activeTabId === t.id ? "is-active" : ""}`}
-            onClick={() => setActiveTabId(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-        <button
+        {AGENT_TABS.map((t) => {
+          const isTabActive = activeTabId === t.id;
+          return (
+            <motion.button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={isTabActive}
+              className={`brix-agents-tab ${isTabActive ? "is-active" : ""}`}
+              style={{ position: "relative" }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => setActiveTabId(t.id)}
+            >
+              {isTabActive && (
+                <motion.span
+                  layoutId="brix-agent-tab-pill"
+                  className="brix-agents-tab__pill"
+                  transition={BRIX_SPRING.pill}
+                  aria-hidden="true"
+                />
+              )}
+              <span style={{ position: "relative", zIndex: 1 }}>{t.label}</span>
+            </motion.button>
+          );
+        })}
+        <motion.button
           type="button"
           className="brix-agents-tab"
+          whileHover={{ y: -1 }}
+          whileTap={{ scale: 0.96 }}
           onClick={() => onNavigate?.("runs")}
         >
           Browse agents
-        </button>
+        </motion.button>
       </div>
 
       {/* Main Editorial Bento Grid + Right Knowledge & Tasks Column */}
-      <div className="brix-agents-layout">
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={activeTabId}
+        className="brix-agents-layout"
+        variants={STAGGER_CONTAINER}
+        initial="hidden"
+        animate="show"
+        exit={{ opacity: 0, y: -6, transition: { duration: 0.14 } }}
+      >
         <div className="brix-agents-bento">
           {/* Electric-Lime Hero Suggested Task Card */}
-          <article
+          <motion.article
+            variants={STAGGER_CARD}
+            whileHover={{ y: -4, scale: 1.01 }}
+            whileTap={{ scale: 0.985 }}
+            transition={BRIX_SPRING.snappy}
             className="brix-agent-card brix-agent-card--lime"
             onClick={() => onAskAi?.(tab.hero.prompt)}
             role="button"
@@ -281,10 +310,14 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
                 <span>{tab.hero.meta}</span>
               </div>
             </div>
-          </article>
+          </motion.article>
 
           {/* Top-Right Dark Meeting / Review Card */}
-          <article
+          <motion.article
+            variants={STAGGER_CARD}
+            whileHover={{ y: -4, scale: 1.01 }}
+            whileTap={{ scale: 0.985 }}
+            transition={BRIX_SPRING.snappy}
             className="brix-agent-card"
             onClick={() => onAskAi?.(tab.meeting.prompt)}
             role="button"
@@ -308,29 +341,40 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
                 <span>{tab.meeting.meta}</span>
               </div>
             </div>
-          </article>
+          </motion.article>
 
           {/* Bottom-Left Suggested Task Card with Action Pill */}
-          <article className="brix-agent-card">
+          <motion.article
+            variants={STAGGER_CARD}
+            whileHover={{ y: -3 }}
+            transition={BRIX_SPRING.snappy}
+            className="brix-agent-card"
+          >
             <div className="brix-agent-card__kicker">
               <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} />
               <span>{tab.actionCard.kicker}</span>
             </div>
             <h3 className="brix-agent-card__title">{tab.actionCard.title}</h3>
             <div>
-              <button
+              <motion.button
                 type="button"
                 className="brix-agent-pill"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.96 }}
                 onClick={() => onNavigate?.(tab.actionCard.targetPage)}
               >
                 <HugeiconsIcon icon={File01Icon} size={13} strokeWidth={1.9} />
                 <span>{tab.actionCard.cta}</span>
-              </button>
+              </motion.button>
             </div>
-          </article>
+          </motion.article>
 
           {/* Bottom-Right Recently Updated Card with Embedded Doc Tile */}
-          <article
+          <motion.article
+            variants={STAGGER_CARD}
+            whileHover={{ y: -4, scale: 1.01 }}
+            whileTap={{ scale: 0.985 }}
+            transition={BRIX_SPRING.snappy}
             className="brix-agent-card"
             onClick={() => onNavigate?.(tab.docCard.targetPage)}
             role="button"
@@ -356,11 +400,11 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
                 <span>{tab.docCard.docMeta}</span>
               </div>
             </div>
-          </article>
+          </motion.article>
         </div>
 
         {/* Right Column: Agent Knowledge + Interactive Tasks */}
-        <aside className="brix-agents-side">
+        <motion.aside variants={STAGGER_CARD} className="brix-agents-side">
           <div className="brix-agent-side-card">
             <div className="brix-agent-side-card__head">
               <span>Agent knowledge</span>
@@ -412,9 +456,11 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
             )}
             <div className="brix-agent-task-list">
               {tasks.map((tk) => (
-                <button
+                <motion.button
                   key={tk.id}
                   type="button"
+                  layout
+                  whileTap={{ scale: 0.98 }}
                   className={`brix-agent-task-row ${tk.done ? "is-done" : ""}`}
                   onClick={() => toggleTask(tk.id)}
                 >
@@ -422,12 +468,13 @@ export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify }) {
                     {tk.done && <HugeiconsIcon icon={Tick02Icon} size={10} strokeWidth={2.6} />}
                   </span>
                   <span>{tk.label}</span>
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
-        </aside>
-      </div>
+        </motion.aside>
+      </motion.div>
+      </AnimatePresence>
 
       {/* Floating Bottom AI Composer with Electric-Lime Send Button */}
       <form className="brix-agents-composer" onSubmit={handleSubmitPrompt}>

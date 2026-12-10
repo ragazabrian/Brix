@@ -2,7 +2,9 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { BRIX_SPRING, MODAL_BACKDROP_MOTION, MODAL_PANEL_MOTION } from "../utils/brixMotion.js";
 import {
   Briefcase01Icon,
   Cancel01Icon,
@@ -75,16 +77,17 @@ export default function AppleSettingsModal({
   }
 
   return (
-    <div
+    <motion.div
       className="brix-apple-settings-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label="Brix System Settings"
+      {...MODAL_BACKDROP_MOTION}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="brix-apple-settings">
+      <motion.div className="brix-apple-settings" {...MODAL_PANEL_MOTION}>
         {/* Left macOS Translucent Sidebar */}
         <aside className="brix-apple-settings__nav">
           <div className="brix-apple-settings__search">
@@ -393,7 +396,7 @@ export default function AppleSettingsModal({
             )}
           </div>
         </section>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

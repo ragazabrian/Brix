@@ -2,7 +2,9 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { BRIX_SPRING, CHAT_BUBBLE_MOTION } from "../utils/brixMotion.js";
 import {
   Add01Icon,
   Alert02Icon,
@@ -429,30 +431,69 @@ export default function BrixCommunicationsHub({ onNotify }) {
                 </div>
 
                 <div className="brix-msgr-messages">
+                  <AnimatePresence initial={false}>
                   {activeThread.messages.map((m) => (
-                    <div key={m.id} className={`brix-msgr-bubble-wrap ${m.mine ? "is-mine" : ""}`}>
+                    <motion.div
+                      key={m.id}
+                      layout="position"
+                      className={`brix-msgr-bubble-wrap ${m.mine ? "is-mine" : ""}`}
+                      {...CHAT_BUBBLE_MOTION}
+                    >
                       {!m.mine && <div style={{ fontSize: 11, color: "var(--brix-quiet)", marginBottom: 3 }}>{m.from} · {m.time}</div>}
                       <div className={`brix-msgr-bubble ${m.mine ? "is-mine" : ""}`}>
                         <div>{m.text}</div>
                         <div className="brix-msgr-react-bar">
                           {["👍", "🔥", "✅", "⚠️"].map((em) => (
-                            <button key={em} type="button" onClick={() => addReaction(m.id, em)} aria-label={`React ${em}`}>{em}</button>
+                            <motion.button
+                              key={em}
+                              type="button"
+                              whileHover={{ scale: 1.28, y: -2 }}
+                              whileTap={{ scale: 0.9 }}
+                              transition={BRIX_SPRING.snappy}
+                              onClick={() => addReaction(m.id, em)}
+                              aria-label={`React ${em}`}
+                            >
+                              {em}
+                            </motion.button>
                           ))}
                         </div>
                       </div>
                       {(m.reactions?.length > 0 || m.seen) && (
                         <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 3, fontSize: 11, color: "var(--brix-quiet)" }}>
                           {m.reactions?.map((r) => (
-                            <span key={r} className="brix-msgr-react-pill">{r}</span>
+                            <motion.span
+                              key={r}
+                              initial={{ scale: 0.5, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={BRIX_SPRING.snappy}
+                              className="brix-msgr-react-pill"
+                            >
+                              {r}
+                            </motion.span>
                           ))}
                           {m.mine && m.seen && <span>Seen · {m.time}</span>}
                         </div>
                       )}
-                    </div>
+                    </motion.div>
                   ))}
+                  </AnimatePresence>
+                  <AnimatePresence>
                   {typingThreadId === activeThread.id && (
-                    <div style={{ fontSize: 12, color: "var(--brix-muted)", fontStyle: "italic" }}>Typing...</div>
+                    <motion.div
+                      key="msgr-typing"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      transition={BRIX_SPRING.snappy}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--brix-muted)", fontStyle: "italic" }}
+                    >
+                      <span>Typing</span>
+                      <span className="brix-typing-dots" aria-hidden="true">
+                        <span /><span /><span />
+                      </span>
+                    </motion.div>
                   )}
+                  </AnimatePresence>
                   <div ref={msgEndRef} />
                 </div>
 

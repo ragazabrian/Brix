@@ -2,7 +2,9 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { BRIX_SPRING } from "../utils/brixMotion.js";
 import {
   ArrowDown01Icon,
   ArrowRight01Icon,
@@ -200,8 +202,16 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
       <main className="brix-login-stage">
         {/* Left Auth Column */}
         <section className="brix-login-left" aria-label={step === "signin" ? "Sign in to Brix" : "Join a Brix workspace"}>
+          <AnimatePresence mode="wait" initial={false}>
           {step === "signin" ? (
-          <div className="brix-login-form-wrap">
+          <motion.div
+            key="login-step-signin"
+            className="brix-login-form-wrap"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={BRIX_SPRING.gentle}
+          >
             <h1 className="brix-login-h1">Welcome to Brix</h1>
             <p className="brix-login-sub">Your AI agent for work</p>
             <div className="brix-login-eyebrow">Sign in</div>
@@ -311,9 +321,16 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
               <button type="button" className="brix-login-legal__link" onClick={() => setActiveInfo("privacy")}>Privacy Notice</button>, and{" "}
               <button type="button" className="brix-login-legal__link" onClick={() => setActiveInfo("privacy")}>Cookie Notice</button>.
             </p>
-          </div>
+          </motion.div>
           ) : (
-            <div className="brix-login-ws-wrap">
+            <motion.div
+              key="login-step-workspace"
+              className="brix-login-ws-wrap"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={BRIX_SPRING.gentle}
+            >
               <h1 className="brix-login-ws-h1">Welcome to Brix Agents</h1>
               <p className="brix-login-ws-sub">Join a workspace</p>
               <p className="brix-login-ws-desc">
@@ -380,13 +397,19 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
               <div className="brix-login-ws-signed">
                 Signed in as <strong>{pendingUser?.email || "ragazabrian@gmail.com"}</strong>
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </section>
 
         {/* Right Real-DOM macOS Studio Window Preview (Zero Blurry AI Raster Text) */}
         <section className="brix-login-right" aria-label="Brix OS Live Preview">
-          <div className="brix-login-showcase brix-login-showcase--studio">
+          <motion.div
+            className="brix-login-showcase brix-login-showcase--studio"
+            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ ...BRIX_SPRING.gentle, delay: 0.08 }}
+          >
             <div className="brix-studio-frame">
               {/* macOS Window Titlebar */}
               <div className="brix-studio-frame__bar">
@@ -463,7 +486,7 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </section>
       </main>
 
