@@ -256,6 +256,14 @@ function StatusBadge({ status }) {
 
 export default function App() {
   const [page, setPage] = useState("home");
+  const [contentScrolled, setContentScrolled] = useState(false);
+
+  useEffect(() => {
+    setContentScrolled(false);
+    const onWinScroll = () => setContentScrolled(window.scrollY > 6);
+    window.addEventListener("scroll", onWinScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onWinScroll);
+  }, [page]);
   const [subnavOpen, setSubnavOpen] = useState(true);
   const [theme, setTheme] = useState(() => {
     try {
@@ -1333,7 +1341,7 @@ export default function App() {
 
       {/* Main Brix Graph Floating Canvas */}
       <div className="brix-main">
-        <header className="brix-topbar">
+        <header className={`brix-topbar ${contentScrolled ? "is-scrolled" : ""}`}>
           <div className="brix-topbar__left">
             <div className="brix-select-wrap">
               <select
@@ -1576,7 +1584,10 @@ export default function App() {
           </div>
         </header>
 
-        <main className={`brix-content ${page === "home" ? "is-home-overview" : ""}`}>
+        <main
+          className={`brix-content ${page === "home" ? "is-home-overview" : ""}`}
+          onScroll={(e) => setContentScrolled(e.currentTarget.scrollTop > 6)}
+        >
           <AnimatePresence mode="wait" initial={false}>
           <motion.div key={page} className={`brix-view-stage ${page === "home" ? "is-home-overview-stage" : ""}`} {...PAGE_TRANSITION}>
           {page !== "home" && (

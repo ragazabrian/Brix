@@ -9925,3 +9925,43 @@ body,
     gap: 16px !important;
   }
 }
+
+
+/* ==========================================================================
+   Scroll-Reactive Apple Topbar (Zero Divider at Rest, Subtle Hairline on Scroll)
+   ========================================================================== */
+[data-theme="light"] .brix-topbar,
+[data-theme="dark"] .brix-topbar,
+:root[data-hig-glass="on"] .brix-topbar,
+:root[data-theme="light"][data-hig-glass="on"] .brix-topbar,
+.brix-topbar {
+  background: transparent !important;
+  border-bottom: 1px solid transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+[data-theme="light"] .brix-topbar.is-scrolled,
+:root[data-theme="light"][data-hig-glass="on"] .brix-topbar.is-scrolled {
+  background: rgba(245, 245, 247, 0.84) !important;
+  border-bottom: 1px solid rgba(17, 17, 20, 0.08) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+}
+
+[data-theme="dark"] .brix-topbar.is-scrolled,
+:root[data-hig-glass="on"] .brix-topbar.is-scrolled {
+  background: rgba(11, 12, 16, 0.84) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+}
+
+/* Also ensure subnav bottom/top has zero hairline dividers */
+.brix-subnav__head,
+.brix-subnav__foot,
+.brix-agents-bar {
+  border-color: transparent !important;
+}
