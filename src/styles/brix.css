@@ -8678,3 +8678,38 @@ tr.is-row-drop-target td {
   border: 1px solid var(--brix-border-strong);
   background: var(--brix-surface-2);
 }
+
+
+/* ==========================================================================
+   Pure Apple Borderless Cards (Zero Stroke, Zero Outline, Pure Surface Contrast)
+   ========================================================================== */
+.brix-card,
+.brix-card:hover,
+.brix-agent-card,
+.brix-agent-card:hover,
+.brix-agent-side-card,
+.brix-hcard,
+.brix-hcard:hover,
+.brix-kpi,
+.brix-stat-tile,
+.brix-inner-row,
+.brix-hcard-row,
+.brix-ios27-weather,
+.brix-ios27-glass-card,
+.brix-channels-shell {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+[data-theme="dark"] {
+  --brix-bg: #08090c;
+  --brix-surface: #14161e;
+  --brix-surface-2: #1c1f29;
+}
+
+[data-theme="light"] {
+  --brix-bg: #f5f5f7;
+  --brix-surface: #ffffff;
+  --brix-surface-2: #f2f2f5;
+}
