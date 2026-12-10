@@ -60,6 +60,7 @@ import {
   AiEvalsView,
   BudgetsView,
   CommissioningView,
+  DecisionContextView,
   PresentationsView,
   QaUatView,
   RfiAndOutlierView,
@@ -98,6 +99,7 @@ const NAV_GROUPS = [
       { id: "procure", label: "Bid Leveling Matrix" },
       { id: "budgets", label: "Budgets vs. Quotes", badge: "6-Stg" },
       { id: "rfi-outliers", label: "RFI Routing & Outliers", badge: "±15%" },
+      { id: "decisions", label: "Decision Context & Buyout", badge: "3" },
       { id: "rfp-builder", label: "Flexible RFP Builder" },
       { id: "directory", label: "OEM & Sub Directory", badge: "5" },
       { id: "contract-risk", label: "Contract & Scope Risk", badge: "3" },
@@ -268,6 +270,7 @@ export default function App() {
   const [newPkg, setNewPkg] = useState({ name: "", spec: "", vendor: "Eaton Power Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage" });
   const [selectedVendorChangeId, setSelectedVendorChangeId] = useState("vc-1");
   const [onboardStep, setOnboardStep] = useState(1);
+  const [workspacePlan, setWorkspacePlan] = useState("Growth · $199/mo");
 
   // Material In/Out QR Gate Passes & Field Chat state
   const [materialPasses, setMaterialPasses] = useState(() => savedWs.materialPasses || INITIAL_MATERIAL_PASSES);
@@ -1301,6 +1304,35 @@ export default function App() {
                 >
                   <img src="./ai/bot-idle.svg" alt="Brix AI Mascot" className="brix-hero-mascot bg-bot bg-bot--idle" />
                 </button>
+              </section>
+
+              {/* 6-Stage Brix Construction Supply Chain Spine */}
+              <section className="brix-card" style={{ padding: "14px 16px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-muted)" }}>BRIX AUTONOMOUS SPINE · DISCOVER TO DELIVER</span>
+                  <span className="brix-prov brix-prov--confirmed">Brix AI acts · Humans approve exceptions</span>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
+                  {[
+                    { step: "1. Discover", sub: "OCP & Graph", target: "knowledge" },
+                    { step: "2. Procure", sub: "Bids & Budgets", target: "procure" },
+                    { step: "3. Submit", sub: "P&D & Decisions", target: "decisions" },
+                    { step: "4. Fabricate", sub: "Vendor Diffs", target: "vendor-logs" },
+                    { step: "5. Ship", sub: "QR Gate Passes", target: "material-passes" },
+                    { step: "6. Deliver", sub: "Last-Mile & Cx", target: "last-mile" }
+                  ].map((st) => (
+                    <button
+                      key={st.step}
+                      type="button"
+                      className="brix-inner-row"
+                      style={{ flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}
+                      onClick={() => setPage(st.target)}
+                    >
+                      <strong style={{ fontSize: 13 }}>{st.step}</strong>
+                      <span style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{st.sub}</span>
+                    </button>
+                  ))}
+                </div>
               </section>
 
               {/* 4 Bare-Icon Enlarged Stat Tiles (Zero Icon Boxes) */}
@@ -2775,6 +2807,7 @@ export default function App() {
 
           {page === "budgets" && <BudgetsView onDownload={downloadFile} onNotify={notify} />}
           {page === "rfi-outliers" && <RfiAndOutlierView onNotify={notify} />}
+          {page === "decisions" && <DecisionContextView onNotify={notify} />}
           {page === "rfp-builder" && <RfpBuilderView onDownload={downloadFile} onNotify={notify} />}
           {page === "directory" && <SupplierDirectoryView onNotify={notify} />}
           {page === "presentations" && <PresentationsView onDownload={downloadFile} onNotify={notify} />}
@@ -2990,6 +3023,27 @@ export default function App() {
                 <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={toggleTheme}>
                   Switch to {theme === "dark" ? "Light" : "Dark"}
                 </button>
+              </div>
+              <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>Self-Serve Last-Mile &amp; Workspace Tier</div>
+                  <span className="brix-prov brix-prov--confirmed">{workspacePlan}</span>
+                </div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {["Starter · $99/mo", "Growth · $199/mo", "Enterprise · $399/mo"].map((tier) => (
+                    <button
+                      key={tier}
+                      type="button"
+                      className={`brix-btn brix-btn--sm ${workspacePlan === tier ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                      onClick={() => {
+                        setWorkspacePlan(tier);
+                        notify(`Switched workspace tier to ${tier}`);
+                      }}
+                    >
+                      {tier}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="brix-inner-row">
                 <div>

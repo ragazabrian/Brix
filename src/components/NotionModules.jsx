@@ -975,3 +975,150 @@ export function QaUatView({ onNotify }) {
     </div>
   );
 }
+
+
+/* ============================================================================
+   9. DECISION CONTEXT LEDGER & ACCOUNTABLE-PARTY BUYOUT / SUBMITTALS
+   ============================================================================ */
+const INITIAL_DECISIONS = [
+  {
+    id: "DEC-041",
+    type: "Change Order",
+    title: "Switchgear Seismic Zone D Bus Bracing Upgrade",
+    accountable: "Brian Jess Ragaza (DesignOps Lead)",
+    knownAtTime: "Geotech addendum rev 2 increased peak ground acceleration on Hall 4 pad; Eaton Greenwood confirmed +$150k and 0d schedule impact if authorized before Dec 12.",
+    impact: "+$150,000 · 0d float",
+    status: "Approved",
+    ts: "2026-12-08"
+  },
+  {
+    id: "DEC-042",
+    type: "Buyout",
+    title: "Award PKG-204 MV Switchgear to Vertiv Critical Power",
+    accountable: "M. Reyes (Lead Procurement)",
+    knownAtTime: "Vertiv bid $4.61M with 34w guaranteed lead time vs Eaton $4.82M at 42w. Full UL 1778 compliance verified with 2 FAT witness slots included.",
+    impact: "-$210,000 · +8w faster",
+    status: "Approved",
+    ts: "2026-12-09"
+  },
+  {
+    id: "DEC-043",
+    type: "Submittal",
+    title: "Trane Rev C Acoustic Attenuation Enclosure Sign-Off",
+    accountable: "D. Patel (Mechanical EoR)",
+    knownAtTime: "Property line noise limit requires 65 dBA at 100 ft. Rev C meets target without crane weight penalty on Roof Chiller Deck.",
+    impact: "0d float · Compliant",
+    status: "Pending Sign-Off",
+    ts: "2026-12-10"
+  }
+];
+
+export function DecisionContextView({ onNotify }) {
+  const [decisions, setDecisions] = useState(() => loadModState("decisions", INITIAL_DECISIONS));
+  const [typeFilter, setTypeFilter] = useState("All");
+  const [draft, setDraft] = useState({ type: "Change Order", title: "", accountable: "Brian Jess Ragaza", knownAtTime: "", impact: "" });
+  const [adding, setAdding] = useState(false);
+
+  useEffect(() => { saveModState("decisions", decisions); }, [decisions]);
+
+  const visible = decisions.filter((d) => typeFilter === "All" || d.type === typeFilter);
+
+  const handleAdd = (e) => {
+    e.preventDefault();
+    if (!draft.title.trim() || !draft.knownAtTime.trim()) return;
+    const id = `DEC-${String(44 + decisions.length).padStart(3, "0")}`;
+    setDecisions((prev) => [{
+      id,
+      type: draft.type,
+      title: draft.title.trim(),
+      accountable: draft.accountable.trim() || "Brian Jess Ragaza",
+      knownAtTime: draft.knownAtTime.trim(),
+      impact: draft.impact.trim() || "Logged",
+      status: "Pending Sign-Off",
+      ts: new Date().toISOString().slice(0, 10)
+    }, ...prev]);
+    setDraft({ type: "Change Order", title: "", accountable: "Brian Jess Ragaza", knownAtTime: "", impact: "" });
+    setAdding(false);
+    onNotify?.(`Recorded decision context ${id}`);
+  };
+
+  return (
+    <section className="brix-card">
+      <div className="brix-card__head">
+        <div>
+          <h2 className="brix-card__title">Decision Context Ledger &amp; Accountable-Party Buyout</h2>
+          <p className="brix-card__sub">Capture why every change order, buyout, or submittal decision was made, what was known at the time, and who signed off.</p>
+        </div>
+        <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setAdding((v) => !v)}>
+          + Record Decision Context
+        </button>
+      </div>
+
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {["All", "Change Order", "Buyout", "Submittal", "RFI"].map((t) => (
+          <button key={t} type="button" className={`brix-btn brix-btn--sm ${typeFilter === t ? "brix-btn--primary" : "brix-btn--ghost"}`} onClick={() => setTypeFilter(t)}>
+            {t}
+          </button>
+        ))}
+      </div>
+
+      {adding && (
+        <form className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 10, borderColor: "var(--brix-accent)" }} onSubmit={handleAdd}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <select value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })} style={{ minHeight: 36, padding: "0 10px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}>
+              <option>Change Order</option>
+              <option>Buyout</option>
+              <option>Submittal</option>
+              <option>RFI</option>
+            </select>
+            <input type="text" required placeholder="Decision title..." value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} style={{ flex: "1 1 220px", minHeight: 36, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }} />
+            <input type="text" placeholder="Accountable Party" value={draft.accountable} onChange={(e) => setDraft({ ...draft, accountable: e.target.value })} style={{ flex: "1 1 160px", minHeight: 36, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }} />
+            <input type="text" placeholder="Cost / Schedule Impact" value={draft.impact} onChange={(e) => setDraft({ ...draft, impact: e.target.value })} style={{ flex: "1 1 140px", minHeight: 36, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }} />
+          </div>
+          <textarea rows={2} required placeholder="What was known at the time & why this decision was made..." value={draft.knownAtTime} onChange={(e) => setDraft({ ...draft, knownAtTime: e.target.value })} style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }} />
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setAdding(false)}>Cancel</button>
+            <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Save Decision Record</button>
+          </div>
+        </form>
+      )}
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {visible.map((d) => (
+          <article key={d.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <strong>{d.id} · {d.title}</strong>
+                <span className="brix-prov brix-prov--observed">{d.type}</span>
+                <span className="brix-prov tabular">{d.impact}</span>
+              </div>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <span className="tabular" style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{d.ts}</span>
+                {d.status === "Approved" ? (
+                  <span className="brix-status brix-status--on-track">Approved</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--primary brix-btn--sm"
+                    onClick={() => {
+                      setDecisions((prev) => prev.map((x) => x.id === d.id ? { ...x, status: "Approved" } : x));
+                      onNotify?.(`Approved decision ${d.id} as Accountable Party`);
+                    }}
+                  >
+                    Approve Sign-Off
+                  </button>
+                )}
+              </div>
+            </div>
+            <div style={{ fontSize: 13, color: "var(--brix-muted)", lineHeight: 1.5 }}>
+              <strong style={{ color: "var(--brix-ink)" }}>Context known at decision time:</strong> {d.knownAtTime}
+            </div>
+            <div style={{ fontSize: 12, color: "var(--brix-accent)", fontWeight: 600 }}>
+              Accountable Party: {d.accountable}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
