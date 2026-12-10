@@ -7792,3 +7792,269 @@ tr.is-row-drop-target td {
   padding-top: 14px !important;
   padding-bottom: 14px !important;
 }
+
+
+/* ==========================================================================
+   iOS 27 Liquid Glass Weather & iOS 27 Calendar
+   ========================================================================== */
+.brix-ios27-weather {
+  position: relative;
+  border-radius: 28px;
+  padding: 24px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1b3b7a 0%, #2656a8 48%, #3c78c8 100%);
+  box-shadow: 0 18px 44px rgba(18, 44, 96, 0.24);
+}
+
+.brix-ios27-weather--night {
+  background: linear-gradient(160deg, #0b132b 0%, #1c2541 52%, #2b3a67 100%);
+}
+
+.brix-ios27-weather--sun {
+  background: linear-gradient(160deg, #1e64c8 0%, #3b8eea 52%, #68b0f8 100%);
+}
+
+.brix-ios27-weather--storm,
+.brix-ios27-weather--rain {
+  background: linear-gradient(160deg, #273244 0%, #3b4b63 52%, #52647e 100%);
+}
+
+.brix-ios27-weather--alpine {
+  background: linear-gradient(160deg, #1d3557 0%, #345c8a 52%, #5882b3 100%);
+}
+
+.brix-ios27-weather__pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brix-ios27-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background 0.16s ease, transform 0.14s ease;
+}
+
+.brix-ios27-pill.is-active {
+  background: rgba(255, 255, 255, 0.94);
+  color: #111827;
+  border-color: #ffffff;
+}
+
+.brix-ios27-weather__hero {
+  text-align: center;
+  padding: 4px 0 2px;
+}
+
+.brix-ios27-weather__loc {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.brix-ios27-weather__temp {
+  font-size: clamp(64px, 7vw, 84px);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin: 4px 0;
+}
+
+.brix-ios27-weather__cond {
+  font-size: 16px;
+  font-weight: 500;
+  opacity: 0.92;
+}
+
+.brix-ios27-weather__hl {
+  font-size: 13.5px;
+  opacity: 0.82;
+  margin-top: 3px;
+}
+
+.brix-ios27-glass-card {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+}
+
+.brix-ios27-glass-card__label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  opacity: 0.78;
+  margin-bottom: 10px;
+}
+
+.brix-ios27-hourly {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(56px, 1fr));
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.brix-ios27-hourly__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.brix-ios27-weather__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.brix-ios27-daily {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brix-ios27-daily__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.brix-ios27-temp-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.brix-ios27-temp-bar__fill {
+  width: 72%;
+  margin-left: 14%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #60a5fa 0%, #fbbf24 65%, #f97316 100%);
+}
+
+.brix-ios27-bento {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.brix-ios27-metric {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.brix-ios27-sub {
+  font-size: 12px;
+  opacity: 0.84;
+  margin-top: 4px;
+}
+
+/* iOS 27 Calendar Grid */
+.brix-ios27-cal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .brix-ios27-cal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.brix-ios27-cal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brix-ios27-dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  color: var(--brix-quiet);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--brix-border);
+}
+
+.brix-ios27-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.brix-ios27-day {
+  aspect-ratio: 1 / 1;
+  max-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--brix-ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.brix-ios27-day:hover {
+  background: var(--brix-surface-2);
+}
+
+.brix-ios27-day.is-today .brix-ios27-day__num {
+  color: #ff3b30;
+  font-weight: 600;
+}
+
+.brix-ios27-day.is-selected {
+  background: #296ef1;
+  color: #ffffff;
+}
+
+.brix-ios27-day.is-selected .brix-ios27-day__num {
+  color: #ffffff;
+}
+
+.brix-ios27-day__dots {
+  display: inline-flex;
+  gap: 3px;
+  height: 5px;
+}
+
+.brix-ios27-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
