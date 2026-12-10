@@ -1,9 +1,10 @@
-/* Brix Interactive WebGL 3D Hyperscale Data Center Digital Twin (Three.js)
- * Full Multi-Part CAD Explode · Walk-Inside Interior Tour (GPU Aisles, UPS, CDUs, Busways) · BIM Layer Toggles · Raycasting
+/* Brix Studio-Grade WebGL 3D Hyperscale Data Center Digital Twin (Three.js + Studio IBL + Physical PBR)
+ * PMREM RoomEnvironment Reflections · MeshPhysicalMaterial Glass & Clearcoat · Procedural Rack/Floor Textures · Explode & Walk-Inside
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const PARTS = [
   {
@@ -14,8 +15,7 @@ const PARTS = [
     status: "critical",
     readiness: 82,
     mw: "36 MW",
-    cam: { yaw: -0.78, pitch: 0.48, dist: 16.5 },
-    detail: "Anodized aluminum & precast envelope · UPS Switchgear -15d float · Click 'Visit Inside' to inspect racks"
+    detail: "Anodized aluminum & precast architectural envelope · UPS Switchgear -15d float · Click 'Visit Inside' to tour"
   },
   {
     id: "hall-3",
@@ -25,8 +25,7 @@ const PARTS = [
     status: "on-track",
     readiness: 94,
     mw: "48 MW",
-    cam: { yaw: 0.62, pitch: 0.46, dist: 16.5 },
-    detail: "High-density AI compute hall · OCP ORv3 Direct-to-Chip manifolds pressurized · 94% ready"
+    detail: "High-density AI compute hall · OCP ORv3 Direct-to-Chip manifolds pressurized · 94% ready to commission"
   },
   {
     id: "interior-racks",
@@ -36,8 +35,7 @@ const PARTS = [
     status: "on-track",
     readiness: 92,
     mw: "120 kW/Rack",
-    cam: { yaw: 0.25, pitch: 0.22, dist: 9.5 },
-    detail: "16 liquid-cooled AI GPU cabinet rows · 48V DC busbar · Cold aisle 68°F · Live LED telemetry"
+    detail: "12 liquid-cooled AI GPU cabinet rows · 48V DC busbar · Cold aisle 68°F · Micro-perforated telemetry doors"
   },
   {
     id: "interior-ups",
@@ -47,7 +45,6 @@ const PARTS = [
     status: "critical",
     readiness: 74,
     mw: "3.0 MW N+2",
-    cam: { yaw: -0.45, pitch: 0.24, dist: 9.8 },
     detail: "Main-Tie-Main 13.8kV switchgear & lithium battery cabinets · Eaton Log v14 recovery active"
   },
   {
@@ -58,7 +55,6 @@ const PARTS = [
     status: "on-track",
     readiness: 97,
     mw: "4000A · 150 PSI",
-    cam: { yaw: 0.15, pitch: 0.52, dist: 13.5 },
     detail: "Dual-fed sandwich copper busway + insulated supply/return chilled-water headers"
   },
   {
@@ -69,7 +65,6 @@ const PARTS = [
     status: "at-risk",
     readiness: 76,
     mw: "12x 2,200T",
-    cam: { yaw: -0.35, pitch: 0.78, dist: 15.2 },
     detail: "8 Trane centrifugal chillers with spinning condenser fans · Crane lift 09:30 to 11:30"
   },
   {
@@ -80,8 +75,7 @@ const PARTS = [
     status: "on-track",
     readiness: 91,
     mw: "64 MW Gen",
-    cam: { yaw: -2.25, pitch: 0.45, dist: 15.8 },
-    detail: "6x Tier-4F standby diesel generators with vertical acoustic exhaust stacks · FAT passed"
+    detail: "6x Tier-4F standby diesel generators with stainless acoustic exhaust stacks · FAT passed"
   },
   {
     id: "substation",
@@ -91,8 +85,7 @@ const PARTS = [
     status: "on-track",
     readiness: 97,
     mw: "120 MVA",
-    cam: { yaw: 2.35, pitch: 0.44, dist: 15.5 },
-    detail: "3x 120 MVA step-down transformers with ceramic bushings & overhead busway bridge"
+    detail: "3x 120 MVA step-down transformers with finned radiators, ceramic bushings & copper busway bridge"
   },
   {
     id: "gate-b",
@@ -102,16 +95,103 @@ const PARTS = [
     status: "at-risk",
     readiness: 68,
     mw: "60t Crane",
-    cam: { yaw: 1.48, pitch: 0.42, dist: 15.0 },
     detail: "Concrete pour overlap at 10:00 CST · Reroute to Gate A active"
   }
 ];
 
 const INTERIOR_SPOTS = [
-  { id: "aisle-ai", label: "Hall 3–4 GPU Aisle", pos: [2.9, 1.05, -0.5], look: [2.9, 0.95, -3.5], partId: "interior-racks" },
-  { id: "aisle-ups", label: "Hall 1–2 UPS Room", pos: [-2.9, 1.05, -0.5], look: [-2.9, 0.95, -3.5], partId: "interior-ups" },
-  { id: "atrium", label: "Central Glass Spine", pos: [0.0, 1.15, 0.1], look: [0.0, 1.0, -3.2], partId: "mep-busway" }
+  { id: "aisle-ai", label: "Hall 3–4 GPU Aisle", pos: [2.9, 1.02, -0.45], partId: "interior-racks" },
+  { id: "aisle-ups", label: "Hall 1–2 UPS Room", pos: [-2.9, 1.02, -0.45], partId: "interior-ups" },
+  { id: "atrium", label: "Central Glass Spine", pos: [0.0, 1.15, 0.15], partId: "mep-busway" }
 ];
+
+// Procedural Studio PBR Texture: Anti-Static Raised Data Center Floor Tiles
+function createRaisedFloorTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#1d2432";
+  ctx.fillRect(0, 0, 512, 512);
+  const step = 64;
+  for (let x = 0; x < 512; x += step) {
+    for (let y = 0; y < 512; y += step) {
+      ctx.fillStyle = (x + y) % 128 === 0 ? "#21293a" : "#1b2230";
+      ctx.fillRect(x + 2, y + 2, step - 4, step - 4);
+      ctx.strokeStyle = "rgba(148,163,184,0.16)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, step - 1, step - 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(5, 2.2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Procedural Studio PBR Texture: Liquid-Cooled GPU Server Rack Front Mesh & Telemetry LEDs
+function createServerRackTexture() {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 512;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#0b0f18";
+  ctx.fillRect(0, 0, 256, 512);
+
+  // Blade chassis slots
+  for (let y = 20; y < 492; y += 22) {
+    ctx.fillStyle = "#141b2b";
+    ctx.fillRect(16, y, 224, 16);
+    ctx.fillStyle = "#090d14";
+    ctx.fillRect(24, y + 3, 174, 10);
+    // Glowing telemetry LEDs per blade
+    ctx.fillStyle = y % 66 === 0 ? "#38bdf8" : "#22c55e";
+    ctx.fillRect(208, y + 5, 10, 5);
+    ctx.fillStyle = "#296ef1";
+    ctx.fillRect(222, y + 5, 8, 5);
+  }
+  // Brushed frame bezel
+  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, 250, 506);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Procedural Studio PBR Texture: Architectural Cladding Panels
+function createFacadeTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, "#3b475d");
+  grad.addColorStop(1, "#252e3f");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 256);
+  for (let x = 0; x < 512; x += 32) {
+    ctx.fillStyle = "rgba(255,255,255,0.06)";
+    ctx.fillRect(x, 0, 2, 256);
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.fillRect(x + 2, 0, 2, 256);
+  }
+  ctx.strokeStyle = "rgba(255,255,255,0.1)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 128);
+  ctx.lineTo(512, 128);
+  ctx.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 
 function statusHex(status, mode) {
   if (mode === "thermal") {
@@ -129,8 +209,8 @@ function statusHex(status, mode) {
 
 export default function BuildingTwin3D({ theme = "dark", compact = false, onInspectZone, onAskAi }) {
   const mountRef = useRef(null);
-  const [viewMode, setViewMode] = useState("arch"); // arch | xray | thermal
-  const [explodePct, setExplodePct] = useState(0); // 0..100 continuous CAD explode
+  const [viewMode, setViewMode] = useState("arch");
+  const [explodePct, setExplodePct] = useState(0);
   const [insideMode, setInsideMode] = useState(false);
   const [insideSpotId, setInsideSpotId] = useState("aisle-ai");
   const [autoSpin, setAutoSpin] = useState(true);
@@ -147,16 +227,14 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
     selectedId: PARTS[2].id,
     hoverId: null,
     layers: { roof: true, shell: true, mep: true, interior: true, yard: true },
-    // Exterior orbit camera
-    yaw: -0.68,
-    pitch: 0.52,
-    dist: compact ? 18.5 : 16.2,
-    targetYaw: -0.68,
-    targetPitch: 0.52,
-    targetDist: compact ? 18.5 : 16.2,
-    // Interior walk camera
-    inPos: new THREE.Vector3(2.9, 1.05, -0.5),
-    inTargetPos: new THREE.Vector3(2.9, 1.05, -0.5),
+    yaw: -0.66,
+    pitch: 0.48,
+    dist: compact ? 18.2 : 15.8,
+    targetYaw: -0.66,
+    targetPitch: 0.48,
+    targetDist: compact ? 18.2 : 15.8,
+    inPos: new THREE.Vector3(2.9, 1.02, -0.45),
+    inTargetPos: new THREE.Vector3(2.9, 1.02, -0.45),
     inYaw: Math.PI,
     inPitch: -0.04,
     dragging: false,
@@ -181,7 +259,7 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
     if (!container) return undefined;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(44, container.clientWidth / Math.max(1, container.clientHeight), 0.1, 140);
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / Math.max(1, container.clientHeight), 0.1, 140);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -189,64 +267,83 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
-    // Lighting rig (Exterior sun + interior cleanroom ceiling lights)
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95);
+    // Real Studio IBL Environment Reflections (Spline / Apple Keynote Look)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+
+    // 3-Point Studio Lighting Rig (Warm Sun Key + Cool Cyan Rim + Soft Indigo Fill)
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.72);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
-    sunLight.position.set(14, 22, 12);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
-    sunLight.shadow.camera.near = 2;
-    sunLight.shadow.camera.far = 55;
-    sunLight.shadow.camera.left = -15;
-    sunLight.shadow.camera.right = 15;
-    sunLight.shadow.camera.top = 15;
-    sunLight.shadow.camera.bottom = -15;
-    sunLight.shadow.bias = -0.0005;
-    scene.add(sunLight);
+    const keySun = new THREE.DirectionalLight(0xfff7ed, 1.85);
+    keySun.position.set(14, 24, 14);
+    keySun.castShadow = true;
+    keySun.shadow.mapSize.set(2048, 2048);
+    keySun.shadow.camera.near = 2;
+    keySun.shadow.camera.far = 60;
+    keySun.shadow.camera.left = -15;
+    keySun.shadow.camera.right = 15;
+    keySun.shadow.camera.top = 15;
+    keySun.shadow.camera.bottom = -15;
+    keySun.shadow.bias = -0.0004;
+    keySun.shadow.radius = 3.5;
+    scene.add(keySun);
 
-    // Interior cold-aisle lights so walking inside looks bright & crisp
-    const hallLight1 = new THREE.PointLight(0x93c5fd, 1.4, 9);
-    hallLight1.position.set(-2.9, 2.0, -2.1);
+    const rimCyan = new THREE.DirectionalLight(0x60a5fa, 0.9);
+    rimCyan.position.set(-16, 11, -12);
+    scene.add(rimCyan);
+
+    const fillIndigo = new THREE.DirectionalLight(0x818cf8, 0.45);
+    fillIndigo.position.set(10, 6, -16);
+    scene.add(fillIndigo);
+
+    // Interior Cleanroom Ceiling Lights
+    const hallLight1 = new THREE.PointLight(0x93c5fd, 1.8, 10);
+    hallLight1.position.set(-2.9, 2.05, -2.1);
     scene.add(hallLight1);
 
-    const hallLight2 = new THREE.PointLight(0xbae6fd, 1.6, 9);
-    hallLight2.position.set(2.9, 2.0, -2.1);
+    const hallLight2 = new THREE.PointLight(0xbae6fd, 2.1, 10);
+    hallLight2.position.set(2.9, 2.05, -2.1);
     scene.add(hallLight2);
 
-    // Campus Ground Slab + Perimeter Road + Grid
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x14171f, roughness: 0.92, metalness: 0.05 });
-    const ground = new THREE.Mesh(new THREE.BoxGeometry(24, 0.3, 18), groundMat);
-    ground.position.y = -0.15;
-    ground.receiveShadow = true;
-    scene.add(ground);
+    // Procedural PBR Textures
+    const floorTex = createRaisedFloorTexture();
+    const rackTex = createServerRackTexture();
+    const facadeTex = createFacadeTexture();
 
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1f2430, roughness: 0.88, metalness: 0.08 });
-    const roadLoop = new THREE.Mesh(new THREE.RingGeometry(7.0, 8.2, 4), roadMat);
-    roadLoop.rotation.x = -Math.PI / 2;
-    roadLoop.rotation.z = Math.PI / 4;
-    roadLoop.position.y = 0.01;
-    roadLoop.scale.set(1.26, 0.94, 1);
-    roadLoop.receiveShadow = true;
-    scene.add(roadLoop);
+    // Sleek Rounded Architectural Studio Plinth (Spline / Meng To Pedestal)
+    const plinthMat = new THREE.MeshPhysicalMaterial({
+      color: 0x12161f,
+      roughness: 0.55,
+      metalness: 0.15,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.4
+    });
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 12.1, 0.42, 64), plinthMat);
+    plinth.position.y = -0.22;
+    plinth.receiveShadow = true;
+    scene.add(plinth);
 
-    const gridHelper = new THREE.GridHelper(26, 26, 0x296ef1, 0x2a3140);
-    gridHelper.position.y = 0.015;
-    gridHelper.material.transparent = true;
-    gridHelper.material.opacity = 0.22;
-    scene.add(gridHelper);
-
-    // Raised Data Center Interior Floor Slab (always anchored at Y=0.04)
-    const raisedFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(11.1, 0.08, 3.85),
-      new THREE.MeshStandardMaterial({ color: 0x242b38, roughness: 0.55, metalness: 0.2 })
+    // Subtle glowing architectural perimeter ring around the studio plinth
+    const plinthRim = new THREE.Mesh(
+      new THREE.TorusGeometry(11.65, 0.045, 12, 96),
+      new THREE.MeshBasicMaterial({ color: 0x296ef1, transparent: true, opacity: 0.55 })
     );
-    raisedFloor.position.set(0, 0.04, -2.1);
+    plinthRim.rotation.x = Math.PI / 2;
+    plinthRim.position.y = -0.01;
+    scene.add(plinthRim);
+
+    // Raised Data Center Interior Cleanroom Floor
+    const raisedFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(11.1, 0.1, 3.9),
+      new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.28, metalness: 0.18, clearcoat: 0.4 })
+    );
+    raisedFloor.position.set(0, 0.05, -2.1);
     raisedFloor.receiveShadow = true;
     scene.add(raisedFloor);
 
@@ -267,224 +364,269 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
     const ledMeshes = [];
 
     const registerPart = (mesh, partId, status, baseColor, opts = {}) => {
-      mesh.castShadow = opts.noShadow ? false : true;
+      mesh.castShadow = !opts.noShadow;
       mesh.receiveShadow = true;
       mesh.userData.partId = partId;
       interactiveMeshes.push(mesh);
       partMaterials.push({ mat: mesh.material, baseColor, status, partId, keepColor: !!opts.keepColor });
     };
 
-    // ==================== A. INTERIOR GPU RACKS & UPS SWITCHGEAR (WALK-INSIDE READY) ====================
-    // Hall 3 & 4: Two rows of Liquid-Cooled AI GPU Server Cabinets facing a Cold Aisle Corridor!
+    // ==================== A. INTERIOR GPU RACKS & UPS SWITCHGEAR ====================
     for (let row = 0; row < 2; row += 1) {
       const rx = row === 0 ? 1.55 : 4.25;
       for (let c = 0; c < 6; c += 1) {
         const rz = -3.45 + c * 0.54;
-        const rack = new THREE.Mesh(
-          new THREE.BoxGeometry(0.72, 1.62, 0.44),
-          new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.6, roughness: 0.32 })
-        );
-        rack.position.set(rx, 0.89, rz);
-        registerPart(rack, "interior-racks", "on-track", 0x111827, { keepColor: true });
+        const rackMat = new THREE.MeshPhysicalMaterial({
+          map: rackTex,
+          color: 0xffffff,
+          metalness: 0.62,
+          roughness: 0.26,
+          clearcoat: 0.35
+        });
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(0.74, 1.66, 0.45), rackMat);
+        rack.position.set(rx, 0.93, rz);
+        registerPart(rack, "interior-racks", "on-track", 0xffffff, { keepColor: true });
         interiorGroup.add(rack);
 
-        // Glowing blue/cyan server activity LED strip facing the center cold aisle
         const led = new THREE.Mesh(
-          new THREE.BoxGeometry(0.03, 1.32, 0.08),
+          new THREE.BoxGeometry(0.035, 1.38, 0.06),
           new THREE.MeshBasicMaterial({ color: c % 2 === 0 ? 0x38bdf8 : 0x22c55e })
         );
-        led.position.set(row === 0 ? rx + 0.37 : rx - 0.37, 0.92, rz);
+        led.position.set(row === 0 ? rx + 0.38 : rx - 0.38, 0.94, rz);
         interiorGroup.add(led);
         ledMeshes.push({ mesh: led, phase: c * 0.8 + row });
       }
     }
-    // Cold Aisle glowing blue floor guide strip in Hall 3-4
-    const aisleStrip = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.1, 3.3),
-      new THREE.MeshBasicMaterial({ color: 0x296ef1, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
-    );
-    aisleStrip.rotation.x = -Math.PI / 2;
-    aisleStrip.position.set(2.9, 0.09, -2.1);
-    interiorGroup.add(aisleStrip);
 
-    // Hall 1 & 2: Interior 3.0 MW UPS Switchgear Lineup + Battery Cabinets
+    // Glowing Cold Aisle Glass Containment Strip
+    const aisleGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.18, 3.35),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2, side: THREE.DoubleSide })
+    );
+    aisleGlow.rotation.x = -Math.PI / 2;
+    aisleGlow.position.set(2.9, 0.11, -2.1);
+    interiorGroup.add(aisleGlow);
+
+    // Hall 1 & 2: Interior 3.0 MW UPS Switchgear Lineup
     for (let u = 0; u < 5; u += 1) {
       const uz = -3.3 + u * 0.62;
-      const upsLeft = new THREE.Mesh(
-        new THREE.BoxGeometry(0.85, 1.72, 0.52),
-        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.35 })
-      );
-      upsLeft.position.set(-4.15, 0.94, uz);
+      const upsMat1 = new THREE.MeshPhysicalMaterial({ color: 0x334155, metalness: 0.68, roughness: 0.25, clearcoat: 0.4 });
+      const upsLeft = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.74, 0.52), upsMat1);
+      upsLeft.position.set(-4.15, 0.97, uz);
       registerPart(upsLeft, "interior-ups", "critical", 0x334155, { keepColor: true });
       interiorGroup.add(upsLeft);
 
-      const upsRight = new THREE.Mesh(
-        new THREE.BoxGeometry(0.85, 1.72, 0.52),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.35 })
-      );
-      upsRight.position.set(-1.65, 0.94, uz);
+      const upsMat2 = new THREE.MeshPhysicalMaterial({ color: 0x1e293b, metalness: 0.68, roughness: 0.25, clearcoat: 0.4 });
+      const upsRight = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.74, 0.52), upsMat2);
+      upsRight.position.set(-1.65, 0.97, uz);
       registerPart(upsRight, "interior-ups", "critical", 0x1e293b, { keepColor: true });
       interiorGroup.add(upsRight);
 
-      // Warning/Critical status indicator bar on UPS cabinet doors
       const ind = new THREE.Mesh(
-        new THREE.BoxGeometry(0.04, 0.14, 0.28),
+        new THREE.BoxGeometry(0.04, 0.14, 0.3),
         new THREE.MeshBasicMaterial({ color: u === 0 ? 0xef4444 : 0x22c55e })
       );
-      ind.position.set(-3.71, 1.52, uz);
+      ind.position.set(-3.71, 1.54, uz);
       interiorGroup.add(ind);
     }
 
-    // ==================== B. OVERHEAD MEP BUSWAY & LIQUID COOLING MANIFOLDS ====================
-    const busMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.22 });
-    const coolMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.35, metalness: 0.65, roughness: 0.25 });
+    // ==================== B. OVERHEAD COPPER BUSWAY & COOLANT MANIFOLDS ====================
     [-4.15, -1.65, 1.55, 4.25].forEach((bx) => {
-      const bus = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 3.45), busMat.clone());
-      bus.position.set(bx, 1.98, -2.1);
+      const bus = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.14, 3.5),
+        new THREE.MeshPhysicalMaterial({ color: 0xd97706, metalness: 0.92, roughness: 0.18, clearcoat: 0.5 })
+      );
+      bus.position.set(bx, 2.0, -2.1);
       registerPart(bus, "mep-busway", "on-track", 0xd97706, { keepColor: true });
       mepGroup.add(bus);
 
-      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.45, 12), coolMat.clone());
+      const pipe = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 3.5, 16),
+        new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.3, metalness: 0.72, roughness: 0.18, clearcoat: 0.6 })
+      );
       pipe.rotation.x = Math.PI / 2;
-      pipe.position.set(bx + (bx > 0 ? -0.22 : 0.22), 2.1, -2.1);
+      pipe.position.set(bx + (bx > 0 ? -0.22 : 0.22), 2.12, -2.1);
       registerPart(pipe, "mep-busway", "on-track", 0x0ea5e9, { keepColor: true });
       mepGroup.add(pipe);
     });
-    // Cross-hall main distribution header
-    const mainBus = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.18, 0.26), busMat.clone());
-    mainBus.position.set(0, 2.15, -0.55);
+
+    const mainBus = new THREE.Mesh(
+      new THREE.BoxGeometry(9.4, 0.18, 0.26),
+      new THREE.MeshPhysicalMaterial({ color: 0xd97706, metalness: 0.92, roughness: 0.18, clearcoat: 0.5 })
+    );
+    mainBus.position.set(0, 2.18, -0.55);
     registerPart(mainBus, "mep-busway", "on-track", 0xd97706, { keepColor: true });
     mepGroup.add(mainBus);
 
-    // ==================== C. EXTERIOR SHELLS (HOLLOW WALLS SO YOU CAN WALK INSIDE!) ====================
-    const buildHollowHallShell = (group, cx, partId, status, baseColor, accentGlass) => {
-      const wallMat = () => new THREE.MeshStandardMaterial({ color: baseColor, metalness: 0.4, roughness: 0.42, side: THREE.DoubleSide });
-      // Back wall
-      const backW = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.35, 0.14), wallMat());
-      backW.position.set(cx, 1.22, -3.98);
+    // ==================== C. ARCHITECTURAL GLASS & CLADDING SHELLS ====================
+    const buildStudioHallShell = (group, cx, partId, status, baseColor, accentGlass) => {
+      const makeWallMat = () => new THREE.MeshPhysicalMaterial({
+        map: facadeTex,
+        color: baseColor,
+        metalness: 0.45,
+        roughness: 0.34,
+        clearcoat: 0.2,
+        side: THREE.DoubleSide
+      });
+
+      const backW = new THREE.Mesh(new THREE.BoxGeometry(5.22, 2.38, 0.16), makeWallMat());
+      backW.position.set(cx, 1.24, -4.0);
       registerPart(backW, partId, status, baseColor);
       group.add(backW);
 
-      // Outer side wall
       const sideX = cx < 0 ? cx - 2.54 : cx + 2.54;
-      const sideW = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.35, 3.8), wallMat());
-      sideW.position.set(sideX, 1.22, -2.1);
+      const sideW = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.38, 3.84), makeWallMat());
+      sideW.position.set(sideX, 1.24, -2.1);
       registerPart(sideW, partId, status, baseColor);
       group.add(sideW);
 
-      // Front wall with open glazed corridor entry portal
-      const frontL = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.35, 0.14), wallMat());
-      frontL.position.set(cx - 1.75, 1.22, -0.22);
+      const frontL = new THREE.Mesh(new THREE.BoxGeometry(1.72, 2.38, 0.16), makeWallMat());
+      frontL.position.set(cx - 1.75, 1.24, -0.2);
       registerPart(frontL, partId, status, baseColor);
       group.add(frontL);
 
-      const frontR = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.35, 0.14), wallMat());
-      frontR.position.set(cx + 1.75, 1.22, -0.22);
+      const frontR = new THREE.Mesh(new THREE.BoxGeometry(1.72, 2.38, 0.16), makeWallMat());
+      frontR.position.set(cx + 1.75, 1.24, -0.2);
       registerPart(frontR, partId, status, baseColor);
       group.add(frontR);
 
-      const headerGlass = new THREE.Mesh(
-        new THREE.BoxGeometry(5.22, 0.36, 0.18),
-        new THREE.MeshStandardMaterial({ color: accentGlass, emissive: accentGlass, emissiveIntensity: 0.3, metalness: 0.85, roughness: 0.12 })
-      );
-      headerGlass.position.set(cx, 2.18, -0.2);
+      // Frosted Physical Glass Clerestory Fascia
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: accentGlass,
+        emissive: accentGlass,
+        emissiveIntensity: 0.28,
+        metalness: 0.1,
+        roughness: 0.08,
+        transmission: 0.65,
+        thickness: 0.3,
+        clearcoat: 1.0
+      });
+      const headerGlass = new THREE.Mesh(new THREE.BoxGeometry(5.26, 0.38, 0.2), glassMat);
+      headerGlass.position.set(cx, 2.22, -0.18);
       group.add(headerGlass);
     };
 
-    buildHollowHallShell(shellLeftGroup, -2.9, "hall-1", "critical", 0x2a3345, 0x2563eb);
-    buildHollowHallShell(shellRightGroup, 2.9, "hall-3", "on-track", 0x2d384c, 0x0ea5e9);
+    buildStudioHallShell(shellLeftGroup, -2.9, "hall-1", "critical", 0xb8c4d9, 0x2563eb);
+    buildStudioHallShell(shellRightGroup, 2.9, "hall-3", "on-track", 0xc2cde0, 0x0ea5e9);
 
-    // ==================== D. ROOF CHILLER & SPINNING CONDENSER FAN DECK ====================
+    // ==================== D. ROOF CHILLER DECK & SPINNING CONDENSER FANS ====================
     const roofDeck = new THREE.Mesh(
-      new THREE.BoxGeometry(10.8, 0.22, 3.9),
-      new THREE.MeshStandardMaterial({ color: 0x3b4456, metalness: 0.45, roughness: 0.5 })
+      new THREE.BoxGeometry(10.85, 0.24, 3.96),
+      new THREE.MeshPhysicalMaterial({ color: 0x3b4456, metalness: 0.52, roughness: 0.38, clearcoat: 0.2 })
     );
-    roofDeck.position.set(0, 2.5, -2.1);
+    roofDeck.position.set(0, 2.52, -2.1);
     registerPart(roofDeck, "roof-chillers", "at-risk", 0x3b4456);
     roofGroup.add(roofDeck);
 
     for (let i = 0; i < 8; i += 1) {
       const cx = -4.2 + i * 1.2;
       const unit = new THREE.Mesh(
-        new THREE.BoxGeometry(0.92, 0.62, 1.85),
-        new THREE.MeshStandardMaterial({ color: 0x526078, metalness: 0.52, roughness: 0.38 })
+        new THREE.BoxGeometry(0.92, 0.64, 1.88),
+        new THREE.MeshPhysicalMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.28, clearcoat: 0.3 })
       );
-      unit.position.set(cx, 2.92, -2.1);
-      registerPart(unit, "roof-chillers", "at-risk", 0x526078);
+      unit.position.set(cx, 2.96, -2.1);
+      registerPart(unit, "roof-chillers", "at-risk", 0x64748b);
       roofGroup.add(unit);
 
-      [-0.45, 0.45].forEach((fz) => {
+      [-0.46, 0.46].forEach((fz) => {
         const shroud = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.32, 0.34, 0.14, 16),
-          new THREE.MeshStandardMaterial({ color: 0x1e2532, metalness: 0.6, roughness: 0.3 })
+          new THREE.CylinderGeometry(0.32, 0.34, 0.14, 24),
+          new THREE.MeshPhysicalMaterial({ color: 0x1e2532, metalness: 0.72, roughness: 0.24 })
         );
-        shroud.position.set(cx, 3.27, -2.1 + fz);
+        shroud.position.set(cx, 3.31, -2.1 + fz);
         roofGroup.add(shroud);
 
         const blade = new THREE.Mesh(
-          new THREE.BoxGeometry(0.52, 0.04, 0.1),
-          new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.25 })
+          new THREE.BoxGeometry(0.54, 0.04, 0.1),
+          new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.18 })
         );
-        blade.position.set(cx, 3.33, -2.1 + fz);
+        blade.position.set(cx, 3.37, -2.1 + fz);
         roofGroup.add(blade);
         fanMeshes.push(blade);
       });
     }
 
     // ==================== E. CUP GENERATOR YARD, 345KV SUBSTATION & 60T CRANE ====================
-    const cupPad = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.22, 3.2), new THREE.MeshStandardMaterial({ color: 0x262d3b, roughness: 0.85 }));
+    const cupPad = new THREE.Mesh(
+      new THREE.BoxGeometry(5.0, 0.22, 3.2),
+      new THREE.MeshPhysicalMaterial({ color: 0x262d3b, roughness: 0.65, metalness: 0.18 })
+    );
     cupPad.position.set(-3.1, 0.11, 2.4);
     registerPart(cupPad, "cup", "on-track", 0x262d3b);
     cupGroup.add(cupPad);
 
     for (let g = 0; g < 6; g += 1) {
       const gx = -5.0 + g * 0.76;
-      const gen = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.05, 2.1), new THREE.MeshStandardMaterial({ color: 0x3e4c63, metalness: 0.5, roughness: 0.4 }));
-      gen.position.set(gx, 0.76, 2.4);
-      registerPart(gen, "cup", "on-track", 0x3e4c63);
+      const gen = new THREE.Mesh(
+        new THREE.BoxGeometry(0.58, 1.08, 2.12),
+        new THREE.MeshPhysicalMaterial({ color: 0x475569, metalness: 0.64, roughness: 0.28, clearcoat: 0.3 })
+      );
+      gen.position.set(gx, 0.78, 2.4);
+      registerPart(gen, "cup", "on-track", 0x475569);
       cupGroup.add(gen);
 
-      const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.25, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.25 }));
-      stack.position.set(gx, 1.72, 1.75);
+      const stack = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.1, 1.28, 16),
+        new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, metalness: 0.92, roughness: 0.14 })
+      );
+      stack.position.set(gx, 1.74, 1.75);
       cupGroup.add(stack);
     }
 
-    const subPad = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.22, 3.1), new THREE.MeshStandardMaterial({ color: 0x232936, roughness: 0.9 }));
+    const subPad = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.22, 3.1),
+      new THREE.MeshPhysicalMaterial({ color: 0x232936, roughness: 0.68, metalness: 0.15 })
+    );
     subPad.position.set(1.85, 0.11, 2.4);
     registerPart(subPad, "substation", "on-track", 0x232936);
     subGroup.add(subPad);
 
     [0.75, 1.85, 2.95].forEach((tx) => {
-      const xfmr = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.15, 1.1), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.62, roughness: 0.35 }));
-      xfmr.position.set(tx, 0.78, 2.4);
-      registerPart(xfmr, "substation", "on-track", 0x475569);
+      const xfmr = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 1.18, 1.12),
+        new THREE.MeshPhysicalMaterial({ color: 0x526078, metalness: 0.72, roughness: 0.26, clearcoat: 0.35 })
+      );
+      xfmr.position.set(tx, 0.8, 2.4);
+      registerPart(xfmr, "substation", "on-track", 0x526078);
       subGroup.add(xfmr);
 
       [-0.22, 0, 0.22].forEach((bx) => {
-        const bush = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0x60a5fa, metalness: 0.3, roughness: 0.2 }));
-        bush.position.set(tx + bx, 1.6, 2.4);
+        const bush = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.068, 0.58, 14),
+          new THREE.MeshPhysicalMaterial({ color: 0x60a5fa, metalness: 0.25, roughness: 0.12, clearcoat: 0.9 })
+        );
+        bush.position.set(tx + bx, 1.62, 2.4);
         subGroup.add(bush);
       });
     });
 
-    const gatePad = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 3.1), new THREE.MeshStandardMaterial({ color: 0x2c3342, roughness: 0.88 }));
+    const gatePad = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 0.18, 3.1),
+      new THREE.MeshPhysicalMaterial({ color: 0x2c3342, roughness: 0.68, metalness: 0.15 })
+    );
     gatePad.position.set(5.4, 0.09, 2.4);
     registerPart(gatePad, "gate-b", "at-risk", 0x2c3342);
     gateGroup.add(gatePad);
 
-    const craneBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.55, 1.4), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.4, roughness: 0.45 }));
+    const craneBase = new THREE.Mesh(
+      new THREE.BoxGeometry(0.96, 0.56, 1.42),
+      new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.3, clearcoat: 0.6 })
+    );
     craneBase.position.set(5.3, 0.46, 2.4);
     registerPart(craneBase, "gate-b", "at-risk", 0xf59e0b, { keepColor: true });
     gateGroup.add(craneBase);
 
-    const craneBoom = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.8, 0.24), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.55, roughness: 0.35 }));
-    craneBoom.position.set(4.8, 2.15, 1.45);
+    const craneBoom = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 3.85, 0.24),
+      new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, metalness: 0.62, roughness: 0.25, clearcoat: 0.5 })
+    );
+    craneBoom.position.set(4.8, 2.18, 1.45);
     craneBoom.rotation.x = -0.58;
     craneBoom.rotation.z = 0.22;
     registerPart(craneBoom, "gate-b", "at-risk", 0xfbbf24, { keepColor: true });
     gateGroup.add(craneBoom);
 
-    // Raycaster & Pointer/Keyboard Controls
+    // Raycaster & Smooth Controls
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
@@ -577,11 +719,9 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
       tick += 0.025;
       const st = stateRef.current;
 
-      // Smooth Explode CAD Interpolation (0..1)
       st.explodeCur += (st.explodeTarget - st.explodeCur) * 0.1;
       const ex = st.explodeCur;
 
-      // Apply multi-axis CAD explode offsets to every assembly!
       roofGroup.position.set(0, ex * 3.8, 0);
       mepGroup.position.set(0, ex * 1.95, 0);
       shellLeftGroup.position.set(-ex * 2.6, ex * 0.35, -ex * 1.2);
@@ -590,7 +730,6 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
       subGroup.position.set(0, 0, ex * 1.8);
       gateGroup.position.set(ex * 1.8, 0, ex * 1.6);
 
-      // Apply BIM layer visibility toggles
       roofGroup.visible = st.layers.roof;
       shellLeftGroup.visible = st.layers.shell;
       shellRightGroup.visible = st.layers.shell;
@@ -600,7 +739,6 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
       subGroup.visible = st.layers.yard;
       gateGroup.visible = st.layers.yard;
 
-      // Camera Update: Walk-Inside First-Person vs Exterior 360 Orbit
       if (st.insideMode) {
         const speed = 0.08;
         if (st.keys.w || st.keys.arrowup) {
@@ -624,32 +762,30 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
 
         st.inPos.lerp(st.inTargetPos, 0.14);
         camera.position.copy(st.inPos);
-        const lookX = st.inPos.x + Math.sin(st.inYaw) * Math.cos(st.inPitch);
-        const lookY = st.inPos.y + Math.sin(st.inPitch);
-        const lookZ = st.inPos.z + Math.cos(st.inYaw) * Math.cos(st.inPitch);
-        camera.lookAt(lookX, lookY, lookZ);
+        camera.lookAt(
+          st.inPos.x + Math.sin(st.inYaw) * Math.cos(st.inPitch),
+          st.inPos.y + Math.sin(st.inPitch),
+          st.inPos.z + Math.cos(st.inYaw) * Math.cos(st.inPitch)
+        );
       } else {
-        if (st.autoSpin && !st.dragging) st.targetYaw += 0.003;
+        if (st.autoSpin && !st.dragging) st.targetYaw += 0.0028;
         st.yaw += (st.targetYaw - st.yaw) * 0.1;
         st.pitch += (st.targetPitch - st.pitch) * 0.1;
         st.dist += (st.targetDist - st.dist) * 0.1;
         camera.position.x = Math.sin(st.yaw) * Math.cos(st.pitch) * st.dist;
-        camera.position.y = Math.sin(st.pitch) * st.dist + 1.4;
+        camera.position.y = Math.sin(st.pitch) * st.dist + 1.5;
         camera.position.z = Math.cos(st.yaw) * Math.cos(st.pitch) * st.dist;
         camera.lookAt(0, 1.0 + ex * 0.7, -0.4);
       }
 
-      // Spin rooftop condenser fans & blink server rack LEDs
       fanMeshes.forEach((b, i) => { b.rotation.y += 0.18 + (i % 3) * 0.03; });
       ledMeshes.forEach((l) => {
         l.mesh.visible = Math.sin(tick * 3.2 + l.phase) > -0.65;
       });
 
-      // Live Theme + Mode + Hover/Select Highlights
       const isLight = st.theme === "light";
-      groundMat.color.setHex(isLight ? 0xe6e9f0 : 0x14171f);
-      roadMat.color.setHex(isLight ? 0xcfd6e3 : 0x1f2430);
-      hemiLight.intensity = isLight ? 1.25 : 0.95;
+      plinthMat.color.setHex(isLight ? 0xe5e9f2 : 0x12161f);
+      hemiLight.intensity = isLight ? 1.05 : 0.72;
 
       const isXray = st.viewMode === "xray";
       partMaterials.forEach((pm) => {
@@ -659,7 +795,7 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
         if (override !== null) {
           pm.mat.color.setHex(override);
         } else if (!pm.keepColor) {
-          pm.mat.color.setHex(isLight ? 0xdbe2ef : pm.baseColor);
+          pm.mat.color.setHex(isLight ? 0xe2e8f0 : pm.baseColor);
         } else {
           pm.mat.color.setHex(pm.baseColor);
         }
@@ -668,7 +804,7 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
         pm.mat.opacity = isXray && !pm.keepColor ? 0.35 : 1;
         if (pm.mat.emissive) {
           pm.mat.emissive.setHex(isSel ? 0x296ef1 : isHov ? 0x60a5fa : 0x000000);
-          pm.mat.emissiveIntensity = isSel ? 0.32 : isHov ? 0.18 : 0;
+          pm.mat.emissiveIntensity = isSel ? 0.28 : isHov ? 0.16 : 0;
         }
       });
 
@@ -687,6 +823,11 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
       renderer.domElement.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      pmrem.dispose();
+      envTex.dispose();
+      floorTex.dispose();
+      rackTex.dispose();
+      facadeTex.dispose();
       renderer.dispose();
     };
   }, []);
@@ -704,14 +845,13 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
 
   const exitToExterior = () => {
     setInsideMode(false);
-    stateRef.current.targetYaw = -0.68;
-    stateRef.current.targetPitch = 0.52;
-    stateRef.current.targetDist = compact ? 18.5 : 16.2;
+    stateRef.current.targetYaw = -0.66;
+    stateRef.current.targetPitch = 0.48;
+    stateRef.current.targetDist = compact ? 18.2 : 15.8;
   };
 
   return (
     <div className="brix-3d-shell">
-      {/* Top Toolbar: Walk Inside + View Modes + Quick Explode */}
       <div className="brix-3d-toolbar">
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <button
@@ -722,7 +862,7 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
             {insideMode ? "← Exit to Exterior" : "Visit Inside Halls"}
           </button>
           {[
-            { id: "arch", label: "Architectural" },
+            { id: "arch", label: "Studio PBR" },
             { id: "xray", label: "MEP X-Ray" },
             { id: "thermal", label: "Thermal" }
           ].map((m) => (
@@ -770,7 +910,6 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
         </div>
       </div>
 
-      {/* BIM Layer Toggles & Interior Teleport Hotspots */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
           {[
@@ -809,17 +948,15 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
         )}
       </div>
 
-      {/* 3D WebGL Canvas Stage */}
       <div className={`brix-3d-stage ${compact ? "is-compact" : ""}`}>
         <div ref={mountRef} className="brix-3d-canvas" />
         <div className="brix-3d-hint">
           {insideMode
             ? "Inside Hall · Drag to look 360° · WASD / Scroll to walk · Click any rack, UPS, or busway"
-            : "Drag to orbit · Scroll to zoom · Drag Explode slider to separate all parts · Click any component"}
+            : "Studio PBR WebGL · Drag to orbit · Scroll to zoom · Explode slider separates all parts"}
         </div>
       </div>
 
-      {/* Selected Component Telemetry Inspector */}
       {selectedPart && (
         <div className="brix-inner-row" style={{ flexWrap: "wrap", gap: 12 }}>
           <div style={{ flex: "1 1 260px" }}>
