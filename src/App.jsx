@@ -5,6 +5,7 @@
 import React, { useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  Add01Icon,
   Alert02Icon,
   ArrowDown01Icon,
   ArrowLeft01Icon,
@@ -124,6 +125,11 @@ export default function App() {
   const [selectedDelivery, setSelectedDelivery] = useState(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createTab, setCreateTab] = useState("package");
+  const [newPkg, setNewPkg] = useState({ name: "", spec: "", vendor: "Eaton Power Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage" });
+  const [selectedVendorChangeId, setSelectedVendorChangeId] = useState("vc-1");
+  const [onboardStep, setOnboardStep] = useState(1);
 
   // Brix AI Drawer
   const [aiOpen, setAiOpen] = useState(false);
@@ -398,9 +404,10 @@ export default function App() {
             <button
               type="button"
               className="brix-btn brix-btn--ghost"
-              onClick={() => notify("Team invite link copied to clipboard")}
+              onClick={() => setCreateOpen(true)}
             >
-              Invite
+              <HugeiconsIcon icon={Add01Icon} size={15} strokeWidth={2} />
+              <span>Create</span>
             </button>
             <button
               type="button"
@@ -1096,55 +1103,103 @@ export default function App() {
             </>
           )}
 
-          {/* ======================== 3. VENDOR LOGS ======================== */}
+          {/* ======================== 3. VENDOR LOGS (SPLIT-SCREEN CHANGE REVIEW + CHRONOLOGY) ======================== */}
           {page === "vendor-logs" && (
-            <section className="brix-card">
-              <div className="brix-card__head">
-                <div>
-                  <h2 className="brix-card__title">Vendor Log Change Review (Version N vs N-1)</h2>
-                  <p className="brix-card__sub">
-                    Showing changed rows only with highlighted cell diffs and P6 float impact. Approving writes directly back to the P&amp;D Master Log.
-                  </p>
-                </div>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {vendorChanges.map((ch) => (
-                  <div key={ch.id} className="brix-inner-row" style={{ flexWrap: "wrap", alignItems: "flex-start" }}>
-                    <div style={{ flex: "1 1 320px", display: "flex", flexDirection: "column", gap: 6 }}>
-                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                        <strong>{ch.itemCode} · {ch.itemName}</strong>
-                        <span className="brix-prov brix-prov--observed">{ch.vendor} · {ch.logVersion}</span>
-                      </div>
-                      <div style={{ fontSize: 13.5 }}>
-                        <span style={{ color: "var(--brix-muted)" }}>{ch.field}: </span>
-                        <span className="brix-diff-old">{ch.oldVal}</span>
-                        <span className="brix-diff-new">{ch.newVal}</span>
-                      </div>
-                      <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>
-                        <strong>Float Impact:</strong> {ch.floatImpact} · <strong>Reason:</strong> {ch.reason}
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                      {ch.status === "pending" ? (
-                        <>
-                          <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => handleVendorDecision(ch.id, "approved")}>
-                            <HugeiconsIcon icon={Tick02Icon} size={13} strokeWidth={2.2} /> Approve Write-Back
-                          </button>
-                          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => handleVendorDecision(ch.id, "info")}>
-                            Request Info
-                          </button>
-                          <button type="button" className="brix-btn brix-btn--danger brix-btn--sm" onClick={() => handleVendorDecision(ch.id, "declined")}>
-                            Decline
-                          </button>
-                        </>
-                      ) : (
-                        <StatusBadge status={ch.status === "approved" ? "on-track" : ch.status === "declined" ? "critical" : "pending"} />
-                      )}
-                    </div>
+            <div className="brix-grid-2" style={{ alignItems: "start" }}>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">Vendor Log Change Review (Version N vs N-1)</h2>
+                    <p className="brix-card__sub">
+                      Changed rows only with highlighted cell diffs and P6 float impact. Select a row to inspect full PO-to-site chronology.
+                    </p>
                   </div>
-                ))}
-              </div>
-            </section>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  {vendorChanges.map((ch) => (
+                    <div
+                      key={ch.id}
+                      className="brix-inner-row"
+                      style={{
+                        flexWrap: "wrap",
+                        alignItems: "flex-start",
+                        cursor: "pointer",
+                        borderColor: selectedVendorChangeId === ch.id ? "var(--brix-accent)" : undefined
+                      }}
+                      onClick={() => setSelectedVendorChangeId(ch.id)}
+                    >
+                      <div style={{ flex: "1 1 280px", display: "flex", flexDirection: "column", gap: 6 }}>
+                        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                          <strong>{ch.itemCode} · {ch.itemName}</strong>
+                          <span className="brix-prov brix-prov--observed">{ch.vendor} · {ch.logVersion}</span>
+                        </div>
+                        <div style={{ fontSize: 13.5 }}>
+                          <span style={{ color: "var(--brix-muted)" }}>{ch.field}: </span>
+                          <span className="brix-diff-old">{ch.oldVal}</span>
+                          <span className="brix-diff-new">{ch.newVal}</span>
+                        </div>
+                        <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>
+                          <strong>Float Impact:</strong> {ch.floatImpact} · <strong>Reason:</strong> {ch.reason}
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }} onClick={(e) => e.stopPropagation()}>
+                        {ch.status === "pending" ? (
+                          <>
+                            <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => handleVendorDecision(ch.id, "approved")}>
+                              <HugeiconsIcon icon={Tick02Icon} size={13} strokeWidth={2.2} /> Approve Write-Back
+                            </button>
+                            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => handleVendorDecision(ch.id, "info")}>
+                              Request Info
+                            </button>
+                            <button type="button" className="brix-btn brix-btn--danger brix-btn--sm" onClick={() => handleVendorDecision(ch.id, "declined")}>
+                              Decline
+                            </button>
+                          </>
+                        ) : (
+                          <StatusBadge status={ch.status === "approved" ? "on-track" : ch.status === "declined" ? "critical" : "pending"} />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Split-Screen Item Chronology Panel */}
+              {(() => {
+                const activeCh = vendorChanges.find((c) => c.id === selectedVendorChangeId) || vendorChanges[0];
+                return (
+                  <section className="brix-card">
+                    <div className="brix-card__head">
+                      <div>
+                        <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--brix-accent)" }}>SUPPLIER ITEM CHRONOLOGY</div>
+                        <h3 className="brix-card__title">{activeCh.itemCode} · {activeCh.vendor}</h3>
+                      </div>
+                      <span className="brix-prov">{activeCh.logVersion}</span>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                      {[
+                        { stage: "PO Issued", date: "2026-04-12", status: "on-track", note: "Master PO #4471-08 executed" },
+                        { stage: "Submittal Approved", date: "2026-06-28", status: "on-track", note: "Rev B approved with zero exceptions" },
+                        { stage: "Factory Witness Test (FAT)", date: "2026-12-04", status: "on-track", note: "Passed load bank & seismic check" },
+                        { stage: activeCh.field, date: activeCh.newVal, status: activeCh.status === "approved" ? "on-track" : "at-risk", note: `Updated from ${activeCh.oldVal} · ${activeCh.reason}` },
+                        { stage: "Site Delivery & Energization", date: "2027-01-19", status: "pending", note: "Gate A crane slot linked in Last-Mile" }
+                      ].map((step) => (
+                        <div key={step.stage} className="brix-inner-row" style={{ alignItems: "flex-start" }}>
+                          <div>
+                            <strong style={{ fontSize: 13 }}>{step.stage}</strong>
+                            <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{step.note}</div>
+                          </div>
+                          <div style={{ textAlign: "right", flexShrink: 0 }}>
+                            <div className="tabular" style={{ fontSize: 11.5, color: "var(--brix-muted)", marginBottom: 4 }}>{step.date}</div>
+                            <StatusBadge status={step.status} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })()}
+            </div>
           )}
 
           {/* ======================== 3b. SITES PORTFOLIO & US CAMPUS MAP (FIGMA 810:19568) ======================== */}
@@ -2226,7 +2281,135 @@ export default function App() {
                   Switch to {theme === "dark" ? "Light" : "Dark"}
                 </button>
               </div>
+              <strong style={{ fontSize: 13, marginTop: 8 }}>3-Step Workspace Onboarding</strong>
+              <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
+                <div style={{ display: "flex", gap: 6 }}>
+                  {[1, 2, 3].map((step) => (
+                    <button
+                      key={step}
+                      type="button"
+                      className={`brix-btn brix-btn--sm ${onboardStep === step ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                      onClick={() => setOnboardStep(step)}
+                    >
+                      Step {step}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>
+                  {onboardStep === 1 && "1. Explore Brix AI capabilities: live P&D log tracking, vendor log diffs, bid leveling, and gate scheduling."}
+                  {onboardStep === 2 && "2. Connect your org files & tools (BuildingConnected, Procore, Primavera P6, Outlook) in Connectors."}
+                  {onboardStep === 3 && "3. Delegate your first autonomous run: daily RFP & vendor log watch with human approval gates."}
+                </div>
+              </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Package / Upload Vendor Log Modal */}
+      {createOpen && (
+        <div
+          className="brix-drawer-backdrop"
+          style={{ justifyContent: "center", alignItems: "center", padding: 16 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create in Brix"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCreateOpen(false);
+          }}
+        >
+          <div className="brix-card" style={{ maxWidth: 480, width: "100%" }}>
+            <div className="brix-card__head">
+              <h3 className="brix-card__title">Create in Brix</h3>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCreateOpen(false)} aria-label="Close">
+                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />
+              </button>
+            </div>
+            <div style={{ display: "flex", gap: 6 }}>
+              <button type="button" className={`brix-btn brix-btn--sm ${createTab === "package" ? "brix-btn--primary" : "brix-btn--ghost"}`} onClick={() => setCreateTab("package")}>
+                New OFCI Package
+              </button>
+              <button type="button" className={`brix-btn brix-btn--sm ${createTab === "vendor-log" ? "brix-btn--primary" : "brix-btn--ghost"}`} onClick={() => setCreateTab("vendor-log")}>
+                Import Vendor Log
+              </button>
+            </div>
+            {createTab === "package" ? (
+              <form
+                style={{ display: "flex", flexDirection: "column", gap: 10 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newPkg.name.trim()) return;
+                  const nextNum = String(pdItems.length + 1).padStart(4, "0");
+                  const created = {
+                    id: `pd-${nextNum}`,
+                    code: `OFCI-NW-${nextNum}`,
+                    csi: "Div 26 00 00",
+                    name: newPkg.name.trim(),
+                    spec: newPkg.spec.trim() || "Custom OFCI Specification · UL Listed",
+                    project: newPkg.project,
+                    vendor: newPkg.vendor,
+                    category: newPkg.category,
+                    status: "pending",
+                    needBy: "2027-04-15",
+                    deliveryDate: "2027-04-10",
+                    floatDays: 5,
+                    leadTimeWeeks: 24,
+                    owner: "B. Ragaza",
+                    valueNum: 1250000,
+                    value: "$1,250,000",
+                    provenance: "user-confirmed",
+                    sourceNote: "Created manually by B. Ragaza",
+                    stage: "PO Issued · Awaiting Submittal"
+                  };
+                  setPdItems((prev) => [created, ...prev]);
+                  setNewPkg({ ...newPkg, name: "", spec: "" });
+                  setCreateOpen(false);
+                  setPage("supply-chain");
+                  setPdPage(1);
+                  notify(`Created ${created.code} in P&D Master Log`);
+                }}
+              >
+                <input
+                  type="text"
+                  required
+                  placeholder="Equipment name (e.g. 2.5 MW Rotary UPS)"
+                  value={newPkg.name}
+                  onChange={(e) => setNewPkg({ ...newPkg, name: e.target.value })}
+                  style={{ minHeight: 40, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }}
+                />
+                <input
+                  type="text"
+                  placeholder="Engineering spec (e.g. 13.8kV · 65kAIC · UL 1778)"
+                  value={newPkg.spec}
+                  onChange={(e) => setNewPkg({ ...newPkg, spec: e.target.value })}
+                  style={{ minHeight: 40, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }}
+                />
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
+                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCreateOpen(false)}>Cancel</button>
+                  <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Add to P&amp;D Log</button>
+                </div>
+              </form>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+                  <strong>Structured Vendor Log Ingestion</strong>
+                  <span style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>
+                    Brix AI auto-maps OEM columns (ROJ, Fab Lead Time, Ship Date, PO#) and generates a cell-level Version N vs N-1 diff before touching your P&amp;D Master Log.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="brix-btn brix-btn--primary brix-btn--sm"
+                  onClick={() => {
+                    setCreateOpen(false);
+                    setPage("vendor-logs");
+                    notify("Opened Vendor Log Change Review");
+                  }}
+                >
+                  Open Vendor Log Diff Queue
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
