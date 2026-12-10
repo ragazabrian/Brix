@@ -67,7 +67,8 @@ const NAV_GROUPS = [
     items: [
       { id: "supply-chain", label: "Master P&D Log", badge: "1,000" },
       { id: "vendor-logs", label: "Vendor Log Diffs", badge: "3" },
-      { id: "last-mile", label: "Last-Mile & Gates", badge: "3" }
+      { id: "last-mile", label: "Last-Mile & Gates", badge: "3" },
+      { id: "material-passes", label: "Material In/Out QR", badge: "3" }
     ]
   },
   {
@@ -84,7 +85,8 @@ const NAV_GROUPS = [
     label: "Meetings",
     icon: Video01Icon,
     items: [
-      { id: "meetings", label: "Live Notetaker & To-Dos" }
+      { id: "meetings", label: "Live Notetaker & To-Dos" },
+      { id: "field-chat", label: "Field Chat & Approvals", badge: "3" }
     ]
   },
   {
@@ -177,6 +179,20 @@ export default function App() {
   const [newPkg, setNewPkg] = useState({ name: "", spec: "", vendor: "Eaton Power Systems", project: "DFW 11.034", category: "Electrical · Medium Voltage" });
   const [selectedVendorChangeId, setSelectedVendorChangeId] = useState("vc-1");
   const [onboardStep, setOnboardStep] = useState(1);
+
+  // Material In/Out QR Gate Passes & Field Chat state
+  const [materialPasses, setMaterialPasses] = useState([
+    { id: "MP-2041", direction: "Inbound", item: "4000A Copper Busway (14 Crates)", level: "Hall 4 · Level 2", returnable: "Non-Returnable", otp: "482-910", status: "on-track", stage: "Issued" },
+    { id: "MP-2042", direction: "Outbound", item: "200T Hydraulic Jack-and-Slide Rigging", level: "Yard Laydown · Gate A", returnable: "Returnable", otp: "739-104", status: "at-risk", stage: "Pending Gate Check" },
+    { id: "MP-2043", direction: "Inbound", item: "OCP Liquid Cooling Manifold Spares", level: "Hall C · Level 1", returnable: "Non-Returnable", otp: "615-382", status: "pending", stage: "In Transit" }
+  ]);
+  const [fieldChannel, setFieldChannel] = useState("#dfw-electrical");
+  const [fieldDraft, setFieldDraft] = useState("");
+  const [fieldMessages, setFieldMessages] = useState([
+    { id: "fm-1", channel: "#dfw-electrical", author: "M. Reyes", time: "08:42", text: "@Brian Eaton Greenwood confirmed busbar test passed. Ready to move OFCI-EL-0004 crates to Level 2.", seen: "Seen by 4", moveReq: "Move Request #MR-88: Shift 14 Busway crates Gate A -> Hall 4 L2", approved: false },
+    { id: "fm-2", channel: "#gate-logistics", author: "Site Security", time: "09:05", text: "Carrier Barnhart Heavy Haul checked in at Gate A via QR Pass MP-2041 (OTP 482-910 verified).", seen: "Seen by 6", moveReq: null, approved: false },
+    { id: "fm-3", channel: "#submittal-approvals", author: "D. Patel", time: "09:18", text: "@L.Chen Trane Rev C acoustic response uploaded. Awaiting final sign-off before Tuesday.", seen: "Seen by 3", moveReq: null, approved: false }
+  ]);
 
   // Brix AI Drawer (BetterGov Chat UI + 3-State Mascot)
   const [aiOpen, setAiOpen] = useState(false);
@@ -1483,6 +1499,157 @@ export default function App() {
                   </div>
                 ))}
               </div>
+            </section>
+          )}
+
+          {/* ======================== 4b. MATERIAL IN/OUT PASSES & QR GATE CHECK ======================== */}
+          {page === "material-passes" && (
+            <section className="brix-card">
+              <div className="brix-card__head">
+                <div>
+                  <h2 className="brix-card__title">Material In / Out Gate Passes &amp; QR Verification</h2>
+                  <p className="brix-card__sub">
+                    Track inbound and outbound equipment by floor level and returnable status with instant QR + 6-digit OTP gate check-in.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="brix-btn brix-btn--primary brix-btn--sm"
+                  onClick={() => {
+                    const id = `MP-${2044 + materialPasses.length}`;
+                    const otp = `${Math.floor(100 + Math.random() * 899)}-${Math.floor(100 + Math.random() * 899)}`;
+                    setMaterialPasses((prev) => [
+                      { id, direction: "Inbound", item: "3.0 MW UPS Switchgear Cabinet #2", level: "Hall 4 · Electrical Room", returnable: "Non-Returnable", otp, status: "on-track", stage: "Issued" },
+                      ...prev
+                    ]);
+                    notify(`Issued QR Gate Pass ${id} (OTP ${otp})`);
+                  }}
+                >
+                  + Issue Material Pass
+                </button>
+              </div>
+              <div className="brix-grid-3">
+                {materialPasses.map((mp) => (
+                  <article key={mp.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 12 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <span className="brix-prov brix-prov--observed">{mp.id} · {mp.direction}</span>
+                      <StatusBadge status={mp.status} />
+                    </div>
+                    <div>
+                      <strong style={{ fontSize: 14.5 }}>{mp.item}</strong>
+                      <div style={{ fontSize: 12.5, color: "var(--brix-muted)", marginTop: 2 }}>
+                        {mp.level} · {mp.returnable}
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 10, borderRadius: 10, background: "var(--brix-panel)", border: "1px solid var(--brix-border)" }}>
+                      <div>
+                        <div style={{ fontSize: 11, color: "var(--brix-muted)" }}>Gate OTP Code</div>
+                        <strong className="tabular" style={{ fontSize: 18, letterSpacing: "0.06em" }}>{mp.otp}</strong>
+                        <div style={{ fontSize: 11, color: "var(--brix-accent)", marginTop: 2 }}>{mp.stage}</div>
+                      </div>
+                      <svg width="52" height="52" viewBox="0 0 28 28" aria-label={`QR Code for ${mp.id}`} style={{ background: "#fff", padding: 3, borderRadius: 6 }}>
+                        <rect x="2" y="2" width="7" height="7" fill="#111" /><rect x="4" y="4" width="3" height="3" fill="#fff" />
+                        <rect x="19" y="2" width="7" height="7" fill="#111" /><rect x="21" y="4" width="3" height="3" fill="#fff" />
+                        <rect x="2" y="19" width="7" height="7" fill="#111" /><rect x="4" y="21" width="3" height="3" fill="#fff" />
+                        <rect x="12" y="4" width="3" height="3" fill="#111" /><rect x="12" y="12" width="4" height="4" fill="#111" />
+                        <rect x="19" y="13" width="3" height="6" fill="#111" /><rect x="13" y="20" width="6" height="3" fill="#111" />
+                        <rect x="23" y="21" width="3" height="5" fill="#111" />
+                      </svg>
+                    </div>
+                    {mp.stage !== "Closed" && (
+                      <button
+                        type="button"
+                        className="brix-btn brix-btn--ghost brix-btn--sm"
+                        onClick={() => {
+                          setMaterialPasses((prev) => prev.map((x) => (x.id === mp.id ? { ...x, status: "on-track", stage: "Closed" } : x)));
+                          notify(`Verified & closed gate pass ${mp.id}`);
+                        }}
+                      >
+                        Mark Verified at Gate
+                      </button>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ======================== 4c. SITE FIELD CHAT & MOVE APPROVALS ======================== */}
+          {page === "field-chat" && (
+            <section className="brix-card">
+              <div className="brix-card__head">
+                <div>
+                  <h2 className="brix-card__title">Site Field Chat &amp; Crew Move Approvals</h2>
+                  <p className="brix-card__sub">Direct project channels with @mentions, read receipts, and one-tap field move approvals synced with the P&amp;D Log.</p>
+                </div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {["#dfw-electrical", "#gate-logistics", "#submittal-approvals"].map((ch) => (
+                    <button
+                      key={ch}
+                      type="button"
+                      className={`brix-btn brix-btn--sm ${fieldChannel === ch ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                      onClick={() => setFieldChannel(ch)}
+                    >
+                      {ch}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {fieldMessages
+                  .filter((m) => m.channel === fieldChannel)
+                  .map((m) => (
+                    <div key={m.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                        <strong>{m.author}</strong>
+                        <span className="tabular" style={{ color: "var(--brix-muted)" }}>{m.time} · {m.seen}</span>
+                      </div>
+                      <div style={{ fontSize: 13.5 }}>{m.text}</div>
+                      {m.moveReq && (
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "10px 12px", borderRadius: 10, background: "var(--brix-panel)", border: "1px solid var(--brix-border)" }}>
+                          <span style={{ fontSize: 12.5, fontWeight: 600 }}>{m.moveReq}</span>
+                          {m.approved ? (
+                            <StatusBadge status="on-track" />
+                          ) : (
+                            <button
+                              type="button"
+                              className="brix-btn brix-btn--primary brix-btn--sm"
+                              onClick={() => {
+                                setFieldMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, approved: true } : x)));
+                                notify("Move request approved and synced to Gate A");
+                              }}
+                            >
+                              Approve Move Request
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+              </div>
+
+              <form
+                style={{ display: "flex", gap: 8 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!fieldDraft.trim()) return;
+                  setFieldMessages((prev) => [
+                    ...prev,
+                    { id: `fm-${Date.now()}`, channel: fieldChannel, author: "Brian Jess Ragaza", time: "Just now", text: fieldDraft.trim(), seen: "Sent", moveReq: null, approved: false }
+                  ]);
+                  setFieldDraft("");
+                }}
+              >
+                <input
+                  type="text"
+                  placeholder={`Message ${fieldChannel} (use @mention to notify crew)...`}
+                  value={fieldDraft}
+                  onChange={(e) => setFieldDraft(e.target.value)}
+                  style={{ flex: 1, minHeight: 40, padding: "0 14px", borderRadius: 999, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13.5 }}
+                />
+                <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Send</button>
+              </form>
             </section>
           )}
 
