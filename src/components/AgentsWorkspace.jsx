@@ -546,7 +546,22 @@ export default function AgentsWorkspace({
 
         {/* 5. LIVE 3D DIGITAL TWIN (2-ROW SPAN IN HORIZONTAL OVERVIEW DECK) */}
         <motion.article variants={STAGGER_CARD} className="brix-agent-card brix-hcard brix-hcard--span2" style={{ padding: 0, overflow: "hidden" }}>
-          <Suspense fallback={<div style={{ height: "100%", minHeight: 280, display: "grid", placeItems: "center", color: "var(--brix-muted)", fontSize: 13 }}>Loading 3D Building Twin...</div>}>
+          <Suspense
+            fallback={
+              <div className="brix-skel-twin" aria-busy="true" aria-label="Loading 3D Building Twin">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div className="brix-skel" style={{ width: 180, height: 18, borderRadius: 8 }} />
+                  <div className="brix-skel" style={{ width: 96, height: 28, borderRadius: 999 }} />
+                </div>
+                <div className="brix-skel" style={{ flex: 1, minHeight: 200, borderRadius: 20 }} />
+                <div style={{ display: "flex", gap: 8 }}>
+                  <div className="brix-skel" style={{ width: 84, height: 28, borderRadius: 999 }} />
+                  <div className="brix-skel" style={{ width: 96, height: 28, borderRadius: 999 }} />
+                  <div className="brix-skel" style={{ width: 76, height: 28, borderRadius: 999 }} />
+                </div>
+              </div>
+            }
+          >
             <BuildingTwin3D
               theme={theme}
               campusId={active3dCampusId}

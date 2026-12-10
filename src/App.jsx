@@ -94,11 +94,50 @@ const SupplierDirectoryView = lazy(() => import("./components/NotionModules.jsx"
 
 function PageChunkFallback() {
   return (
-    <div className="brix-section-stack" aria-busy="true" aria-label="Loading module">
-      <div className="brix-card" style={{ minHeight: 160, justifyContent: "center", alignItems: "center", opacity: 0.72 }}>
-        <span className="brix-prov brix-prov--observed">Loading module...</span>
+    <motion.div
+      className="brix-section-stack brix-skel-page"
+      aria-busy="true"
+      aria-label="Loading module"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className="brix-route-bar" aria-hidden="true" />
+      <div className="brix-skel-head">
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
+          <div className="brix-skel" style={{ width: "36%", maxWidth: 260, height: 32, borderRadius: 12 }} />
+          <div className="brix-skel" style={{ width: "58%", maxWidth: 420, height: 14, borderRadius: 8 }} />
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <div className="brix-skel" style={{ width: 96, height: 36, borderRadius: 999 }} />
+          <div className="brix-skel" style={{ width: 112, height: 36, borderRadius: 999 }} />
+        </div>
       </div>
-    </div>
+
+      <div className="brix-grid-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="brix-card brix-skel-card">
+            <div className="brix-skel" style={{ width: "44%", height: 12, borderRadius: 6 }} />
+            <div className="brix-skel" style={{ width: "62%", height: 30, borderRadius: 10 }} />
+            <div className="brix-skel" style={{ width: "80%", height: 12, borderRadius: 6 }} />
+          </div>
+        ))}
+      </div>
+
+      <div className="brix-grid-2">
+        <div className="brix-card brix-skel-card" style={{ minHeight: 230 }}>
+          <div className="brix-skel" style={{ width: "40%", height: 16, borderRadius: 8 }} />
+          <div className="brix-skel" style={{ width: "100%", height: 42, borderRadius: 14 }} />
+          <div className="brix-skel" style={{ width: "100%", height: 42, borderRadius: 14 }} />
+          <div className="brix-skel" style={{ width: "86%", height: 42, borderRadius: 14 }} />
+        </div>
+        <div className="brix-card brix-skel-card" style={{ minHeight: 230 }}>
+          <div className="brix-skel" style={{ width: "48%", height: 16, borderRadius: 8 }} />
+          <div className="brix-skel" style={{ width: "100%", flex: 1, minHeight: 150, borderRadius: 18 }} />
+        </div>
+      </div>
+    </motion.div>
   );
 }
 import {
@@ -269,6 +308,7 @@ export default function App() {
   const [navHistory, setNavHistory] = useState({ stack: ["home"], idx: 0 });
   const [crumbMenu, setCrumbMenu] = useState(null); // "group" | "campus" | null
   const [contentScrolled, setContentScrolled] = useState(false);
+  const mainContentRef = useRef(null);
 
   const setPage = (nextPage) => {
     setPageState(nextPage);
@@ -303,6 +343,7 @@ export default function App() {
   useEffect(() => {
     setContentScrolled(false);
     setCrumbMenu(null);
+    mainContentRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     const onWinScroll = () => setContentScrolled(window.scrollY > 6);
     window.addEventListener("scroll", onWinScroll, { passive: true });
     return () => window.removeEventListener("scroll", onWinScroll);
@@ -1628,6 +1669,7 @@ export default function App() {
         </header>
 
         <main
+          ref={mainContentRef}
           className={`brix-content ${page === "home" ? "is-home-overview" : ""}`}
           onScroll={(e) => setContentScrolled(e.currentTarget.scrollTop > 6)}
         >
