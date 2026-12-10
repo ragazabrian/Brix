@@ -217,7 +217,7 @@ export default function DesignSystemsCatalog({ onNotify, onNavigate }) {
                   <button
                     type="button"
                     className="brix-btn brix-btn--ghost brix-btn--sm"
-                    onClick={() => onNavigate(dir.id === "dir-spatial" ? "digital-twin" : dir.id === "dir-data" ? "analytics" : "supply-chain")}
+                    onClick={() => onNavigate(dir.id === "dir-spatial" ? "sites" : dir.id === "dir-data" ? "analytics" : "supply-chain")}
                   >
                     Inspect <HugeiconsIcon icon={ArrowRight01Icon} size={12} />
                   </button>

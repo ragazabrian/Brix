@@ -774,6 +774,54 @@ export default function BrixStudioDocs({ onNotify, onAskAi }) {
           </div>
         )}
       </section>
+
+      {/* Fullscreen Keynote / Slides Presentation Overlay */}
+      {presentMode && activeSlide && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 130,
+            background: "rgba(6, 7, 10, 0.94)",
+            backdropFilter: "blur(18px)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 28,
+            gap: 18
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Slide Presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPresentMode(false);
+          }}
+        >
+          <div className={`brix-slide-canvas brix-slide-canvas--${activeSlide.theme}`} style={{ width: "min(1040px, 94vw)", maxHeight: "76vh" }}>
+            <div className="brix-slide-input--kicker">{activeSlide.kicker}</div>
+            <div className="brix-slide-input--title">{activeSlide.title}</div>
+            <div className="brix-slide-input--sub">{activeSlide.subtitle}</div>
+            <ul style={{ margin: "16px 0 0", paddingLeft: 20, display: "flex", flexDirection: "column", gap: 10, fontSize: 18 }}>
+              {activeSlide.bullets.map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ul>
+          </div>
+          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setActiveSlideIdx((i) => Math.max(0, i - 1))} disabled={activeSlideIdx === 0}>
+              ← Previous
+            </button>
+            <span className="brix-prov tabular">{activeSlideIdx + 1} / {slides.length}</span>
+            <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setActiveSlideIdx((i) => Math.min(slides.length - 1, i + 1))} disabled={activeSlideIdx === slides.length - 1}>
+              Next →
+            </button>
+            <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setPresentMode(false)}>
+              Exit Presentation
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

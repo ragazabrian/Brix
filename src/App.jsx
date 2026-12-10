@@ -3784,7 +3784,7 @@ export default function App() {
               <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setCmdOpen(false)}>Esc</button>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 320, overflowY: "auto" }}>
-              {NAV_ITEMS.filter((n) => n.label.toLowerCase().includes(cmdQuery.trim().toLowerCase())).slice(0, 8).map((n) => (
+              {NAV_ITEMS.filter((n) => n.label.toLowerCase().includes(cmdQuery.trim().toLowerCase())).slice(0, 14).map((n) => (
                 <button
                   key={n.id}
                   type="button"

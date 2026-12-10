@@ -1,7 +1,7 @@
 /* Brix Platform · Apple macOS + Studio AI Settings Window
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Briefcase01Icon,
@@ -51,6 +51,14 @@ export default function AppleSettingsModal({
     { name: "L. Chen", email: "l.chen@brix.build", role: "Power Systems Lead · IAD 08.112", active: true }
   ]);
   const [inviteEmail, setInviteEmail] = useState("");
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const filteredSections = SECTIONS.filter((s) =>
     s.label.toLowerCase().includes(search.trim().toLowerCase())
