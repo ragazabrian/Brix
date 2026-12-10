@@ -591,6 +591,7 @@ export default function App() {
         setCreateOpen(false);
         setDeleteTarget(null);
         setAddSiteOpen(false);
+        setActivityOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -602,11 +603,13 @@ export default function App() {
   const [activityFeed, setActivityFeed] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("brix_activity_feed_v1") || "null");
-      if (Array.isArray(saved) && saved.length) return saved;
+      if (Array.isArray(saved) && saved.length) {
+        return saved.map((a) => ({ ...a, page: a.page === "bid-leveling" ? "procure" : a.page }));
+      }
     } catch { }
     return [
       { id: "act-1", text: "VoltaGrid Log v14 ingested (+15d busbar slip flagged)", time: "Just now", page: "vendor-logs", unread: true },
-      { id: "act-2", text: "CryoCore PKG-204 leveled at 94/100 ($210k under budget)", time: "6m ago", page: "bid-leveling", unread: true },
+      { id: "act-2", text: "CryoCore PKG-204 leveled at 94/100 ($210k under budget)", time: "6m ago", page: "procure", unread: true },
       { id: "act-3", text: "DFW 11.034 Gate B concrete pour & crane conflict detected", time: "14m ago", page: "last-mile", unread: false }
     ];
   });
@@ -1463,10 +1466,16 @@ export default function App() {
 
               <AnimatePresence>
               {activityOpen && (
+                <>
+                <div
+                  style={{ position: "fixed", inset: 0, zIndex: 75 }}
+                  aria-hidden="true"
+                  onClick={() => setActivityOpen(false)}
+                />
                 <motion.div
                   key="brix-activity-pop"
                   className="brix-floating-pop"
-                  style={{ width: 350, right: 0 }}
+                  style={{ width: 350, right: 0, zIndex: 90 }}
                   initial={{ opacity: 0, y: 8, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.96 }}
@@ -1508,7 +1517,8 @@ export default function App() {
                           type="button"
                           className="brix-floating-pop__row"
                           onClick={() => {
-                            if (act.page) setPage(act.page);
+                            const target = act.page === "bid-leveling" ? "procure" : act.page;
+                            if (target && NAV_ITEMS.some((n) => n.id === target)) setPage(target);
                             setActivityOpen(false);
                           }}
                         >
@@ -1519,6 +1529,7 @@ export default function App() {
                     )}
                   </div>
                 </motion.div>
+                </>
               )}
               </AnimatePresence>
             </div>

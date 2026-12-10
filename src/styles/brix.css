@@ -8115,3 +8115,11 @@ tr.is-row-drop-target td {
     grid-auto-columns: 82vw !important;
   }
 }
+
+
+/* Ensure Topbar & Floating Activity/Search Popovers always float above canvas content */
+.brix-topbar {
+  position: relative !important;
+  z-index: 65 !important;
+  overflow: visible !important;
+}
