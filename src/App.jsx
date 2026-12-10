@@ -53,6 +53,14 @@ import BuildingTwin3D from "./components/BuildingTwin3D.jsx";
 import ObsidianGraph from "./components/ObsidianGraph.jsx";
 import ExecutiveAnalytics from "./components/ExecutiveAnalytics.jsx";
 import EditableDatabase from "./components/EditableDatabase.jsx";
+import {
+  AiEvalsView,
+  BudgetsView,
+  CommissioningView,
+  PresentationsView,
+  RfpBuilderView,
+  SupplierDirectoryView
+} from "./components/NotionModules.jsx";
 
 const NAV_GROUPS = [
   {
@@ -73,7 +81,8 @@ const NAV_GROUPS = [
       { id: "supply-chain", label: "Master P&D Log", badge: "1,000" },
       { id: "vendor-logs", label: "Vendor Log Diffs", badge: "3" },
       { id: "last-mile", label: "Last-Mile & Gates", badge: "3" },
-      { id: "material-passes", label: "Material In/Out QR", badge: "3" }
+      { id: "material-passes", label: "Material In/Out QR", badge: "3" },
+      { id: "commissioning", label: "Commissioning L1–L5", badge: "MEL" }
     ]
   },
   {
@@ -82,6 +91,9 @@ const NAV_GROUPS = [
     icon: Briefcase01Icon,
     items: [
       { id: "procure", label: "Bid Leveling Matrix" },
+      { id: "budgets", label: "Budgets vs. Quotes", badge: "6-Stg" },
+      { id: "rfp-builder", label: "Flexible RFP Builder" },
+      { id: "directory", label: "OEM & Sub Directory", badge: "5" },
       { id: "contract-risk", label: "Contract & Scope Risk", badge: "3" },
       { id: "knowledge", label: "Lead Time & OCP Graph" }
     ]
@@ -101,6 +113,7 @@ const NAV_GROUPS = [
     icon: Chart01Icon,
     items: [
       { id: "analytics", label: "KPI Dashboards" },
+      { id: "presentations", label: "Presentations Studio", badge: "v2" },
       { id: "carbon-lca", label: "Embodied Carbon & EPD" }
     ]
   },
@@ -111,6 +124,7 @@ const NAV_GROUPS = [
     isMascot: true,
     items: [
       { id: "runs", label: "Autonomous Runs", badge: "2" },
+      { id: "evals", label: "AI Evals & Traces", badge: "v2" },
       { id: "integrations", label: "Connectors & Scopes", badge: "5" }
     ]
   }
@@ -316,6 +330,7 @@ export default function App() {
   const resetDemoData = () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem("brix_notion_modules_v1");
     } catch { }
     setCustomPdItems([]);
     setArchivedIds([]);
@@ -2451,6 +2466,13 @@ export default function App() {
               ))}
             </div>
           )}
+
+          {page === "budgets" && <BudgetsView onDownload={downloadFile} onNotify={notify} />}
+          {page === "rfp-builder" && <RfpBuilderView onDownload={downloadFile} onNotify={notify} />}
+          {page === "directory" && <SupplierDirectoryView onNotify={notify} />}
+          {page === "presentations" && <PresentationsView onDownload={downloadFile} onNotify={notify} />}
+          {page === "commissioning" && <CommissioningView onNotify={notify} />}
+          {page === "evals" && <AiEvalsView onNotify={notify} />}
 
           {/* ======================== 10. CONNECTORS ======================== */}
           {page === "integrations" && (

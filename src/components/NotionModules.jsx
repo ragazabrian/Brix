@@ -1,0 +1,638 @@
+/* Brix Enterprise Modules Suite
+ * Budgets vs Quotes · Flexible RFP Builder · OEM Directory · Presentations Studio · Commissioning L1-L5 · AI Evals
+ * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
+ */
+import React, { useEffect, useMemo, useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Add01Icon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  Cancel01Icon,
+  PlayIcon,
+  Tick02Icon
+} from "@hugeicons/core-free-icons";
+
+const MOD_KEY = "brix_notion_modules_v1";
+
+function loadModState(key, fallback) {
+  try {
+    const all = JSON.parse(localStorage.getItem(MOD_KEY) || "{}");
+    return all[key] !== undefined ? all[key] : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveModState(key, val) {
+  try {
+    const all = JSON.parse(localStorage.getItem(MOD_KEY) || "{}");
+    all[key] = val;
+    localStorage.setItem(MOD_KEY, JSON.stringify(all));
+  } catch { }
+}
+
+const fmtM = (n) => `$${(Number(n) / 1_000_000).toFixed(2)}M`;
+
+/* ============================================================================
+   1. BUDGETS VS QUOTES & 6-STAGE COST BRIDGE
+   ============================================================================ */
+const INITIAL_BUDGETS = [
+  { id: "b-1", pkg: "PKG-204 · MV Switchgear Lineup", campus: "DFW 11.034", original: 2100000, revisions: [{ delta: 150000, reason: "Seismic Zone D bus bracing upgrade", by: "B. Ragaza", ts: "2026-11-18" }], bidsIn: 2740000, leveled: 2680000, awarded: 2680000, committed: 0, supplier: "Vertiv Critical Power" },
+  { id: "b-2", pkg: "OFCI-ME-0002 · 2,200T Chillers (4x)", campus: "DFW 11.034", original: 4200000, revisions: [], bidsIn: 4380000, leveled: 4320000, awarded: 0, committed: 0, supplier: "Trane Mission Critical" },
+  { id: "b-3", pkg: "OFCI-EL-0004 · 4000A Copper Busway", campus: "IAD 08.112", original: 1850000, revisions: [], bidsIn: 1790000, leveled: 1740000, awarded: 1740000, committed: 1740000, supplier: "Schneider Electric" },
+  { id: "b-4", pkg: "OFCI-GN-0008 · Tier-4F Generators", campus: "CMH 05.019", original: 6400000, revisions: [{ delta: 220000, reason: "Acoustic enclosure attenuation", by: "D. Patel", ts: "2026-12-01" }], bidsIn: 6580000, leveled: 6510000, awarded: 6510000, committed: 6510000, supplier: "Caterpillar Power" }
+];
+
+export function BudgetsView({ onDownload, onNotify }) {
+  const [rows, setRows] = useState(() => loadModState("budgets", INITIAL_BUDGETS));
+  const [revTarget, setRevTarget] = useState(null);
+  const [revDelta, setRevDelta] = useState("100000");
+  const [revReason, setRevReason] = useState("");
+
+  useEffect(() => { saveModState("budgets", rows); }, [rows]);
+
+  const enriched = useMemo(() => rows.map((r) => {
+    const revSum = (r.revisions || []).reduce((s, x) => s + Number(x.delta || 0), 0);
+    const current = r.original + revSum;
+    const projected = r.committed || r.awarded || r.leveled || r.bidsIn || current;
+    const variance = projected - current;
+    const pct = current ? (variance / current) * 100 : 0;
+    const status = pct <= 0 ? "Within" : pct <= 5 ? "Watch" : "Over";
+    return { ...r, current, projected, variance, pct, status };
+  }), [rows]);
+
+  const totals = useMemo(() => {
+    const orig = enriched.reduce((s, r) => s + r.original, 0);
+    const cur = enriched.reduce((s, r) => s + r.current, 0);
+    const proj = enriched.reduce((s, r) => s + r.projected, 0);
+    const diff = proj - cur;
+    const pct = cur ? (diff / cur) * 100 : 0;
+    return { orig, cur, proj, diff, pct };
+  }, [enriched]);
+
+  const addRevision = (e) => {
+    e.preventDefault();
+    if (!revTarget || !revReason.trim()) return;
+    const deltaNum = Number(revDelta) || 0;
+    setRows((prev) => prev.map((r) => r.id === revTarget.id ? {
+      ...r,
+      revisions: [...(r.revisions || []), { delta: deltaNum, reason: revReason.trim(), by: "B. Ragaza", ts: new Date().toISOString().slice(0, 10) }]
+    } : r));
+    setRevReason("");
+    setRevTarget(null);
+    onNotify?.(`Logged immutable budget revision for ${revTarget.pkg}`);
+  };
+
+  const exportBoardSheet = () => {
+    const header = ["Package", "Campus", "Original_Locked", "Current_Budget", "Projected", "Variance", "Status", "Supplier"];
+    const csvRows = enriched.map((r) => [r.pkg, r.campus, r.original, r.current, r.projected, r.variance, r.status, r.supplier].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+    onDownload?.("brix-budget-board-sheet.csv", [header.join(","), ...csvRows].join("\n"), "text/csv;charset=utf-8");
+    onNotify?.("Exported Board Budget Sheet (brix-budget-board-sheet.csv)");
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <section className="brix-card">
+        <div className="brix-card__head">
+          <div>
+            <span className="brix-prov brix-prov--observed">6-Stage Cost Bridge · Original Locked</span>
+            <h2 className="brix-card__title" style={{ marginTop: 6 }}>
+              Portfolio is projected at {fmtM(totals.proj)} against {fmtM(totals.cur)} current budget:{" "}
+              <span style={{ color: totals.diff > 0 ? "var(--brix-risk)" : "var(--brix-track)" }}>
+                {totals.diff >= 0 ? `+${fmtM(totals.diff)}` : fmtM(totals.diff)} ({totals.pct.toFixed(1)}%)
+              </span>
+            </h2>
+          </div>
+          <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={exportBoardSheet}>
+            Export Board Sheet ↓
+          </button>
+        </div>
+
+        <div className="brix-grid-4">
+          {[
+            { label: "1. Original (Locked)", val: fmtM(totals.orig), sub: "Never overwritten" },
+            { label: "2. Current Budget", val: fmtM(totals.cur), sub: "Original + Revisions" },
+            { label: "5. Projected / Awarded", val: fmtM(totals.proj), sub: "Moves live with quotes" },
+            { label: "Over-Budget Packages", val: String(enriched.filter((r) => r.status === "Over").length), sub: `${enriched.filter((r) => r.status === "Watch").length} on Watch (<=5%)` }
+          ].map((k) => (
+            <div key={k.label} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+              <span style={{ fontSize: 12, color: "var(--brix-muted)" }}>{k.label}</span>
+              <strong className="tabular" style={{ fontSize: 24 }}>{k.val}</strong>
+              <span style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{k.sub}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="brix-card">
+        <div className="brix-card__head">
+          <div>
+            <h3 className="brix-card__title">Packages &amp; Suppliers vs. Budget</h3>
+            <p className="brix-card__sub">Original stays immutable. Log revisions with mandatory reason to update Current Budget.</p>
+          </div>
+        </div>
+        <div className="brix-table-wrap">
+          <table className="brix-table">
+            <thead>
+              <tr>
+                <th>Package &amp; Supplier</th>
+                <th>Original (Locked)</th>
+                <th>Current Budget</th>
+                <th>Projected</th>
+                <th>Variance</th>
+                <th>Status</th>
+                <th>Revision</th>
+              </tr>
+            </thead>
+            <tbody>
+              {enriched.map((r) => (
+                <tr key={r.id}>
+                  <td>
+                    <strong>{r.pkg}</strong>
+                    <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{r.campus} · {r.supplier} · {r.revisions.length} rev(s)</div>
+                  </td>
+                  <td className="tabular">{fmtM(r.original)}</td>
+                  <td className="tabular" style={{ fontWeight: 600 }}>{fmtM(r.current)}</td>
+                  <td className="tabular" style={{ fontWeight: 700 }}>{fmtM(r.projected)}</td>
+                  <td className="tabular" style={{ color: r.variance > 0 ? "var(--brix-critical)" : "var(--brix-track)", fontWeight: 600 }}>
+                    {r.variance >= 0 ? `+${fmtM(r.variance)}` : fmtM(r.variance)} ({r.pct.toFixed(1)}%)
+                  </td>
+                  <td>
+                    <span className={`brix-status ${r.status === "Over" ? "brix-status--critical" : r.status === "Watch" ? "brix-status--at-risk" : "brix-status--on-track"}`}>
+                      {r.status}
+                    </span>
+                  </td>
+                  <td>
+                    <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setRevTarget(r)}>
+                      + Log Revision
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {revTarget && (
+        <div className="brix-drawer-backdrop" style={{ justifyContent: "center", alignItems: "center", padding: 16 }} onClick={(e) => { if (e.target === e.currentTarget) setRevTarget(null); }}>
+          <form className="brix-card" style={{ maxWidth: 440, width: "100%" }} onSubmit={addRevision}>
+            <div className="brix-card__head">
+              <h3 className="brix-card__title">Log Budget Revision</h3>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setRevTarget(null)}><HugeiconsIcon icon={Cancel01Icon} size={14} /></button>
+            </div>
+            <p className="brix-card__sub">{revTarget.pkg} · Original ({fmtM(revTarget.original)}) stays locked.</p>
+            <div>
+              <label className="brix-field-label">Revision Delta (USD, negative for scope cut)</label>
+              <input type="number" required value={revDelta} onChange={(e) => setRevDelta(e.target.value)} style={{ width: "100%", minHeight: 38, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }} />
+            </div>
+            <div>
+              <label className="brix-field-label">Mandatory Reason (Audit History)</label>
+              <input type="text" required placeholder="e.g. Value engineering copper busway spec" value={revReason} onChange={(e) => setRevReason(e.target.value)} style={{ width: "100%", minHeight: 38, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }} />
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setRevTarget(null)}>Cancel</button>
+              <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Record Revision</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================================
+   2. FLEXIBLE RFP WORKFLOW BUILDER & ONE DOCUMENT MODEL
+   ============================================================================ */
+const INITIAL_RFP_STEPS = [
+  { id: "st-1", name: "Create RFP Package & Scope", phase: "Before Send", enabled: true, repeatable: false, approved: true },
+  { id: "st-2", name: "Attach RFP Exhibits & Spec Drawings", phase: "Before Send", enabled: true, repeatable: false, approved: true },
+  { id: "st-3", name: "Create Standardized Bid Form", phase: "Before Send", enabled: true, repeatable: true, approved: true },
+  { id: "st-4", name: "Approver Review Gate (Procurement Lead)", phase: "Before Send", enabled: true, repeatable: false, approved: false },
+  { id: "st-5", name: "Send RFPs to Shortlisted OEMs", phase: "Milestone", enabled: true, repeatable: false, approved: false },
+  { id: "st-6", name: "Bid Leveling & BAFO Clarifications", phase: "After Send", enabled: true, repeatable: true, approved: false },
+  { id: "st-7", name: "Recommendation to Award & PO Handoff", phase: "After Send", enabled: true, repeatable: false, approved: false }
+];
+
+export function RfpBuilderView({ onDownload, onNotify }) {
+  const [steps, setSteps] = useState(() => loadModState("rfpSteps", INITIAL_RFP_STEPS));
+  const [docs, setDocs] = useState(() => loadModState("rfpDocs", [
+    { id: "d-1", title: "PKG-204 Switchgear Technical RFP.md", type: "RFP Brief", updated: "Today 09:14" },
+    { id: "d-2", title: "PKG-204 Standardized Bid Form.csv", type: "Bid Form", updated: "Today 09:20" }
+  ]));
+
+  useEffect(() => { saveModState("rfpSteps", steps); }, [steps]);
+  useEffect(() => { saveModState("rfpDocs", docs); }, [docs]);
+
+  const moveStep = (idx, dir) => {
+    const nextIdx = idx + dir;
+    if (nextIdx < 0 || nextIdx >= steps.length) return;
+    const copy = [...steps];
+    const [item] = copy.splice(idx, 1);
+    copy.splice(nextIdx, 0, item);
+    setSteps(copy);
+    onNotify?.(`Reordered "${item.name}"`);
+  };
+
+  const generateDoc = (type) => {
+    const title = `PKG-204 ${type} v${docs.length + 1}.md`;
+    setDocs((prev) => [{ id: `d-${Date.now()}`, title, type, updated: "Just now" }, ...prev]);
+    onDownload?.(title.replace(/\s+/g, "-").toLowerCase(), `# ${title}\nGenerated by Brix One Document Model\n\nActive Workflow Steps:\n${steps.filter((s) => s.enabled).map((s, i) => `${i + 1}. ${s.name} [${s.phase}]`).join("\n")}`);
+    onNotify?.(`Generated & downloaded ${title}`);
+  };
+
+  return (
+    <div className="brix-grid-2" style={{ alignItems: "start" }}>
+      <section className="brix-card">
+        <div className="brix-card__head">
+          <div>
+            <h2 className="brix-card__title">Flexible RFP Default Steps</h2>
+            <p className="brix-card__sub">Configure one org-wide step order feeding the RFP Editor, Automation, and Brix AI.</p>
+          </div>
+          <span className="brix-prov brix-prov--confirmed">{steps.filter((s) => s.enabled).length} Active Steps</span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {steps.map((st, idx) => (
+            <div key={st.id} className="brix-inner-row" style={{ opacity: st.enabled ? 1 : 0.52, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flex: "1 1 220px" }}>
+                <span className="brix-prov tabular">{idx + 1}</span>
+                <div>
+                  <strong style={{ fontSize: 13.5 }}>{st.name}</strong>
+                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>
+                    {st.phase} · {st.repeatable ? "Repeatable" : "Single-instance"}
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => moveStep(idx, -1)} disabled={idx === 0}>↑</button>
+                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => moveStep(idx, 1)} disabled={idx === steps.length - 1}>↓</button>
+                <button
+                  type="button"
+                  className={`brix-btn brix-btn--sm ${st.enabled ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                  onClick={() => setSteps((prev) => prev.map((x) => x.id === st.id ? { ...x, enabled: !x.enabled } : x))}
+                >
+                  {st.enabled ? "Enabled" : "Skipped"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="brix-card">
+        <div className="brix-card__head">
+          <div>
+            <h2 className="brix-card__title">One Document Model · Create from RFP Details</h2>
+            <p className="brix-card__sub">Generate Markdown/Word exhibits, bid forms, and approver memos synced to workflow knowledge.</p>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => generateDoc("RFP Scope Brief")}>+ Generate RFP Brief</button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => generateDoc("Bid Leveling Form")}>+ Generate Bid Form</button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => generateDoc("Approver Review Memo")}>+ Approver Memo</button>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 6 }}>
+          {docs.map((d) => (
+            <div key={d.id} className="brix-inner-row">
+              <div>
+                <strong style={{ fontSize: 13 }}>{d.title}</strong>
+                <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{d.type} · Updated {d.updated}</div>
+              </div>
+              <span className="brix-prov brix-prov--observed">Synced</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ============================================================================
+   3. OEM & SUBCONTRACTOR DIRECTORY
+   ============================================================================ */
+const INITIAL_SUPPLIERS = [
+  { id: "sup-1", name: "Vertiv Critical Power", trade: "Electrical · UPS & Liquid Cooling", region: "North America / EMEA", cert: "UL 1778 · OCP ORv3", lead: "34w", score: 95, contact: "S. Morales · bids@vertiv-oem.example", invited: true },
+  { id: "sup-2", name: "Eaton Power Systems", trade: "Electrical · MV Switchgear", region: "North America", cert: "UL 1558 · Seismic D", lead: "42w", score: 86, contact: "K. Lindholm · greenwood@eaton-oem.example", invited: true },
+  { id: "sup-3", name: "Schneider Electric", trade: "Electrical · Busway & Prefab E-House", region: "Global", cert: "IEC 61439 · ISO 14001", lead: "26w", score: 97, contact: "R. Patel · irving@schneider-oem.example", invited: false },
+  { id: "sup-4", name: "Trane Mission Critical", trade: "Mechanical · Centrifugal Chillers", region: "North America", cert: "AHRI 550/590 · ASHRAE", lead: "38w", score: 91, contact: "M. Alvarez · chillers@trane-oem.example", invited: false },
+  { id: "sup-5", name: "Rosendin Mission Critical", trade: "Subcontractor · Electrical Install", region: "US Hyperscale", cert: "EMR 0.62 · $2.5B Bonding", lead: "Field Crew", score: 94, contact: "T. Nguyen · prebuild@rosendin.example", invited: false }
+];
+
+export function SupplierDirectoryView({ onNotify }) {
+  const [suppliers, setSuppliers] = useState(() => loadModState("suppliers", INITIAL_SUPPLIERS));
+  const [q, setQ] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState({ name: "", trade: "", region: "North America", cert: "UL Listed", contact: "" });
+
+  useEffect(() => { saveModState("suppliers", suppliers); }, [suppliers]);
+
+  const visible = suppliers.filter((s) =>
+    `${s.name} ${s.trade} ${s.cert} ${s.region}`.toLowerCase().includes(q.trim().toLowerCase())
+  );
+
+  const handleAdd = (e) => {
+    e.preventDefault();
+    if (!draft.name.trim()) return;
+    setSuppliers((prev) => [{ id: `sup-${Date.now()}`, ...draft, lead: "28w", score: 92, invited: false }, ...prev]);
+    setDraft({ name: "", trade: "", region: "North America", cert: "UL Listed", contact: "" });
+    setAdding(false);
+    onNotify?.(`Added ${draft.name} to OEM & Subcontractor Directory`);
+  };
+
+  return (
+    <section className="brix-card">
+      <div className="brix-card__head">
+        <div>
+          <h2 className="brix-card__title">OEM &amp; Subcontractor Directory</h2>
+          <p className="brix-card__sub">Pre-qualified hyperscale equipment manufacturers and specialty trade partners.</p>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <input type="search" placeholder="Search trade, OEM, cert..." value={q} onChange={(e) => setQ(e.target.value)} style={{ minHeight: 34, padding: "0 12px", borderRadius: 999, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }} />
+          <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setAdding((v) => !v)}>+ Add Supplier</button>
+        </div>
+      </div>
+
+      {adding && (
+        <form className="brix-inner-row" style={{ flexWrap: "wrap", gap: 8, borderColor: "var(--brix-accent)" }} onSubmit={handleAdd}>
+          <input type="text" required placeholder="Company name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} style={{ flex: "1 1 160px", minHeight: 34, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }} />
+          <input type="text" required placeholder="Trade / Scope" value={draft.trade} onChange={(e) => setDraft({ ...draft, trade: e.target.value })} style={{ flex: "1 1 180px", minHeight: 34, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }} />
+          <input type="text" placeholder="Contact email" value={draft.contact} onChange={(e) => setDraft({ ...draft, contact: e.target.value })} style={{ flex: "1 1 180px", minHeight: 34, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }} />
+          <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Save</button>
+        </form>
+      )}
+
+      <div className="brix-grid-3">
+        {visible.map((s) => (
+          <article key={s.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <strong style={{ fontSize: 14.5 }}>{s.name}</strong>
+              <span className="brix-prov brix-prov--confirmed tabular">{s.score}/100</span>
+            </div>
+            <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{s.trade}</div>
+            <div style={{ fontSize: 12 }}>{s.cert} · {s.region} · Lead {s.lead}</div>
+            <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{s.contact}</div>
+            <button
+              type="button"
+              className={`brix-btn brix-btn--sm ${s.invited ? "brix-btn--ghost" : "brix-btn--primary"}`}
+              style={{ marginTop: "auto" }}
+              onClick={() => {
+                setSuppliers((prev) => prev.map((x) => x.id === s.id ? { ...x, invited: !x.invited } : x));
+                onNotify?.(s.invited ? `Removed ${s.name} from RFP invite list` : `Invited ${s.name} to active RFP PKG-204`);
+              }}
+            >
+              {s.invited ? "✓ Invited to PKG-204" : "Invite to Active RFP"}
+            </button>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================================
+   4. EXECUTIVE PRESENTATIONS STUDIO (v2)
+   ============================================================================ */
+const INITIAL_SLIDES = [
+  { id: "sl-1", tag: "EXECUTIVE SUMMARY", title: "Q4 Hyperscale Portfolio Readiness: 94.4% OTD", metric: "$4.48B Committed", body: "1,000 OFCI packages tracked across 6 campuses. Phase 1 Dallas Hall 4 is 94% ready to commission; UPS Switchgear (OFCI-EL-0001) recovery plan active." },
+  { id: "sl-2", tag: "BUDGET BRIDGE", title: "Original vs. Projected Cost Variance (+3.2%)", metric: "$14.55M Original", body: "Two approved scope revisions logged with full audit history. Vertiv Critical Power saves $210k and 8 weeks of lead time on PKG-204." },
+  { id: "sl-3", tag: "CRITICAL PATH", title: "Gate B Conflict Resolution & Crane Lift Plan", metric: "0 Unresolved Conflicts", body: "Rerouting Eaton heavy haul from Gate B (10:00 CST concrete pour) to Gate A 09:00 window preserves 60t mobile crane lift schedule." },
+  { id: "sl-4", tag: "COMMISSIONING", title: "Cx L1 to L5 Integrated Systems Milestones", metric: "78% L4 Complete", body: "Hall 4 liquid cooling manifolds pressurized and busway staged 5 days ahead of baseline at Irving logistics hub." }
+];
+
+export function PresentationsView({ onDownload, onNotify }) {
+  const [slides, setSlides] = useState(() => loadModState("slides", INITIAL_SLIDES));
+  const [idx, setIdx] = useState(0);
+  const [presenting, setPresenting] = useState(false);
+
+  useEffect(() => { saveModState("slides", slides); }, [slides]);
+
+  const cur = slides[idx] || slides[0];
+
+  const updateSlide = (patch) => {
+    setSlides((prev) => prev.map((s, i) => i === idx ? { ...s, ...patch } : s));
+  };
+
+  const addSlide = () => {
+    const next = { id: `sl-${Date.now()}`, tag: "CUSTOM SLIDE", title: "New Executive Update", metric: "Live Metric", body: "Click to edit commentary grounded in Brix live data." };
+    setSlides((prev) => [...prev, next]);
+    setIdx(slides.length);
+    onNotify?.("Added new slide to deck");
+  };
+
+  const exportDeck = () => {
+    const md = slides.map((s, i) => `---\n# Slide ${i + 1}: ${s.title}\n**${s.tag}** | **${s.metric}**\n\n${s.body}\n`).join("\n");
+    onDownload?.("brix-executive-deck.md", md, "text/markdown;charset=utf-8");
+    onNotify?.("Exported Executive Presentation (brix-executive-deck.md)");
+  };
+
+  return (
+    <section className="brix-card">
+      <div className="brix-card__head">
+        <div>
+          <h2 className="brix-card__title">Presentations Studio · Live Executive Deck</h2>
+          <p className="brix-card__sub">Edit slides inline, present full-screen to leadership, or export grounded deck markdown.</p>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={addSlide}><HugeiconsIcon icon={Add01Icon} size={14} /> Add Slide</button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={exportDeck}>Export Deck ↓</button>
+          <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setPresenting((v) => !v)}>
+            <HugeiconsIcon icon={PlayIcon} size={13} /> {presenting ? "Exit Present" : "Present Mode"}
+          </button>
+        </div>
+      </div>
+
+      <div className={presenting ? "brix-drawer-backdrop" : ""} style={presenting ? { justifyContent: "center", alignItems: "center", padding: 24 } : undefined}>
+        <div className="brix-card" style={{ width: "100%", maxWidth: presenting ? 920 : "none", minHeight: presenting ? 440 : 280, justifyContent: "space-between", background: "var(--brix-surface-2)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span className="brix-prov brix-prov--observed">{cur.tag}</span>
+            <span className="brix-prov tabular">Slide {idx + 1} / {slides.length}</span>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 12, margin: "18px 0" }}>
+            <input
+              type="text"
+              value={cur.title}
+              onChange={(e) => updateSlide({ title: e.target.value })}
+              style={{ background: "transparent", border: "none", color: "var(--brix-ink)", fontSize: presenting ? 30 : 22, fontWeight: 700, letterSpacing: "-0.025em", outline: "none", fontFamily: "inherit" }}
+            />
+            <input
+              type="text"
+              value={cur.metric}
+              onChange={(e) => updateSlide({ metric: e.target.value })}
+              className="tabular"
+              style={{ background: "transparent", border: "none", color: "var(--brix-accent)", fontSize: presenting ? 22 : 17, fontWeight: 700, outline: "none", fontFamily: "inherit" }}
+            />
+            <textarea
+              rows={3}
+              value={cur.body}
+              onChange={(e) => updateSlide({ body: e.target.value })}
+              style={{ background: "transparent", border: "1px solid var(--brix-border)", borderRadius: 10, padding: 10, color: "var(--brix-muted)", fontSize: presenting ? 16 : 14, lineHeight: 1.55, outline: "none", fontFamily: "inherit", resize: "vertical" }}
+            />
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+            <div style={{ display: "flex", gap: 6 }}>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={idx === 0} onClick={() => setIdx((i) => Math.max(0, i - 1))}>
+                <HugeiconsIcon icon={ArrowLeft01Icon} size={14} /> Prev
+              </button>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={idx >= slides.length - 1} onClick={() => setIdx((i) => Math.min(slides.length - 1, i + 1))}>
+                Next <HugeiconsIcon icon={ArrowRight01Icon} size={14} />
+              </button>
+            </div>
+            {presenting && (
+              <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setPresenting(false)}>
+                Exit Full Screen
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================================
+   5. COMMISSIONING (Cx L1-L5) & MASTER EQUIPMENT LIST (MEL)
+   ============================================================================ */
+const INITIAL_CX = [
+  { id: "cx-1", mel: "MEL-EL-101 · 3.0 MW UPS Switchgear A", level: "L1 Factory Witness", owner: "B. Ragaza", done: true },
+  { id: "cx-2", mel: "MEL-EL-101 · 3.0 MW UPS Switchgear A", level: "L2 Site Receiving & Megger", owner: "M. Reyes", done: true },
+  { id: "cx-3", mel: "MEL-EL-101 · 3.0 MW UPS Switchgear A", level: "L3 Pre-Functional Torque Check", owner: "M. Reyes", done: false },
+  { id: "cx-4", mel: "MEL-ME-204 · 2,200T Centrifugal Chiller", level: "L4 Functional Load Test", owner: "D. Patel", done: true },
+  { id: "cx-5", mel: "MEL-LC-309 · Hall 4 Liquid Cooling Loop", level: "L5 Integrated Systems Test (IST)", owner: "L. Chen", done: false }
+];
+
+export function CommissioningView({ onNotify }) {
+  const [items, setItems] = useState(() => loadModState("cxItems", INITIAL_CX));
+  const [newStep, setNewStep] = useState("");
+  const [newLevel, setNewLevel] = useState("L3 Pre-Functional");
+
+  useEffect(() => { saveModState("cxItems", items); }, [items]);
+
+  const doneCount = items.filter((i) => i.done).length;
+  const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+
+  return (
+    <section className="brix-card">
+      <div className="brix-card__head">
+        <div>
+          <h2 className="brix-card__title">Commissioning (Cx L1–L5) &amp; MEL Checklists</h2>
+          <p className="brix-card__sub">Hierarchical Master Equipment List steps from L1 Factory Witness through L5 Integrated Systems Test.</p>
+        </div>
+        <span className="brix-prov brix-prov--confirmed tabular">{doneCount}/{items.length} Complete ({pct}%)</span>
+      </div>
+
+      <div className="brix-bar-track" style={{ height: 8 }}>
+        <div className="brix-bar-fill" style={{ width: `${pct}%`, background: "#296ef1" }} />
+      </div>
+
+      <form
+        style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!newStep.trim()) return;
+          setItems((prev) => [{ id: `cx-${Date.now()}`, mel: newStep.trim(), level: newLevel, owner: "B. Ragaza", done: false }, ...prev]);
+          setNewStep("");
+          onNotify?.("Added commissioning checklist step");
+        }}
+      >
+        <input type="text" placeholder="Add MEL equipment & check item..." value={newStep} onChange={(e) => setNewStep(e.target.value)} style={{ flex: "1 1 240px", minHeight: 36, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }} />
+        <select value={newLevel} onChange={(e) => setNewLevel(e.target.value)} style={{ minHeight: 36, padding: "0 12px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}>
+          <option>L1 Factory Witness</option>
+          <option>L2 Site Receiving</option>
+          <option>L3 Pre-Functional</option>
+          <option>L4 Functional Performance</option>
+          <option>L5 Integrated Systems Test (IST)</option>
+        </select>
+        <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">+ Add Step</button>
+      </form>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {items.map((it) => (
+          <div key={it.id} className="brix-inner-row" style={{ flexWrap: "wrap" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", flex: "1 1 260px" }}>
+              <input
+                type="checkbox"
+                checked={it.done}
+                onChange={() => {
+                  setItems((prev) => prev.map((x) => x.id === it.id ? { ...x, done: !x.done } : x));
+                }}
+              />
+              <div>
+                <strong style={{ fontSize: 13.5, textDecoration: it.done ? "line-through" : "none", opacity: it.done ? 0.65 : 1 }}>{it.mel}</strong>
+                <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{it.level} · Owner: {it.owner}</div>
+              </div>
+            </label>
+            <span className={`brix-status ${it.done ? "brix-status--on-track" : "brix-status--pending"}`}>
+              {it.done ? "Verified" : "Open"}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================================
+   6. BRIX AI EVALS & TRACE OBSERVABILITY CONSOLE (v2)
+   ============================================================================ */
+const INITIAL_EVALS = [
+  { id: "ev-1", suite: "Bid Leveling Cell Accuracy (PRO-3218)", model: "Brix-Core-v2", score: 96.4, latency: "1.4s", traces: 142, status: "on-track", note: "0 hallucinated vendor quotes" },
+  { id: "ev-2", suite: "Vendor Log Diff Extraction (Version N vs N-1)", model: "Brix-Core-v2", score: 98.1, latency: "0.9s", traces: 88, status: "on-track", note: "All P6 float deltas matched ground truth" },
+  { id: "ev-3", suite: "Contract Clause & Seismic Risk Grounding", model: "Brix-Reasoner", score: 92.8, latency: "2.1s", traces: 64, status: "at-risk", note: "2 edge-case tariff caps flagged for review" },
+  { id: "ev-4", suite: "Tool-Call Schema & Memory Span Reliability", model: "Brix-Fast-v2", score: 99.3, latency: "0.4s", traces: 310, status: "on-track", note: "Tenant-isolated telemetry verified" }
+];
+
+export function AiEvalsView({ onNotify }) {
+  const [evals, setEvals] = useState(() => loadModState("aiEvals", INITIAL_EVALS));
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => { saveModState("aiEvals", evals); }, [evals]);
+
+  const runLiveBakeoff = () => {
+    setRunning(true);
+    setTimeout(() => {
+      setEvals((prev) => prev.map((e) => {
+        const nextScore = Math.min(99.8, +(e.score + (Math.random() * 0.9 - 0.15)).toFixed(1));
+        return { ...e, score: nextScore, traces: e.traces + 12, status: nextScore >= 95 ? "on-track" : "at-risk", note: "Continuous CI eval passed · Tenant isolated" };
+      }));
+      setRunning(false);
+      onNotify?.("Completed live Trace & Outcome Eval run across 4 suites");
+    }, 650);
+  };
+
+  return (
+    <section className="brix-card">
+      <div className="brix-card__head">
+        <div>
+          <h2 className="brix-card__title">Brix AI Evals · Trace &amp; Outcome Observability</h2>
+          <p className="brix-card__sub">Continuous evaluation across bid leveling, extraction, and tool-call spans with strict tenant isolation.</p>
+        </div>
+        <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" disabled={running} onClick={runLiveBakeoff}>
+          <HugeiconsIcon icon={running ? Tick02Icon : PlayIcon} size={13} />
+          <span>{running ? "Running Suites..." : "Run Live Eval Suite"}</span>
+        </button>
+      </div>
+
+      <div className="brix-grid-2">
+        {evals.map((ev) => (
+          <article key={ev.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <strong style={{ fontSize: 14 }}>{ev.suite}</strong>
+              <span className="brix-prov brix-prov--confirmed tabular">{ev.score}%</span>
+            </div>
+            <div className="brix-bar-track" style={{ height: 6 }}>
+              <div className="brix-bar-fill" style={{ width: `${ev.score}%`, background: ev.score >= 95 ? "#22c55e" : "#f59e0b" }} />
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--brix-muted)" }}>
+              <span>Model: <strong>{ev.model}</strong> · P95 {ev.latency}</span>
+              <span className="tabular">{ev.traces} spans</span>
+            </div>
+            <div style={{ fontSize: 12, color: "var(--brix-accent)" }}>{ev.note}</div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
