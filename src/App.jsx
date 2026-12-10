@@ -1,37 +1,32 @@
 /* Brix Platform · AI-Native Construction Supply Chain & Procurement OS
- * Powered by BetterGov.PH Design System & UI Craft Review
+ * Obsidian Studio UI · BetterGov.PH Design System · Hugeicons
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useMemo, useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Activity,
-  AlertTriangle,
-  ArrowUpRight,
-  BarChart3,
-  Bell,
-  Briefcase,
-  Calendar,
-  Check,
-  CheckCircle2,
-  CircleDashed,
-  Clock,
-  CloudSun,
-  FileSpreadsheet,
-  GitBranch,
-  Home,
-  Layers,
-  Moon,
-  Pause,
-  Play,
-  Plug,
-  Search,
-  Send,
-  SlidersHorizontal,
-  Sparkles,
-  Sun,
-  Video,
-  X
-} from "lucide-react";
+  Alert02Icon,
+  ArrowRight01Icon,
+  Briefcase01Icon,
+  Cancel01Icon,
+  Chart01Icon,
+  Clock01Icon,
+  CloudIcon,
+  File01Icon,
+  Home01Icon,
+  Layers01Icon,
+  Moon02Icon,
+  PauseIcon,
+  PlayIcon,
+  Plug01Icon,
+  Search01Icon,
+  SendIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+  Sun01Icon,
+  Tick02Icon,
+  Video01Icon
+} from "@hugeicons/core-free-icons";
 import {
   ANALYTICS_WIDGETS,
   BID_MATRIX,
@@ -44,28 +39,27 @@ import {
 } from "./data/brixData.js";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "supply-chain", label: "Supply Chain", icon: Layers },
-  { id: "vendor-logs", label: "Vendor Logs", icon: FileSpreadsheet },
-  { id: "procure", label: "Procure", icon: Briefcase },
-  { id: "meetings", label: "Meetings", icon: Video },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
-  { id: "runs", label: "Brix AI", icon: Sparkles },
-  { id: "integrations", label: "Connectors", icon: Plug }
+  { id: "home", label: "Home", icon: Home01Icon },
+  { id: "supply-chain", label: "Supply Chain", icon: Layers01Icon },
+  { id: "vendor-logs", label: "Vendor Logs", icon: File01Icon },
+  { id: "procure", label: "Procure", icon: Briefcase01Icon },
+  { id: "meetings", label: "Meetings", icon: Video01Icon },
+  { id: "analytics", label: "Analytics", icon: Chart01Icon },
+  { id: "runs", label: "Brix AI", icon: SparklesIcon },
+  { id: "integrations", label: "Connectors", icon: Plug01Icon }
 ];
 
 function StatusBadge({ status }) {
   const map = {
-    critical: { label: "Critical", cls: "brix-status--critical", Icon: AlertTriangle },
-    "at-risk": { label: "At Risk", cls: "brix-status--at-risk", Icon: Clock },
-    "on-track": { label: "On Track", cls: "brix-status--on-track", Icon: CheckCircle2 },
-    pending: { label: "Pending", cls: "brix-status--pending", Icon: CircleDashed }
+    critical: { label: "Critical", cls: "brix-status--critical", icon: Alert02Icon },
+    "at-risk": { label: "At Risk", cls: "brix-status--at-risk", icon: Clock01Icon },
+    "on-track": { label: "On Track", cls: "brix-status--on-track", icon: Tick02Icon },
+    pending: { label: "Pending", cls: "brix-status--pending", icon: Clock01Icon }
   };
   const item = map[status] || map.pending;
-  const Icon = item.Icon;
   return (
     <span className={`brix-status ${item.cls}`}>
-      <Icon size={13} aria-hidden="true" />
+      <HugeiconsIcon icon={item.icon} size={13} strokeWidth={1.9} />
       <span>{item.label}</span>
     </span>
   );
@@ -73,43 +67,34 @@ function StatusBadge({ status }) {
 
 export default function App() {
   const [page, setPage] = useState("home");
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState("dark");
   const [projectId, setProjectId] = useState(PROJECTS[0].id);
   const [searchQuery, setSearchQuery] = useState("");
   const [toast, setToast] = useState("");
 
-  // Live domain state
   const [pdItems, setPdItems] = useState(INITIAL_PD_ITEMS);
   const [vendorChanges, setVendorChanges] = useState(VENDOR_LOG_CHANGES);
   const [runs, setRuns] = useState(INITIAL_RUNS);
   const [connectors, setConnectors] = useState(INITIAL_CONNECTORS);
   const [meetings, setMeetings] = useState(MEETINGS);
 
-  // Home briefing controls
   const [briefPlaying, setBriefPlaying] = useState(false);
   const [changeFilter, setChangeFilter] = useState("platform");
   const [lookaheadMode, setLookaheadMode] = useState("onsite");
-  const [rightTab, setRightTab] = useState("brief");
   const [quickPrompt, setQuickPrompt] = useState("");
 
-  // Supply Chain Live Simulation (Krea-style date drag without committing)
   const [simItemId, setSimItemId] = useState("pd-101");
   const [simShiftDays, setSimShiftDays] = useState(0);
-
-  // Procure Reasoning Matrix source inspector
   const [selectedCell, setSelectedCell] = useState(null);
-
-  // Analytics Ask Brix AI drawer
   const [inspectedWidget, setInspectedWidget] = useState(null);
 
-  // Persistent Talk to Brix AI drawer
   const [aiOpen, setAiOpen] = useState(false);
   const [aiInput, setAiInput] = useState("");
   const [aiMessages, setAiMessages] = useState([
     {
       role: "ai",
       tag: "observed",
-      text: "Ready on DFW 11.034. UPS Switchgear (OFCI-EL-014) slipped 15 days in Eaton Log v14 and is driving critical path. Want me to draft a recovery schedule request or run a Vertiv parallel-slot scenario?"
+      text: "Ready on DFW 11.034. UPS Switchgear (OFCI-EL-014) slipped 15 days in Eaton Log v14 and is driving critical path. Want me to draft a recovery schedule request or compare Vertiv's 34-week slot?"
     }
   ]);
 
@@ -121,7 +106,7 @@ export default function App() {
   };
 
   const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
+    const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
   };
@@ -199,7 +184,7 @@ export default function App() {
       {
         role: "ai",
         tag: "source-derived",
-        text: `[Context: ${contextLabel} · ${activeProject.code}] Analyzed live P&D records (updated 14m ago). OFCI-EL-014 remains the primary -15d driver. Approve Eaton v14 in Vendor Logs or shift dates in Supply Chain Live Simulation to test recovery.`
+        text: `[Context: ${contextLabel} · ${activeProject.code}] Analyzed live P&D records (updated 14m ago). OFCI-EL-014 remains the primary -15d driver. Approve Eaton v14 in Vendor Logs or shift dates in Supply Chain Live Simulation.`
       }
     ]);
     setAiInput("");
@@ -249,36 +234,36 @@ export default function App() {
   };
 
   const currentPageTitle = NAV_ITEMS.find((n) => n.id === page)?.label || "Home";
+  const pendingDiffs = vendorChanges.filter((c) => c.status === "pending").length;
 
   return (
     <div className="brix-shell">
-      {/* Far-Left Studio Navigation Rail */}
+      {/* Strictly Icon-Only Left Rail (Hugeicons, No Text Labels) */}
       <aside className="brix-rail" aria-label="Brix primary navigation">
         <a
           href="#home"
           className="brix-brand"
+          aria-label="Brix Home"
           onClick={(e) => {
             e.preventDefault();
             setPage("home");
           }}
         >
-          <span className="brix-brand__mark" aria-hidden="true">
-            <img src="./brix-logo.svg" alt="" className="brix-brand__img" />
-          </span>
-          <span className="brix-brand__name">Brix</span>
+          <img src="./brix-logo.svg" alt="Brix" className="brix-brand__img" />
         </a>
 
         <nav className="brix-rail__nav">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+          {NAV_ITEMS.map(({ id, label, icon }) => (
             <button
               key={id}
               type="button"
               className={`brix-rail__btn ${page === id ? "is-active" : ""}`}
+              aria-label={label}
+              data-tooltip={label}
               aria-current={page === id ? "page" : undefined}
               onClick={() => setPage(id)}
             >
-              <Icon size={19} aria-hidden="true" />
-              <span>{label}</span>
+              <HugeiconsIcon icon={icon} size={20} strokeWidth={1.75} />
             </button>
           ))}
         </nav>
@@ -288,16 +273,15 @@ export default function App() {
             type="button"
             className="brix-rail__btn"
             onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-            title="Toggle Light / Dark Theme"
+            aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            data-tooltip={theme === "dark" ? "Light Mode" : "Dark Mode"}
           >
-            {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
-            <span>{theme === "light" ? "Dark" : "Light"}</span>
+            <HugeiconsIcon icon={theme === "dark" ? Sun01Icon : Moon02Icon} size={19} strokeWidth={1.75} />
           </button>
         </div>
       </aside>
 
-      {/* Main Content Surface */}
+      {/* Main Obsidian Floating Canvas */}
       <div className="brix-main">
         <header className="brix-topbar">
           <div className="brix-topbar__left">
@@ -318,7 +302,7 @@ export default function App() {
 
           <div className="brix-topbar__right">
             <label className="brix-search">
-              <Search size={15} aria-hidden="true" />
+              <HugeiconsIcon icon={Search01Icon} size={15} strokeWidth={1.8} />
               <input
                 type="search"
                 placeholder="Search packages, vendors, RFPs..."
@@ -331,69 +315,121 @@ export default function App() {
               className="brix-btn brix-btn--ghost"
               onClick={() => notify("Team invite link copied to clipboard")}
             >
-              Invite Team
+              Invite
             </button>
             <button
               type="button"
-              className="brix-btn brix-btn--ai"
+              className="brix-btn brix-btn--primary"
               onClick={() => setAiOpen(true)}
             >
-              <Sparkles size={15} aria-hidden="true" />
-              <span>Talk to Brix AI</span>
+              <HugeiconsIcon icon={SparklesIcon} size={15} strokeWidth={1.8} />
+              <span>Ask Brix AI</span>
             </button>
           </div>
         </header>
 
         <main className="brix-content">
-          {/* ======================== 1. HOME (EXECUTIVE BRIEFING) ======================== */}
+          {/* ======================== 1. HOME (OBSIDIAN STUDIO COMMAND CENTER) ======================== */}
           {page === "home" && (
             <>
-              <section className="brix-briefing">
+              {/* Hero Workspace Banner */}
+              <section className="brix-hero-banner">
                 <div>
-                  <div className="brix-briefing__eyebrow">
-                    Friday, December 11 · {activeProject.code} ({activeProject.mw})
+                  <div className="brix-hero-banner__eyebrow">
+                    BRIX WORKSPACE · {activeProject.code} ({activeProject.mw})
                   </div>
-                  <h2 className="brix-briefing__headline">
-                    Welcome, Brian. 3 packages need attention this morning.
-                  </h2>
-                  <p className="brix-briefing__sub">
-                    UPS Switchgear (OFCI-EL-014) slipped 15 days in Eaton Log v14 and is now driving critical path on{" "}
-                    <strong>{activeProject.code}</strong>, alongside a pending Rev C acoustic submittal on Trane chillers.
+                  <h2 className="brix-hero-banner__title">Good to see you, Brian Jess Ragaza</h2>
+                  <p className="brix-hero-banner__sub">
+                    3 packages need attention this morning. UPS Switchgear (OFCI-EL-014) slipped 15 days in Eaton Log
+                    v14 and is driving critical path on {activeProject.code}.
                   </p>
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    <button type="button" className="brix-btn brix-btn--white" onClick={() => setAiOpen(true)}>
+                      <span>Ask the agent</span>
+                      <span
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: 999,
+                          background: "#111216",
+                          color: "#ffffff",
+                          display: "grid",
+                          placeItems: "center"
+                        }}
+                      >
+                        <HugeiconsIcon icon={ArrowRight01Icon} size={13} strokeWidth={2.2} />
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="brix-btn"
+                      style={{ background: "rgba(255,255,255,0.16)", color: "#ffffff", borderColor: "rgba(255,255,255,0.24)" }}
+                      onClick={() => setPage("vendor-logs")}
+                    >
+                      Review {pendingDiffs} Vendor Diffs
+                    </button>
+                  </div>
                 </div>
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    className="brix-btn brix-btn--primary"
-                    onClick={() => setPage("vendor-logs")}
-                  >
-                    Review 3 Vendor Diffs <ArrowUpRight size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    className="brix-btn brix-btn--ghost"
-                    onClick={() => setPage("supply-chain")}
-                  >
-                    Open Live Simulation
-                  </button>
+                <div className="brix-hero-orb" aria-hidden="true">
+                  <img src="./brix-logo.svg" alt="" />
                 </div>
               </section>
 
+              {/* 4 Compact Stat Tiles */}
+              <div className="brix-grid-4">
+                <button type="button" className="brix-stat-tile" onClick={() => setPage("supply-chain")}>
+                  <span className="brix-stat-tile__icon">
+                    <HugeiconsIcon icon={Layers01Icon} size={19} strokeWidth={1.8} />
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{pdItems.length} active</div>
+                    <strong style={{ fontSize: 14.5 }}>OFCI Packages</strong>
+                  </div>
+                </button>
+                <button type="button" className="brix-stat-tile" onClick={() => setPage("vendor-logs")}>
+                  <span className="brix-stat-tile__icon">
+                    <HugeiconsIcon icon={File01Icon} size={19} strokeWidth={1.8} />
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{pendingDiffs} open</div>
+                    <strong style={{ fontSize: 14.5 }}>Vendor Log Diffs</strong>
+                  </div>
+                </button>
+                <button type="button" className="brix-stat-tile" onClick={() => setPage("runs")}>
+                  <span className="brix-stat-tile__icon">
+                    <HugeiconsIcon icon={SparklesIcon} size={19} strokeWidth={1.8} />
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{runs.length} running</div>
+                    <strong style={{ fontSize: 14.5 }}>Brix AI Runs</strong>
+                  </div>
+                </button>
+                <button type="button" className="brix-stat-tile" onClick={() => setPage("procure")}>
+                  <span className="brix-stat-tile__icon">
+                    <HugeiconsIcon icon={Briefcase01Icon} size={19} strokeWidth={1.8} />
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>3 bidders</div>
+                    <strong style={{ fontSize: 14.5 }}>Bid Leveling Matrix</strong>
+                  </div>
+                </button>
+              </div>
+
               <div className="brix-grid-2">
-                {/* Left Main Column */}
-                <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+                {/* Left Column */}
+                <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                   {/* Audio Executive Summary */}
                   <section className="brix-card">
                     <div className="brix-card__head">
-                      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                         <button
                           type="button"
                           className="brix-btn brix-btn--primary"
-                          style={{ width: 48, height: 48, padding: 0 }}
+                          style={{ width: 44, height: 44, padding: 0 }}
                           aria-label={briefPlaying ? "Pause executive summary" : "Play executive summary"}
                           onClick={() => setBriefPlaying((p) => !p)}
                         >
-                          {briefPlaying ? <Pause size={18} /> : <Play size={18} style={{ marginLeft: 2 }} />}
+                          <HugeiconsIcon icon={briefPlaying ? PauseIcon : PlayIcon} size={17} strokeWidth={2} />
                         </button>
                         <div>
                           <h3 className="brix-card__title">Executive Summary</h3>
@@ -404,14 +440,13 @@ export default function App() {
                       </div>
                       <span className="brix-prov brix-prov--observed">observed · 14m ago</span>
                     </div>
-                    <p style={{ margin: 0, fontSize: 14.5, color: "var(--brix-muted)" }}>
+                    <p style={{ margin: 0, fontSize: 14, color: "var(--brix-muted)" }}>
                       Eaton Greenwood reported a copper busbar sub-tier delay pushing OFCI-EL-014 to Jan 6. Schneider
-                      4000A Busway finished 5 days early and is staged at the Irving hub. No rain is forecast at site
-                      for the next 16 hours.
+                      4000A Busway finished 5 days early and is staged at the Irving hub. No rain forecast for 16 hours.
                     </p>
                   </section>
 
-                  {/* Recent Changes Feed (Platform | External) */}
+                  {/* Recent Changes */}
                   <section className="brix-card">
                     <div className="brix-card__head">
                       <h3 className="brix-card__title">Recent Changes</h3>
@@ -432,21 +467,21 @@ export default function App() {
                         </button>
                       </div>
                     </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {(changeFilter === "platform"
                         ? [
-                            { title: "OFCI-EL-029 · Delivered to Irving Warehouse", meta: "1 hour ago · Procore Submittal #408", status: "on-track" },
-                            { title: "PKG-204 · 3 vendor bids normalized in Reasoning Matrix", meta: "3 hours ago · Brix AI Run #412", status: "on-track" }
+                            { title: "OFCI-EL-029 · Delivered to Irving Warehouse", meta: "1h ago · Procore Submittal #408", status: "on-track" },
+                            { title: "PKG-204 · 3 vendor bids normalized in Reasoning Matrix", meta: "3h ago · Brix AI Run #412", status: "on-track" }
                           ]
                         : [
-                            { title: "Eaton Factory Log v14 · Ship date pushed +15 days", meta: "14 mins ago · Outlook Ingestion", status: "critical" },
-                            { title: "Trane Rev C · Acoustic deviation comment uploaded", meta: "2 hours ago · BuildingConnected", status: "at-risk" }
+                            { title: "Eaton Factory Log v14 · Ship date pushed +15 days", meta: "14m ago · Outlook Ingestion", status: "critical" },
+                            { title: "Trane Rev C · Acoustic deviation comment uploaded", meta: "2h ago · BuildingConnected", status: "at-risk" }
                           ]
                       ).map((ev) => (
                         <div key={ev.title} className="brix-inner-row">
                           <div>
-                            <div style={{ fontWeight: 600, fontSize: 14 }}>{ev.title}</div>
-                            <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{ev.meta}</div>
+                            <div style={{ fontWeight: 600, fontSize: 13.5 }}>{ev.title}</div>
+                            <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{ev.meta}</div>
                           </div>
                           <StatusBadge status={ev.status} />
                         </div>
@@ -454,7 +489,7 @@ export default function App() {
                     </div>
                   </section>
 
-                  {/* Lookahead Table (On Site Only | Submittals) */}
+                  {/* Lookahead */}
                   <section className="brix-card">
                     <div className="brix-card__head">
                       <h3 className="brix-card__title">Lookahead</h3>
@@ -480,7 +515,6 @@ export default function App() {
                         <thead>
                           <tr>
                             <th>Package</th>
-                            <th>Stage</th>
                             <th>Need-By</th>
                             <th>Float</th>
                             <th>Status</th>
@@ -497,16 +531,13 @@ export default function App() {
                               <tr key={item.id}>
                                 <td>
                                   <strong>{item.code}</strong>
-                                  <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{item.name}</div>
+                                  <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{item.name}</div>
                                 </td>
-                                <td>{item.stage}</td>
                                 <td className="tabular">{item.needBy}</td>
                                 <td className="tabular" style={{ fontWeight: 600 }}>
                                   {item.floatDays > 0 ? `+${item.floatDays}d` : `${item.floatDays}d`}
                                 </td>
-                                <td>
-                                  <StatusBadge status={item.status} />
-                                </td>
+                                <td><StatusBadge status={item.status} /></td>
                               </tr>
                             ))}
                         </tbody>
@@ -515,82 +546,87 @@ export default function App() {
                   </section>
                 </div>
 
-                {/* Right Contextual Rail */}
-                <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-                  {/* Jobsite Weather Card */}
+                {/* Right Column: Progress Ring + Velocity Bars + Weather + Quick Ask */}
+                <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+                  {/* Circular Progress Ring Card (Figma Playground Pattern) */}
                   <section className="brix-card">
                     <div className="brix-card__head">
                       <div>
-                        <div style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-muted)" }}>{activeProject.location}</div>
-                        <h3 className="brix-card__title">Jobsite Weather</h3>
+                        <h3 className="brix-card__title">OFCI Readiness</h3>
+                        <p className="brix-card__sub">{activeProject.code} · Critical Packages</p>
                       </div>
-                      <CloudSun size={24} color="var(--brix-accent)" aria-hidden="true" />
+                      <span className="brix-prov brix-prov--confirmed">72% ready</span>
                     </div>
-                    <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-                      <span className="brix-kpi-val tabular">{activeProject.weather.split("·")[0]}</span>
-                      <span style={{ fontSize: 13.5, color: "var(--brix-muted)" }}>
-                        No rain expected for next 16 hours · Crane ops clear
-                      </span>
+                    <div className="brix-ring-wrap">
+                      <svg width="124" height="124" viewBox="0 0 124 124" aria-label="72 percent OFCI readiness">
+                        <circle cx="62" cy="62" r="50" fill="none" stroke="var(--brix-surface-2)" strokeWidth="10" />
+                        <circle
+                          cx="62"
+                          cy="62"
+                          r="50"
+                          fill="none"
+                          stroke="#3b82f6"
+                          strokeWidth="10"
+                          strokeLinecap="round"
+                          strokeDasharray="314"
+                          strokeDashoffset="88"
+                          transform="rotate(-90 62 62)"
+                        />
+                        <text x="62" y="60" textAnchor="middle" fill="var(--brix-ink)" fontSize="24" fontWeight="700">
+                          72%
+                        </text>
+                        <text x="62" y="77" textAnchor="middle" fill="var(--brix-muted)" fontSize="11">
+                          complete
+                        </text>
+                      </svg>
                     </div>
-                    <div className="brix-grid-3">
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                       {[
-                        { hr: "1:00 PM", temp: "68°F" },
-                        { hr: "2:00 PM", temp: "70°F" },
-                        { hr: "3:00 PM", temp: "69°F" }
-                      ].map((slot) => (
-                        <div key={slot.hr} className="brix-inner-row" style={{ flexDirection: "column", gap: 2, padding: 10 }}>
-                          <span style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{slot.hr}</span>
-                          <strong className="tabular">{slot.temp}</strong>
+                        { label: "Electrical", count: "9 / 12", pct: "75%", color: "#3b82f6" },
+                        { label: "Mechanical", count: "6 / 8", pct: "75%", color: "#06b6d4" },
+                        { label: "Generation", count: "4 / 6", pct: "66%", color: "#4ade80" }
+                      ].map((row) => (
+                        <div key={row.label}>
+                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 4 }}>
+                            <span>{row.label}</span>
+                            <span className="tabular" style={{ color: "var(--brix-muted)" }}>{row.count}</span>
+                          </div>
+                          <div className="brix-bar-track">
+                            <div className="brix-bar-fill" style={{ width: row.pct, background: row.color }} />
+                          </div>
                         </div>
                       ))}
                     </div>
                   </section>
 
-                  {/* Brief / Adjustments + To-do Stack with Embedded Ask Brix AI */}
+                  {/* Weekly Procurement Velocity Card */}
                   <section className="brix-card">
                     <div className="brix-card__head">
-                      <h3 className="brix-card__title">Action Queue</h3>
-                      <div style={{ display: "flex", gap: 6 }}>
-                        <button
-                          type="button"
-                          className={`brix-btn brix-btn--sm ${rightTab === "brief" ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                          onClick={() => setRightTab("brief")}
-                        >
-                          Brief
-                        </button>
-                        <button
-                          type="button"
-                          className={`brix-btn brix-btn--sm ${rightTab === "adjustments" ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                          onClick={() => setRightTab("adjustments")}
-                        >
-                          Adjustments
-                        </button>
-                      </div>
+                      <h3 className="brix-card__title">Weekly Submittal Velocity</h3>
+                      <span className="brix-prov">Weekly</span>
                     </div>
-
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                      {(rightTab === "brief"
-                        ? [
-                            { title: "UPS Switchgear FAT: vendor slipped 15 days", action: () => setPage("vendor-logs"), cta: "Review" },
-                            { title: "Trane Rev C Submittal: acoustic sign-off due", action: () => setPage("supply-chain"), cta: "Inspect" },
-                            { title: "Brix AI Run #409: waiting on human approval", action: () => setPage("runs"), cta: "Approve" }
-                          ]
-                        : [
-                            { title: "Pull Schneider 4000A Busway receipt forward 5 days", action: () => setPage("vendor-logs"), cta: "Apply" },
-                            { title: "Compare Vertiv 34-week slot vs Eaton 42-week slot", action: () => setPage("procure"), cta: "Matrix" }
-                          ]
-                      ).map((todo) => (
-                        <div key={todo.title} className="brix-inner-row">
-                          <span style={{ fontSize: 13.5, fontWeight: 500 }}>{todo.title}</span>
-                          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={todo.action}>
-                            {todo.cta}
-                          </button>
-                        </div>
+                    <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+                      <span className="brix-kpi-val tabular">18 pkgs</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: "var(--brix-track)" }}>+3 vs last wk</span>
+                    </div>
+                    <div className="brix-weekly-bars" aria-label="7-day submittal velocity">
+                      {[42, 65, 50, 96, 58, 72, 34].map((h, i) => (
+                        <div key={i} className={`brix-weekly-bar ${i === 3 ? "is-peak" : ""}`} style={{ height: `${h}%` }} />
                       ))}
                     </div>
+                  </section>
 
+                  {/* Jobsite Weather & Embedded Ask Brix AI */}
+                  <section className="brix-card">
+                    <div className="brix-card__head">
+                      <div>
+                        <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{activeProject.location}</div>
+                        <h3 className="brix-card__title">Jobsite Weather · {activeProject.weather}</h3>
+                      </div>
+                      <HugeiconsIcon icon={CloudIcon} size={22} color="var(--brix-accent)" strokeWidth={1.75} />
+                    </div>
                     <form
-                      style={{ display: "flex", gap: 8, marginTop: 4 }}
+                      style={{ display: "flex", gap: 8 }}
                       onSubmit={(e) => {
                         e.preventDefault();
                         if (!quickPrompt.trim()) return;
@@ -600,46 +636,25 @@ export default function App() {
                     >
                       <input
                         type="text"
-                        placeholder="Ask Brix AI anything about this project..."
+                        placeholder="Ask Brix AI about this site..."
                         value={quickPrompt}
                         onChange={(e) => setQuickPrompt(e.target.value)}
                         style={{
                           flex: 1,
-                          minHeight: 40,
+                          minHeight: 38,
                           padding: "0 14px",
                           borderRadius: 999,
-                          border: "1.5px solid var(--brix-border-strong)",
+                          border: "1px solid var(--brix-border-strong)",
                           background: "var(--brix-surface-2)",
                           color: "var(--brix-ink)",
                           font: "inherit",
-                          fontSize: 13.5
+                          fontSize: 13
                         }}
                       />
-                      <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" aria-label="Send to Brix AI">
-                        <Send size={14} />
+                      <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" aria-label="Send prompt">
+                        <HugeiconsIcon icon={SendIcon} size={14} strokeWidth={1.9} />
                       </button>
                     </form>
-                  </section>
-
-                  {/* Active Brix AI Runs Strip */}
-                  <section className="brix-card">
-                    <div className="brix-card__head">
-                      <h3 className="brix-card__title">Active Brix AI Runs</h3>
-                      <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setPage("runs")}>
-                        All Runs
-                      </button>
-                    </div>
-                    {runs.map((run) => (
-                      <div key={run.id} className="brix-inner-row">
-                        <div>
-                          <div style={{ fontWeight: 600, fontSize: 13.5 }}>{run.name}</div>
-                          <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{run.nextDecision}</div>
-                        </div>
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setPage("runs")}>
-                          {run.statusLabel}
-                        </button>
-                      </div>
-                    ))}
                   </section>
                 </div>
               </div>
@@ -649,15 +664,14 @@ export default function App() {
           {/* ======================== 2. SUPPLY CHAIN (P&D LOG + LIVE SIMULATION) ======================== */}
           {page === "supply-chain" && (
             <>
-              {/* Signature Live Simulation Bar */}
               <section className="brix-sim-panel" aria-label="Live Schedule Simulation">
                 <div className="brix-card__head">
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <SlidersHorizontal size={18} color="var(--brix-accent)" />
+                    <HugeiconsIcon icon={SlidersHorizontalIcon} size={18} color="var(--brix-accent)" strokeWidth={1.8} />
                     <div>
                       <h2 className="brix-card__title">Live Schedule Simulation (Non-Destructive Sandbox)</h2>
                       <p className="brix-card__sub">
-                        Drag lead-time shift on <strong>{simItem?.code}</strong> ({simItem?.name}) to preview downstream P6 float before committing.
+                        Drag lead-time shift on <strong>{simItem?.code}</strong> ({simItem?.name}) to preview P6 float before committing.
                       </p>
                     </div>
                   </div>
@@ -682,14 +696,13 @@ export default function App() {
                     aria-label="Simulate delivery date shift in days"
                     onChange={(e) => setSimShiftDays(Number(e.target.value))}
                   />
-                  <div className="tabular" style={{ fontWeight: 700, fontSize: 14 }}>
+                  <div className="tabular" style={{ fontWeight: 700, fontSize: 13.5 }}>
                     Shift: {simShiftDays > 0 ? `+${simShiftDays}d` : `${simShiftDays}d`} · Projected Float:{" "}
                     {simulatedFloat > 0 ? `+${simulatedFloat}d` : `${simulatedFloat}d`}
                   </div>
                 </div>
               </section>
 
-              {/* Master P&D Table */}
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
@@ -755,7 +768,7 @@ export default function App() {
             </>
           )}
 
-          {/* ======================== 3. VENDOR LOGS (CHANGE REVIEW) ======================== */}
+          {/* ======================== 3. VENDOR LOGS ======================== */}
           {page === "vendor-logs" && (
             <section className="brix-card">
               <div className="brix-card__head">
@@ -766,7 +779,7 @@ export default function App() {
                   </p>
                 </div>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {vendorChanges.map((ch) => (
                   <div key={ch.id} className="brix-inner-row" style={{ flexWrap: "wrap", alignItems: "flex-start" }}>
                     <div style={{ flex: "1 1 360px", display: "flex", flexDirection: "column", gap: 6 }}>
@@ -779,32 +792,20 @@ export default function App() {
                         <span className="brix-diff-old">{ch.oldVal}</span>
                         <span className="brix-diff-new">{ch.newVal}</span>
                       </div>
-                      <div style={{ fontSize: 13, color: "var(--brix-muted)" }}>
+                      <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>
                         <strong>Float Impact:</strong> {ch.floatImpact} · <strong>Reason:</strong> {ch.reason}
                       </div>
                     </div>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                       {ch.status === "pending" ? (
                         <>
-                          <button
-                            type="button"
-                            className="brix-btn brix-btn--primary brix-btn--sm"
-                            onClick={() => handleVendorDecision(ch.id, "approved")}
-                          >
-                            <Check size={14} /> Approve Write-Back
+                          <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => handleVendorDecision(ch.id, "approved")}>
+                            <HugeiconsIcon icon={Tick02Icon} size={13} strokeWidth={2.2} /> Approve Write-Back
                           </button>
-                          <button
-                            type="button"
-                            className="brix-btn brix-btn--ghost brix-btn--sm"
-                            onClick={() => handleVendorDecision(ch.id, "info")}
-                          >
+                          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => handleVendorDecision(ch.id, "info")}>
                             Request Info
                           </button>
-                          <button
-                            type="button"
-                            className="brix-btn brix-btn--danger brix-btn--sm"
-                            onClick={() => handleVendorDecision(ch.id, "declined")}
-                          >
+                          <button type="button" className="brix-btn brix-btn--danger brix-btn--sm" onClick={() => handleVendorDecision(ch.id, "declined")}>
                             Decline
                           </button>
                         </>
@@ -818,95 +819,92 @@ export default function App() {
             </section>
           )}
 
-          {/* ======================== 4. PROCURE (BID LEVELING REASONING MATRIX) ======================== */}
+          {/* ======================== 4. PROCURE ======================== */}
           {page === "procure" && (
-            <>
-              <section className="brix-card">
-                <div className="brix-card__head">
-                  <div>
-                    <h2 className="brix-card__title">Bid Leveling &amp; Spec Reasoning Matrix</h2>
-                    <p className="brix-card__sub">{BID_MATRIX.packageTitle} · Click any cell to inspect exact source passage provenance.</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="brix-btn brix-btn--primary brix-btn--sm"
-                    onClick={() => notify("Generated Recommendation to Award (PDF + PPTX) for Vertiv Critical Power")}
-                  >
-                    Export Recommendation to Award
-                  </button>
+            <section className="brix-card">
+              <div className="brix-card__head">
+                <div>
+                  <h2 className="brix-card__title">Bid Leveling &amp; Spec Reasoning Matrix</h2>
+                  <p className="brix-card__sub">{BID_MATRIX.packageTitle} · Click any cell to inspect source passage provenance.</p>
                 </div>
-
-                <div className="brix-table-wrap">
-                  <table className="brix-table">
-                    <thead>
-                      <tr>
-                        <th>Vendor &amp; Score</th>
-                        {BID_MATRIX.questions.map((q) => (
-                          <th key={q}>{q}</th>
+                <button
+                  type="button"
+                  className="brix-btn brix-btn--primary brix-btn--sm"
+                  onClick={() => notify("Generated Recommendation to Award (PDF + PPTX) for Vertiv Critical Power")}
+                >
+                  Export Recommendation to Award
+                </button>
+              </div>
+              <div className="brix-table-wrap">
+                <table className="brix-table">
+                  <thead>
+                    <tr>
+                      <th>Vendor &amp; Score</th>
+                      {BID_MATRIX.questions.map((q) => (
+                        <th key={q}>{q}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {BID_MATRIX.vendors.map((v) => (
+                      <tr key={v.name}>
+                        <td>
+                          <strong>{v.name}</strong>
+                          <div style={{ display: "flex", gap: 6, marginTop: 4, alignItems: "center" }}>
+                            <span className="brix-prov brix-prov--confirmed">{v.score}</span>
+                            {v.recommended && <StatusBadge status="on-track" />}
+                          </div>
+                        </td>
+                        {v.cells.map((cell, idx) => (
+                          <td key={idx}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCell({ vendor: v.name, question: BID_MATRIX.questions[idx], ...cell })}
+                              style={{
+                                textAlign: "left",
+                                background: "transparent",
+                                border: "1px solid var(--brix-border)",
+                                borderRadius: 10,
+                                padding: "8px 10px",
+                                width: "100%",
+                                cursor: "pointer",
+                                color: "var(--brix-ink)",
+                                font: "inherit"
+                              }}
+                            >
+                              <div style={{ fontWeight: 600, fontSize: 13 }}>{cell.val}</div>
+                              <span className={`brix-prov brix-prov--${cell.tag}`} style={{ marginTop: 4 }}>{cell.tag}</span>
+                            </button>
+                          </td>
                         ))}
                       </tr>
-                    </thead>
-                    <tbody>
-                      {BID_MATRIX.vendors.map((v) => (
-                        <tr key={v.name}>
-                          <td>
-                            <strong>{v.name}</strong>
-                            <div style={{ display: "flex", gap: 6, marginTop: 4, alignItems: "center" }}>
-                              <span className="brix-prov brix-prov--confirmed">{v.score}</span>
-                              {v.recommended && <StatusBadge status="on-track" />}
-                            </div>
-                          </td>
-                          {v.cells.map((cell, idx) => (
-                            <td key={idx}>
-                              <button
-                                type="button"
-                                onClick={() => setSelectedCell({ vendor: v.name, question: BID_MATRIX.questions[idx], ...cell })}
-                                style={{
-                                  textAlign: "left",
-                                  background: "transparent",
-                                  border: "1px solid var(--brix-border)",
-                                  borderRadius: 10,
-                                  padding: "8px 10px",
-                                  width: "100%",
-                                  cursor: "pointer",
-                                  color: "var(--brix-ink)",
-                                  font: "inherit"
-                                }}
-                              >
-                                <div style={{ fontWeight: 600, fontSize: 13.5 }}>{cell.val}</div>
-                                <span className={`brix-prov brix-prov--${cell.tag}`} style={{ marginTop: 4 }}>{cell.tag}</span>
-                              </button>
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-                {selectedCell && (
-                  <div className="brix-inner-row" style={{ borderColor: "var(--brix-accent)" }}>
-                    <div>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-accent)" }}>
-                        SOURCE PROVENANCE · {selectedCell.vendor} · {selectedCell.question}
-                      </div>
-                      <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>{selectedCell.val}</div>
-                      <div style={{ fontSize: 13, color: "var(--brix-muted)", marginTop: 2 }}>{selectedCell.source}</div>
+              {selectedCell && (
+                <div className="brix-inner-row" style={{ borderColor: "var(--brix-accent)" }}>
+                  <div>
+                    <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--brix-accent)" }}>
+                      SOURCE PROVENANCE · {selectedCell.vendor} · {selectedCell.question}
                     </div>
-                    <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setSelectedCell(null)}>
-                      Close
-                    </button>
+                    <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>{selectedCell.val}</div>
+                    <div style={{ fontSize: 12.5, color: "var(--brix-muted)", marginTop: 2 }}>{selectedCell.source}</div>
                   </div>
-                )}
-              </section>
-            </>
+                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setSelectedCell(null)}>
+                    Close
+                  </button>
+                </div>
+              )}
+            </section>
           )}
 
-          {/* ======================== 5. MEETINGS (LIVE NOTETAKER) ======================== */}
+          {/* ======================== 5. MEETINGS ======================== */}
           {page === "meetings" && (
             <section className="brix-card">
               {meetings.map((m) => (
-                <div key={m.id} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+                <div key={m.id} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                   <div className="brix-card__head">
                     <div>
                       <div style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-accent)" }}>{m.date} · {m.duration}</div>
@@ -915,64 +913,52 @@ export default function App() {
                     <StatusBadge status="on-track" />
                   </div>
                   <p style={{ margin: 0, color: "var(--brix-muted)" }}>{m.summary}</p>
-
-                  <div>
-                    <h3 className="brix-card__title" style={{ marginBottom: 10 }}>Read-Back Action Items</h3>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                      {m.actionItems.map((a) => (
-                        <div key={a.id} className="brix-inner-row">
-                          <div>
-                            <strong>{a.idx} · {a.text}</strong>
-                            <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>Owner: {a.owner} · Transcript {a.ts}</div>
-                          </div>
-                          {a.filed ? (
-                            <StatusBadge status="on-track" />
-                          ) : (
-                            <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => fileMeetingAction(a.id)}>
-                              File to P&amp;D Log
-                            </button>
-                          )}
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {m.actionItems.map((a) => (
+                      <div key={a.id} className="brix-inner-row">
+                        <div>
+                          <strong>{a.idx} · {a.text}</strong>
+                          <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>Owner: {a.owner} · Transcript {a.ts}</div>
                         </div>
-                      ))}
-                    </div>
+                        {a.filed ? (
+                          <StatusBadge status="on-track" />
+                        ) : (
+                          <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => fileMeetingAction(a.id)}>
+                            File to P&amp;D Log
+                          </button>
+                        )}
+                      </div>
+                    ))}
                   </div>
-
-                  <div>
-                    <h3 className="brix-card__title" style={{ marginBottom: 10 }}>Timestamped Transcript</h3>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                      {m.transcript.map((t) => (
-                        <div key={t.ts} className="brix-inner-row" style={{ alignItems: "flex-start" }}>
-                          <span className="brix-prov tabular">{t.ts}</span>
-                          <div style={{ flex: 1, fontSize: 13.5 }}>
-                            <strong>{t.speaker}:</strong> {t.line}
-                          </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {m.transcript.map((t) => (
+                      <div key={t.ts} className="brix-inner-row" style={{ alignItems: "flex-start" }}>
+                        <span className="brix-prov tabular">{t.ts}</span>
+                        <div style={{ flex: 1, fontSize: 13.5 }}>
+                          <strong>{t.speaker}:</strong> {t.line}
                         </div>
-                      ))}
-                    </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               ))}
             </section>
           )}
 
-          {/* ======================== 6. ANALYTICS (CUSTOM DASHBOARDS + ASK BRIX AI) ======================== */}
+          {/* ======================== 6. ANALYTICS ======================== */}
           {page === "analytics" && (
             <>
               <div className="brix-grid-4">
                 {ANALYTICS_WIDGETS.map((w) => (
                   <article key={w.id} className="brix-card">
                     <div className="brix-card__head">
-                      <span style={{ fontSize: 13, fontWeight: 600, color: "var(--brix-muted)" }}>{w.title}</span>
+                      <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--brix-muted)" }}>{w.title}</span>
                       <StatusBadge status={w.tone} />
                     </div>
                     <div className="brix-kpi-val tabular">{w.value}</div>
-                    <div style={{ fontSize: 13, color: "var(--brix-muted)" }}>{w.unit} · {w.delta}</div>
-                    <button
-                      type="button"
-                      className="brix-btn brix-btn--ghost brix-btn--sm"
-                      onClick={() => setInspectedWidget(w)}
-                    >
-                      <Sparkles size={13} /> Ask Brix AI
+                    <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{w.unit} · {w.delta}</div>
+                    <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setInspectedWidget(w)}>
+                      <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={1.8} /> Ask Brix AI
                     </button>
                   </article>
                 ))}
@@ -982,7 +968,7 @@ export default function App() {
                 <section className="brix-card" style={{ borderColor: "var(--brix-accent)" }}>
                   <div className="brix-card__head">
                     <div>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-accent)" }}>ONE QUERY ENGINE · ZERO DRIFT</div>
+                      <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--brix-accent)" }}>ONE QUERY ENGINE · ZERO DRIFT</div>
                       <h2 className="brix-card__title">{inspectedWidget.title}: {inspectedWidget.value}</h2>
                     </div>
                     <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setInspectedWidget(null)}>
@@ -992,13 +978,13 @@ export default function App() {
                   <div className="brix-grid-2">
                     <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start" }}>
                       <strong>How it is calculated (Definition)</strong>
-                      <code style={{ fontFamily: "var(--font-code)", fontSize: 12.5, color: "var(--brix-accent)" }}>
+                      <code style={{ fontFamily: "var(--font-code)", fontSize: 12, color: "var(--brix-accent)" }}>
                         {inspectedWidget.calculation}
                       </code>
                     </div>
                     <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start" }}>
                       <strong>What it is now (Execution)</strong>
-                      <span style={{ fontSize: 13.5 }}>{inspectedWidget.currentBreakdown}</span>
+                      <span style={{ fontSize: 13 }}>{inspectedWidget.currentBreakdown}</span>
                       <span className="brix-prov">{inspectedWidget.freshness}</span>
                     </div>
                   </div>
@@ -1007,14 +993,14 @@ export default function App() {
             </>
           )}
 
-          {/* ======================== 7. BRIX AI RUNS (DURABLE OPERATOR BOARD) ======================== */}
+          {/* ======================== 7. BRIX AI RUNS ======================== */}
           {page === "runs" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
               {runs.map((run) => (
                 <section key={run.id} className="brix-card">
                   <div className="brix-card__head">
                     <div>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-muted)" }}>
+                      <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>
                         Owner: {run.owner} · Started {run.started} · {run.expected}
                       </div>
                       <h2 className="brix-card__title">{run.name}</h2>
@@ -1028,36 +1014,30 @@ export default function App() {
                       )}
                     </div>
                   </div>
-
                   <div className="brix-grid-2">
-                    <div>
-                      <h3 className="brix-card__title" style={{ marginBottom: 10 }}>Execution Timeline</h3>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                        {run.steps.map((s, i) => (
-                          <div key={i} className="brix-inner-row">
-                            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                              <span className="brix-prov">{s.type}</span>
-                              <span style={{ fontSize: 13.5, fontWeight: 500 }}>{s.label}</span>
-                            </div>
-                            <span className="tabular" style={{ fontSize: 12, color: "var(--brix-muted)" }}>{s.time}</span>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                      <strong style={{ fontSize: 13.5 }}>Execution Timeline</strong>
+                      {run.steps.map((s, i) => (
+                        <div key={i} className="brix-inner-row">
+                          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                            <span className="brix-prov">{s.type}</span>
+                            <span style={{ fontSize: 13 }}>{s.label}</span>
                           </div>
-                        ))}
-                      </div>
+                          <span className="tabular" style={{ fontSize: 12, color: "var(--brix-muted)" }}>{s.time}</span>
+                        </div>
+                      ))}
                     </div>
-
-                    <div>
-                      <h3 className="brix-card__title" style={{ marginBottom: 10 }}>Append-Only Effect Log</h3>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                        {run.effects.map((ef, i) => (
-                          <div key={i} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", width: "100%", fontSize: 12 }}>
-                              <code style={{ fontFamily: "var(--font-code)" }}>{ef.action}</code>
-                              <span className="tabular" style={{ color: "var(--brix-muted)" }}>{ef.ts}</span>
-                            </div>
-                            <span className="brix-prov brix-prov--observed">{ef.outcome}</span>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                      <strong style={{ fontSize: 13.5 }}>Append-Only Effect Log</strong>
+                      {run.effects.map((ef, i) => (
+                        <div key={i} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", width: "100%", fontSize: 12 }}>
+                            <code style={{ fontFamily: "var(--font-code)" }}>{ef.action}</code>
+                            <span className="tabular" style={{ color: "var(--brix-muted)" }}>{ef.ts}</span>
                           </div>
-                        ))}
-                      </div>
+                          <span className="brix-prov brix-prov--observed">{ef.outcome}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </section>
@@ -1065,24 +1045,22 @@ export default function App() {
             </div>
           )}
 
-          {/* ======================== 8. INTEGRATIONS HUB ======================== */}
+          {/* ======================== 8. CONNECTORS ======================== */}
           {page === "integrations" && (
             <div className="brix-grid-3">
               {connectors.map((conn) => (
                 <article key={conn.id} className="brix-card">
                   <div className="brix-card__head">
                     <div>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-muted)" }}>{conn.category}</div>
+                      <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{conn.category}</div>
                       <h2 className="brix-card__title">{conn.name}</h2>
                     </div>
                     <StatusBadge
-                      status={
-                        conn.status === "connected" ? "on-track" : conn.status === "reconnect" ? "at-risk" : "pending"
-                      }
+                      status={conn.status === "connected" ? "on-track" : conn.status === "reconnect" ? "at-risk" : "pending"}
                     />
                   </div>
                   <p className="brix-card__sub">{conn.detail}</p>
-                  <div style={{ fontSize: 12.5, fontFamily: "var(--font-code)", color: "var(--brix-muted)" }}>
+                  <div style={{ fontSize: 12, fontFamily: "var(--font-code)", color: "var(--brix-muted)" }}>
                     Account: {conn.account}
                   </div>
                   <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 8 }}>
@@ -1108,7 +1086,7 @@ export default function App() {
         </main>
       </div>
 
-      {/* Persistent Context-Aware "Talk to Brix AI" Slide-Over Drawer */}
+      {/* Persistent Context-Aware Brix AI Drawer */}
       {aiOpen && (
         <div
           className="brix-drawer-backdrop"
@@ -1122,21 +1100,15 @@ export default function App() {
           <div className="brix-drawer">
             <div className="brix-drawer__head">
               <div>
-                <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--brix-accent)" }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--brix-accent)" }}>
                   ACTIVE CONTEXT · {currentPageTitle.toUpperCase()} · {activeProject.code}
                 </div>
-                <strong style={{ fontSize: 16 }}>Brix AI Operator</strong>
+                <strong style={{ fontSize: 15.5 }}>Brix AI Operator</strong>
               </div>
-              <button
-                type="button"
-                className="brix-btn brix-btn--ghost brix-btn--sm"
-                onClick={() => setAiOpen(false)}
-                aria-label="Close Brix AI drawer"
-              >
-                <X size={16} />
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setAiOpen(false)} aria-label="Close">
+                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />
               </button>
             </div>
-
             <div className="brix-drawer__body">
               {aiMessages.map((m, i) => (
                 <div key={i} className={`brix-msg ${m.role === "ai" ? "brix-msg--ai" : "brix-msg--user"}`}>
@@ -1149,7 +1121,6 @@ export default function App() {
                 </div>
               ))}
             </div>
-
             <form
               className="brix-drawer__foot"
               onSubmit={(e) => {
@@ -1164,7 +1135,7 @@ export default function App() {
                 onChange={(e) => setAiInput(e.target.value)}
               />
               <button type="submit" className="brix-btn brix-btn--primary" aria-label="Send message">
-                <Send size={15} />
+                <HugeiconsIcon icon={SendIcon} size={15} strokeWidth={1.9} />
               </button>
             </form>
           </div>
