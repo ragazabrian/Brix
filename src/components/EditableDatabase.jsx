@@ -152,6 +152,120 @@ export default function EditableDatabase({
     return DEFAULT_COL_WIDTHS;
   });
   const [wrapCells, setWrapCells] = useState(false);
+  const [rowDensity, setRowDensity] = useState("default"); // compact | default | tall
+  const [colsMenuOpen, setColsMenuOpen] = useState(false);
+
+  const BASE_COLUMNS = [
+    { key: "code", label: "Code" },
+    { key: "name", label: "Equipment" },
+    { key: "spec", label: "Specification" },
+    { key: "vendor", label: "OEM Vendor" },
+    { key: "owner", label: "Owner" },
+    { key: "needBy", label: "Need-By" },
+    { key: "floatDays", label: "Float" },
+    { key: "value", label: "Value" },
+    { key: "status", label: "Status" }
+  ];
+
+  const [colOrder, setColOrder] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("brix_col_order_v1") || "null");
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch { }
+    return BASE_COLUMNS.map((c) => c.key);
+  });
+
+  const [hiddenCols, setHiddenCols] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("brix_hidden_cols_v1") || "[]");
+      if (Array.isArray(saved)) return saved;
+    } catch { }
+    return [];
+  });
+
+  const [rowOrder, setRowOrder] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("brix_row_order_v1") || "[]");
+      if (Array.isArray(saved)) return saved;
+    } catch { }
+    return [];
+  });
+
+  const [dragColKey, setDragColKey] = useState(null);
+  const [overColKey, setOverColKey] = useState(null);
+  const [dragRowId, setDragRowId] = useState(null);
+  const [overRowId, setOverRowId] = useState(null);
+
+  const orderedColumns = useMemo(() => {
+    const allMap = new Map();
+    BASE_COLUMNS.forEach((c) => allMap.set(c.key, { ...c, isCustom: false }));
+    customColumns.forEach((c) => allMap.set(c.key, { ...c, isCustom: true }));
+    const result = [];
+    colOrder.forEach((k) => {
+      if (allMap.has(k)) {
+        result.push(allMap.get(k));
+        allMap.delete(k);
+      }
+    });
+    allMap.forEach((c) => result.push(c));
+    return result;
+  }, [colOrder, customColumns]);
+
+  const visibleColumns = useMemo(
+    () => orderedColumns.filter((c) => !hiddenCols.includes(c.key)),
+    [orderedColumns, hiddenCols]
+  );
+
+  function moveColumnTo(fromKey, toKey) {
+    if (!fromKey || !toKey || fromKey === toKey) return;
+    const keys = orderedColumns.map((c) => c.key);
+    const fromIdx = keys.indexOf(fromKey);
+    const toIdx = keys.indexOf(toKey);
+    if (fromIdx === -1 || toIdx === -1) return;
+    const next = [...keys];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    setColOrder(next);
+    try { localStorage.setItem("brix_col_order_v1", JSON.stringify(next)); } catch { }
+    onNotify?.(`Moved column "${orderedColumns[fromIdx]?.label}"`);
+  }
+
+  function toggleColumnVisibility(key) {
+    setHiddenCols((prev) => {
+      const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
+      try { localStorage.setItem("brix_hidden_cols_v1", JSON.stringify(next)); } catch { }
+      return next;
+    });
+  }
+
+  function resetTableLayout() {
+    const defKeys = BASE_COLUMNS.map((c) => c.key);
+    setColOrder(defKeys);
+    setHiddenCols([]);
+    setColWidths(DEFAULT_COL_WIDTHS);
+    setRowOrder([]);
+    try {
+      localStorage.removeItem("brix_col_order_v1");
+      localStorage.removeItem("brix_hidden_cols_v1");
+      localStorage.removeItem("brix_col_widths_v1");
+      localStorage.removeItem("brix_row_order_v1");
+    } catch { }
+    onNotify?.("Reset column order, widths, and row order to defaults");
+  }
+
+  function moveRowTo(fromId, toId) {
+    if (!fromId || !toId || fromId === toId) return;
+    const currentIds = sortedVisible.map((r) => r.id);
+    const fromIdx = currentIds.indexOf(fromId);
+    const toIdx = currentIds.indexOf(toId);
+    if (fromIdx === -1 || toIdx === -1) return;
+    const next = [...currentIds];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    setRowOrder(next);
+    try { localStorage.setItem("brix_row_order_v1", JSON.stringify(next)); } catch { }
+    onNotify?.("Reordered table row position");
+  }
 
   function startColResize(e, key) {
     e.preventDefault();
@@ -232,8 +346,12 @@ export default function EditableDatabase({
     if (sortBy === "float") arr.sort((a, b) => (a.floatDays || 0) - (b.floatDays || 0));
     else if (sortBy === "value") arr.sort((a, b) => (b.valueNum || 0) - (a.valueNum || 0));
     else if (sortBy === "needBy") arr.sort((a, b) => String(a.needBy).localeCompare(String(b.needBy)));
+    else if (rowOrder.length > 0) {
+      const rank = new Map(rowOrder.map((id, idx) => [id, idx]));
+      arr.sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 99999) - (rank.has(b.id) ? rank.get(b.id) : 99999));
+    }
     return arr;
-  }, [visibleItems, sortBy]);
+  }, [visibleItems, sortBy, rowOrder]);
 
   const groupedSections = useMemo(() => {
     if (groupBy === "none") return [{ key: "all", label: null, color: "#296ef1", rows: sortedVisible }];
@@ -495,6 +613,23 @@ export default function EditableDatabase({
             type="button"
             className="brix-btn brix-btn--ghost brix-btn--sm"
             style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
+            onClick={() => setRowDensity((d) => (d === "default" ? "compact" : d === "compact" ? "tall" : "default"))}
+            title="Cycle row height density"
+          >
+            Density: {rowDensity === "compact" ? "Compact" : rowDensity === "tall" ? "Tall" : "Default"}
+          </button>
+          <button
+            type="button"
+            className={`brix-btn brix-btn--sm ${colsMenuOpen ? "brix-btn--primary" : "brix-btn--ghost"}`}
+            style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
+            onClick={() => setColsMenuOpen((v) => !v)}
+          >
+            Columns ({visibleColumns.length}/{orderedColumns.length})
+          </button>
+          <button
+            type="button"
+            className="brix-btn brix-btn--ghost brix-btn--sm"
+            style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
             onClick={() => setWrapCells((v) => !v)}
             title="Toggle Excel-style single-line clip vs wrapped text"
           >
@@ -518,6 +653,51 @@ export default function EditableDatabase({
           </button>
         </div>
       </div>
+
+      {/* Live Column Visibility & Reorder Manager */}
+      {colsMenuOpen && (
+        <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8, borderColor: "var(--brix-accent)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <strong style={{ fontSize: 13 }}>Columns · Drag headers or click arrows to reorder &amp; toggle visibility</strong>
+            <div style={{ display: "flex", gap: 6 }}>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={resetTableLayout}>Reset Layout</button>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setColsMenuOpen(false)}>Done</button>
+            </div>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {orderedColumns.map((col, idx) => (
+              <div key={col.key} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 10px", borderRadius: 12, background: "var(--brix-surface)", border: "1px solid var(--brix-border)" }}>
+                <label style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, cursor: "pointer", color: "var(--brix-ink)" }}>
+                  <input
+                    type="checkbox"
+                    checked={!hiddenCols.includes(col.key)}
+                    onChange={() => toggleColumnVisibility(col.key)}
+                  />
+                  <span>{col.label}</span>
+                </label>
+                <button
+                  type="button"
+                  disabled={idx === 0}
+                  aria-label={`Move ${col.label} left`}
+                  onClick={() => idx > 0 && moveColumnTo(col.key, orderedColumns[idx - 1].key)}
+                  style={{ border: 0, background: "transparent", color: "var(--brix-muted)", cursor: idx === 0 ? "not-allowed" : "pointer", padding: "0 2px" }}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  disabled={idx === orderedColumns.length - 1}
+                  aria-label={`Move ${col.label} right`}
+                  onClick={() => idx < orderedColumns.length - 1 && moveColumnTo(col.key, orderedColumns[idx + 1].key)}
+                  style={{ border: 0, background: "transparent", color: "var(--brix-muted)", cursor: idx === orderedColumns.length - 1 ? "not-allowed" : "pointer", padding: "0 2px" }}
+                >
+                  →
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Live Monday.com Automations Panel */}
       {automationsOpen && (
@@ -634,10 +814,10 @@ export default function EditableDatabase({
       {viewMode === "table" && (
         <>
           <div className="brix-table-wrap brix-sheet-wrap">
-            <table className={`brix-table brix-sheet-table ${wrapCells ? "is-wrapped" : "is-clipped"}`}>
+            <table className={`brix-table brix-sheet-table brix-sheet--${rowDensity} ${wrapCells ? "is-wrapped" : "is-clipped"}`}>
               <thead>
                 <tr>
-                  <th style={{ width: 38 }}>
+                  <th style={{ width: 58 }}>
                     <input
                       type="checkbox"
                       aria-label="Select all visible rows"
@@ -645,30 +825,36 @@ export default function EditableDatabase({
                       onChange={toggleSelectAllVisible}
                     />
                   </th>
-                  {[
-                    { key: "code", label: "Code" },
-                    { key: "name", label: "Equipment" },
-                    { key: "spec", label: "Specification" },
-                    { key: "vendor", label: "OEM Vendor" },
-                    { key: "owner", label: "Owner" },
-                    { key: "needBy", label: "Need-By" },
-                    { key: "floatDays", label: "Float" },
-                    { key: "value", label: "Value" },
-                    { key: "status", label: "Status" }
-                  ].map((col) => (
-                    <th key={col.key} style={{ width: colWidths[col.key] || 130 }}>
-                      <span className="brix-th-label">{col.label}</span>
-                      <span
-                        className="brix-col-resizer"
-                        title="Drag to resize column · Double-click to reset"
-                        onPointerDown={(e) => startColResize(e, col.key)}
-                        onDoubleClick={() => resetColWidth(col.key)}
-                      />
-                    </th>
-                  ))}
-                  {customColumns.map((col) => (
-                    <th key={col.key} style={{ width: colWidths[col.key] || 140 }}>
-                      <span className="brix-th-label">{col.label}</span>
+                  {visibleColumns.map((col) => (
+                    <th
+                      key={col.key}
+                      draggable
+                      onDragStart={(e) => {
+                        setDragColKey(col.key);
+                        e.dataTransfer.effectAllowed = "move";
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragColKey && dragColKey !== col.key) setOverColKey(col.key);
+                      }}
+                      onDragLeave={() => {
+                        if (overColKey === col.key) setOverColKey(null);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragColKey && dragColKey !== col.key) moveColumnTo(dragColKey, col.key);
+                        setDragColKey(null);
+                        setOverColKey(null);
+                      }}
+                      onDragEnd={() => {
+                        setDragColKey(null);
+                        setOverColKey(null);
+                      }}
+                      className={`brix-draggable-th ${overColKey === col.key ? "is-col-drop-target" : ""}`}
+                      style={{ width: colWidths[col.key] || 140 }}
+                      title="Drag column header to reorder · Drag right edge to resize"
+                    >
+                      <span className="brix-th-label">⋮⋮ {col.label}</span>
                       <span
                         className="brix-col-resizer"
                         title="Drag to resize column · Double-click to reset"
@@ -685,7 +871,7 @@ export default function EditableDatabase({
               <tbody>
                 {visibleItems.length === 0 ? (
                   <tr>
-                    <td colSpan={11 + customColumns.length}>
+                    <td colSpan={2 + visibleColumns.length}>
                       <div className="brix-empty-state">
                         <strong>No packages match your active filters.</strong>
                         <span>Reset filters or apply a template to populate rows immediately.</span>
@@ -700,7 +886,7 @@ export default function EditableDatabase({
                     <React.Fragment key={grp.key}>
                       {grp.label && (
                         <tr>
-                          <td colSpan={11 + customColumns.length} style={{ padding: "8px 10px", background: "var(--brix-surface-2)", borderLeft: `4px solid ${grp.color}` }}>
+                          <td colSpan={2 + visibleColumns.length} style={{ padding: "8px 10px", background: "var(--brix-surface-2)", borderLeft: `4px solid ${grp.color}` }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5 }}>
                               <strong style={{ color: grp.color }}>{grp.label}</strong>
                               <span className="tabular" style={{ color: "var(--brix-muted)" }}>
@@ -713,59 +899,92 @@ export default function EditableDatabase({
                       {grp.rows.map((item, rowIdx) => {
                         const stObj = STATUS_OPTIONS.find((s) => s.id === item.status) || STATUS_OPTIONS[2];
                         return (
-                          <tr key={item.id} className={selectedIds.has(item.id) ? "is-selected-row" : ""}>
+                          <tr
+                            key={item.id}
+                            draggable
+                            onDragStart={(e) => {
+                              if (dragColKey) return;
+                              setDragRowId(item.id);
+                              e.dataTransfer.effectAllowed = "move";
+                            }}
+                            onDragOver={(e) => {
+                              if (!dragRowId || dragRowId === item.id) return;
+                              e.preventDefault();
+                              setOverRowId(item.id);
+                            }}
+                            onDrop={(e) => {
+                              if (!dragRowId) return;
+                              e.preventDefault();
+                              moveRowTo(dragRowId, item.id);
+                              setDragRowId(null);
+                              setOverRowId(null);
+                            }}
+                            onDragEnd={() => {
+                              setDragRowId(null);
+                              setOverRowId(null);
+                            }}
+                            className={`${selectedIds.has(item.id) ? "is-selected-row" : ""} ${overRowId === item.id ? "is-row-drop-target" : ""}`}
+                          >
                             <td style={grp.label ? { borderLeft: `3px solid ${grp.color}` } : undefined}>
-                              <input
-                                type="checkbox"
-                                aria-label={`Select ${item.code}`}
-                                checked={selectedIds.has(item.id)}
-                                onChange={() => toggleSelect(item.id)}
-                              />
+                              <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                                <span className="brix-row-drag-handle" title="Drag row to reorder" aria-hidden="true">⋮⋮</span>
+                                <input
+                                  type="checkbox"
+                                  aria-label={`Select ${item.code}`}
+                                  checked={selectedIds.has(item.id)}
+                                  onChange={() => toggleSelect(item.id)}
+                                />
+                              </div>
                             </td>
-                            <td>
-                              <button
-                                type="button"
-                                className="brix-code-peek"
-                                onClick={() => setPeekItemId(item.id)}
-                                title="Open Notion-style record drawer"
-                              >
-                                <strong>{item.code}</strong>
-                                <span style={{ fontSize: 10.5, color: "var(--brix-accent)" }}>Open ↗</span>
-                              </button>
-                            </td>
-                            <td>{renderEditableCell(item, "name", rowIdx, { bold: true })}</td>
-                            <td>{renderEditableCell(item, "spec", rowIdx)}</td>
-                            <td>{renderEditableCell(item, "vendor", rowIdx)}</td>
-                            <td>{renderEditableCell(item, "owner", rowIdx)}</td>
-                            <td>{renderEditableCell(item, "needBy", rowIdx, { type: "date", tabular: true })}</td>
-                            <td>{renderEditableCell(item, "floatDays", rowIdx, { type: "number", tabular: true, bold: true })}</td>
-                            <td>{renderEditableCell(item, "value", rowIdx, { tabular: true })}</td>
-                            <td>
-                              <select
-                                className="brix-monday-pill"
-                                aria-label={`Status for ${item.code}`}
-                                value={item.status}
-                                style={{ color: stObj.color, background: stObj.bg, borderColor: stObj.color }}
-                                onChange={(e) => {
-                                  const nextSt = e.target.value;
-                                  onUpdateItem(item.id, {
-                                    status: nextSt,
-                                    provenance: "user-confirmed",
-                                    sourceNote: `Status set to ${nextSt} by B. Ragaza`
-                                  });
-                                  if (nextSt === "critical" && automations.find((a) => a.id === "auto-2")?.enabled) {
-                                    onNotify?.(`Automation fired: ${item.code} escalated to Critical`);
-                                  }
-                                }}
-                              >
-                                {STATUS_OPTIONS.map((opt) => (
-                                  <option key={opt.id} value={opt.id}>{opt.label}</option>
-                                ))}
-                              </select>
-                            </td>
-                            {customColumns.map((col) => (
-                              <td key={col.key}>{renderEditableCell(item, col.key, rowIdx)}</td>
-                            ))}
+                            {visibleColumns.map((col) => {
+                              if (col.key === "code") {
+                                return (
+                                  <td key={col.key}>
+                                    <button
+                                      type="button"
+                                      className="brix-code-peek"
+                                      onClick={() => setPeekItemId(item.id)}
+                                      title="Open Notion-style record drawer"
+                                    >
+                                      <strong>{item.code}</strong>
+                                      <span style={{ fontSize: 10.5, color: "var(--brix-accent)" }}>Open ↗</span>
+                                    </button>
+                                  </td>
+                                );
+                              }
+                              if (col.key === "name") return <td key={col.key}>{renderEditableCell(item, "name", rowIdx, { bold: true })}</td>;
+                              if (col.key === "needBy") return <td key={col.key}>{renderEditableCell(item, "needBy", rowIdx, { type: "date", tabular: true })}</td>;
+                              if (col.key === "floatDays") return <td key={col.key}>{renderEditableCell(item, "floatDays", rowIdx, { type: "number", tabular: true, bold: true })}</td>;
+                              if (col.key === "value") return <td key={col.key}>{renderEditableCell(item, "value", rowIdx, { tabular: true })}</td>;
+                              if (col.key === "status") {
+                                return (
+                                  <td key={col.key}>
+                                    <select
+                                      className="brix-monday-pill"
+                                      aria-label={`Status for ${item.code}`}
+                                      value={item.status}
+                                      style={{ color: stObj.color, background: stObj.bg, borderColor: stObj.color }}
+                                      onChange={(e) => {
+                                        const nextSt = e.target.value;
+                                        onUpdateItem(item.id, {
+                                          status: nextSt,
+                                          provenance: "user-confirmed",
+                                          sourceNote: `Status set to ${nextSt} by B. Ragaza`
+                                        });
+                                        if (nextSt === "critical" && automations.find((a) => a.id === "auto-2")?.enabled) {
+                                          onNotify?.(`Automation fired: ${item.code} escalated to Critical`);
+                                        }
+                                      }}
+                                    >
+                                      {STATUS_OPTIONS.map((opt) => (
+                                        <option key={opt.id} value={opt.id}>{opt.label}</option>
+                                      ))}
+                                    </select>
+                                  </td>
+                                );
+                              }
+                              return <td key={col.key}>{renderEditableCell(item, col.key, rowIdx)}</td>;
+                            })}
                             <td>
                               <div style={{ display: "flex", gap: 5 }}>
                                 <button

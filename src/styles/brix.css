@@ -7743,3 +7743,52 @@ p {
   border-color: #1d5bd6 !important;
   color: #ffffff !important;
 }
+
+
+/* ==========================================================================
+   Editable Spreadsheet: Drag-Reorder Columns & Rows + Density Modes
+   ========================================================================== */
+.brix-draggable-th {
+  cursor: grab;
+  user-select: none;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.brix-draggable-th:active {
+  cursor: grabbing;
+}
+
+.brix-draggable-th.is-col-drop-target {
+  box-shadow: inset 3px 0 0 #296ef1;
+  background: rgba(41, 110, 241, 0.08);
+}
+
+.brix-row-drag-handle {
+  color: var(--brix-quiet);
+  cursor: grab;
+  font-size: 12px;
+  letter-spacing: -1px;
+  user-select: none;
+}
+
+.brix-row-drag-handle:hover {
+  color: #296ef1;
+}
+
+tr.is-row-drop-target td {
+  box-shadow: inset 0 2px 0 #296ef1;
+  background: rgba(41, 110, 241, 0.05);
+}
+
+.brix-sheet--compact td,
+.brix-sheet--compact th {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+  font-size: 12px;
+}
+
+.brix-sheet--tall td,
+.brix-sheet--tall th {
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+}
