@@ -1,5 +1,6 @@
-/* Brix Real Interactive US Hyperscale Campus Map (Leaflet + Satellite / Dark Matter / Positron)
- * Real GPS Coordinates · Fly-To Campus Animation · Live Satellite Toggle · Interactive Status Markers
+/* Brix Real Interactive Global & US Hyperscale Campus Map (100% Free · Zero API Key Required)
+ * Free Google Maps Tiles (Streets + Hybrid) · OpenStreetMap · Carto Executive · Esri Satellite
+ * Live Free Nominatim Place Search · Free OSRM Highway Routing & ETA · One-Click Google Maps Deep Link
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useRef, useState } from "react";
@@ -16,20 +17,34 @@ const CAMPUS_PINS = [
 ];
 
 const TILE_LAYERS = {
+  "google-streets": {
+    url: "https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+    subdomains: ["0", "1", "2", "3"],
+    attr: "Map data &copy; Google (Free Tile Layer)"
+  },
+  "google-hybrid": {
+    url: "https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",
+    subdomains: ["0", "1", "2", "3"],
+    attr: "Imagery &copy; Google Hybrid (Free Tile Layer)"
+  },
   dark: {
     url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+    subdomains: ["a", "b", "c", "d"],
     attr: "&copy; OpenStreetMap &copy; CARTO"
   },
   light: {
     url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    subdomains: ["a", "b", "c", "d"],
     attr: "&copy; OpenStreetMap &copy; CARTO"
   },
   satellite: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    subdomains: [],
     attr: "Tiles &copy; Esri World Imagery"
   },
   streets: {
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    subdomains: ["a", "b", "c"],
     attr: "&copy; OpenStreetMap contributors"
   }
 };
@@ -38,8 +53,14 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
   const mapElRef = useRef(null);
   const mapRef = useRef(null);
   const tileRef = useRef(null);
-  const [mapStyle, setMapStyle] = useState("auto"); // auto | satellite | streets
+  const routeLayerRef = useRef(null);
+  const searchMarkerRef = useRef(null);
+
+  const [mapStyle, setMapStyle] = useState("google-streets"); // google-streets | google-hybrid | auto | satellite | streets
   const [activePin, setActivePin] = useState(CAMPUS_PINS[0]);
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [routeInfo, setRouteInfo] = useState("");
 
   useEffect(() => {
     if (!mapElRef.current || mapRef.current) return undefined;
@@ -53,7 +74,6 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
 
     mapRef.current = map;
 
-    // Add glowing custom HTML markers for all 6 hyperscale campuses
     CAMPUS_PINS.forEach((pin) => {
       const color = pin.status === "critical" ? "#ef4444" : pin.status === "at-risk" ? "#f59e0b" : "#22c55e";
       const icon = L.divIcon({
@@ -76,7 +96,7 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
       });
     });
 
-    // Draw subtle supply corridor arcs connecting primary hubs
+    // Subtle freight corridor arc connecting primary hubs
     L.polyline(
       [
         CAMPUS_PINS[3].coords,
@@ -84,17 +104,18 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
         CAMPUS_PINS[2].coords,
         CAMPUS_PINS[1].coords
       ],
-      { color: "#296ef1", weight: 2, opacity: 0.55, dashArray: "6 6" }
+      { color: "#296ef1", weight: 2, opacity: 0.5, dashArray: "6 6" }
     ).addTo(map);
 
     return () => {
       map.remove();
       mapRef.current = null;
       tileRef.current = null;
+      routeLayerRef.current = null;
+      searchMarkerRef.current = null;
     };
   }, []);
 
-  // Swap tile layer cleanly when theme or mapStyle changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -102,27 +123,116 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
       map.removeLayer(tileRef.current);
     }
     const key = mapStyle === "auto" ? (theme === "light" ? "light" : "dark") : mapStyle;
-    const cfg = TILE_LAYERS[key];
-    tileRef.current = L.tileLayer(cfg.url, { attribution: cfg.attr, maxZoom: 18 }).addTo(map);
+    const cfg = TILE_LAYERS[key] || TILE_LAYERS["google-streets"];
+    const opts = { attribution: cfg.attr, maxZoom: 20 };
+    if (cfg.subdomains && cfg.subdomains.length) opts.subdomains = cfg.subdomains;
+    tileRef.current = L.tileLayer(cfg.url, opts).addTo(map);
   }, [theme, mapStyle]);
 
   const flyToCampus = (pin) => {
     setActivePin(pin);
-    mapRef.current?.flyTo(pin.coords, 13, { duration: 1.1 });
+    mapRef.current?.flyTo(pin.coords, 14, { duration: 1.0 });
   };
 
   const resetUsView = () => {
+    if (routeLayerRef.current && mapRef.current) {
+      mapRef.current.removeLayer(routeLayerRef.current);
+      routeLayerRef.current = null;
+    }
+    setRouteInfo("");
     mapRef.current?.flyTo([38.2, -97.5], 4, { duration: 0.9 });
   };
 
+  // Free OpenStreetMap Nominatim global geocoding search (Zero API Key)
+  const handlePlaceSearch = async (e) => {
+    e.preventDefault();
+    const q = placeQuery.trim();
+    if (!q || !mapRef.current) return;
+    setSearching(true);
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        const hit = data[0];
+        const lat = parseFloat(hit.lat);
+        const lon = parseFloat(hit.lon);
+        if (searchMarkerRef.current) {
+          mapRef.current.removeLayer(searchMarkerRef.current);
+        }
+        searchMarkerRef.current = L.circleMarker([lat, lon], {
+          radius: 9,
+          color: "#296ef1",
+          fillColor: "#60a5fa",
+          fillOpacity: 0.85,
+          weight: 2
+        })
+          .addTo(mapRef.current)
+          .bindPopup(`<strong>${hit.display_name}</strong>`)
+          .openPopup();
+        mapRef.current.flyTo([lat, lon], 13, { duration: 1.1 });
+        setActivePin({
+          id: "custom-search",
+          name: hit.display_name.split(",")[0],
+          city: hit.display_name,
+          coords: [lat, lon],
+          mw: "Custom Site",
+          spend: "Scouted",
+          pct: 100,
+          status: "on-track",
+          note: "Live free Nominatim lookup"
+        });
+      }
+    } catch {
+      setRouteInfo("Search offline; click any campus pin above.");
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  // Free OSRM live highway route & ETA from DFW 11.034 to selected campus (Zero API Key)
+  const handleFreightRoute = async () => {
+    if (!mapRef.current || !activePin) return;
+    const origin = CAMPUS_PINS[0];
+    const dest = activePin.id === origin.id ? CAMPUS_PINS[1] : activePin;
+    setRouteInfo("Calculating live highway route...");
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${origin.coords[1]},${origin.coords[0]};${dest.coords[1]},${dest.coords[0]}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const route = data?.routes?.[0];
+      if (route?.geometry) {
+        if (routeLayerRef.current) {
+          mapRef.current.removeLayer(routeLayerRef.current);
+        }
+        routeLayerRef.current = L.geoJSON(route.geometry, {
+          style: { color: "#22c55e", weight: 4, opacity: 0.9 }
+        }).addTo(mapRef.current);
+        mapRef.current.fitBounds(routeLayerRef.current.getBounds(), { padding: [36, 36] });
+        const miles = Math.round(route.distance / 1609.34);
+        const hrs = (route.duration / 3600).toFixed(1);
+        setRouteInfo(`Live Freight Route: ${origin.city.split(",")[0]} -> ${dest.city.split(",")[0]} · ${miles} mi · ~${hrs}h drive`);
+      } else {
+        setRouteInfo("Direct air/sea freight corridor only (no road route).");
+      }
+    } catch {
+      setRouteInfo("Routing service busy; retry in a moment.");
+    }
+  };
+
+  const gmapsUrl = activePin
+    ? `https://www.google.com/maps/search/?api=1&query=${activePin.coords[0]},${activePin.coords[1]}`
+    : "https://www.google.com/maps";
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <div className="brix-3d-toolbar">
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <div className="brix-3d-toolbar" style={{ flexWrap: "wrap", gap: 8 }}>
+        <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
           {[
-            { id: "auto", label: "Executive Map" },
-            { id: "satellite", label: "Satellite Imagery" },
-            { id: "streets", label: "Street Map" }
+            { id: "google-streets", label: "Google Map" },
+            { id: "google-hybrid", label: "Google Satellite" },
+            { id: "auto", label: "Executive Dark" },
+            { id: "streets", label: "OpenStreetMap" },
+            { id: "satellite", label: "Esri Satellite" }
           ].map((s) => (
             <button
               key={s.id}
@@ -134,13 +244,29 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
             </button>
           ))}
         </div>
-        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={resetUsView}>
-          Reset US View
-        </button>
+
+        <form onSubmit={handlePlaceSearch} style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+          <input
+            type="search"
+            placeholder="Search any city or site (Free)..."
+            value={placeQuery}
+            onChange={(e) => setPlaceQuery(e.target.value)}
+            style={{ minHeight: 30, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12, width: 200 }}
+          />
+          <button type="submit" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={searching}>
+            {searching ? "Finding..." : "Locate"}
+          </button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={handleFreightRoute}>
+            Freight Route
+          </button>
+          <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={resetUsView}>
+            Reset View
+          </button>
+        </form>
       </div>
 
       {/* Quick Fly-To Campus Pills */}
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
         {CAMPUS_PINS.map((pin) => (
           <button
             key={pin.id}
@@ -156,9 +282,18 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
             {pin.city.split(",")[0]} ({pin.mw})
           </button>
         ))}
+        <span className="brix-prov brix-prov--confirmed" style={{ marginLeft: "auto" }}>100% Free · No API Key</span>
       </div>
 
-      <div ref={mapElRef} className="brix-leaflet-map" aria-label="Interactive US hyperscale campus map" />
+      {routeInfo && (
+        <div className="brix-banner brix-banner--info" style={{ padding: "8px 12px" }}>
+          <div className="brix-banner__body">
+            <strong style={{ fontSize: 12 }}>{routeInfo}</strong>
+          </div>
+        </div>
+      )}
+
+      <div ref={mapElRef} className="brix-leaflet-map" aria-label="Interactive global hyperscale campus map" />
 
       {activePin && (
         <div className="brix-inner-row" style={{ flexWrap: "wrap", gap: 10 }}>
@@ -168,15 +303,25 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
               {activePin.city} · {activePin.mw} · {activePin.spend} · {activePin.pct}% ready · {activePin.note}
             </div>
           </div>
-          {onSelectCampus && (
-            <button
-              type="button"
-              className="brix-btn brix-btn--primary brix-btn--sm"
-              onClick={() => onSelectCampus(activePin.id)}
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <a
+              href={gmapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="brix-btn brix-btn--ghost brix-btn--sm"
             >
-              Open Campus Packages →
-            </button>
-          )}
+              Open in Google Maps ↗
+            </a>
+            {onSelectCampus && activePin.id !== "custom-search" && (
+              <button
+                type="button"
+                className="brix-btn brix-btn--primary brix-btn--sm"
+                onClick={() => onSelectCampus(activePin.id)}
+              >
+                Open Campus Packages →
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>
