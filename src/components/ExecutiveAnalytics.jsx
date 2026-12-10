@@ -331,7 +331,7 @@ export default function ExecutiveAnalytics({ onExportReport, onAskAi }) {
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {FUNNEL_STAGES.map((st) => (
-                <div key={st.stage} style={{ display: "grid", gridTemplateColumns: "136px 1fr 78px", alignItems: "center", gap: 10, fontSize: 12.5 }}>
+                <div key={st.stage} style={{ display: "grid", gridTemplateColumns: "minmax(92px, 136px) minmax(0, 1fr) auto", alignItems: "center", gap: 10, fontSize: 12.5 }}>
                   <span style={{ color: "var(--brix-muted)" }}>{st.stage}</span>
                   <div className="brix-bar-track" style={{ height: 8 }}>
                     <div className="brix-bar-fill" style={{ width: `${st.pct}%`, background: "#296ef1" }} />
