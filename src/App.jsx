@@ -63,6 +63,7 @@ import AgentsWorkspace from "./components/AgentsWorkspace.jsx";
 import AppleSettingsModal from "./components/AppleSettingsModal.jsx";
 import InteractiveInfographics from "./components/InteractiveInfographics.jsx";
 import BrixStudioDocs from "./components/BrixStudioDocs.jsx";
+import BrixCommunicationsHub from "./components/BrixCommunicationsHub.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -96,6 +97,7 @@ const NAV_GROUPS = [
       { id: "home", label: "Overview" },
       { id: "sites", label: "Sites & 3D Twin", badge: "6" },
       { id: "studio-docs", label: "Docs & Vault", badge: "New" },
+      { id: "comms-hub", label: "Messenger & Apps", badge: "Live" },
       { id: "safety-capture", label: "Safety & Capture", badge: "Live" }
     ]
   },
@@ -3047,6 +3049,10 @@ export default function App() {
           {page === "evals" && <AiEvalsView onNotify={notify} />}
           {page === "studio-docs" && (
             <BrixStudioDocs onNotify={notify} onAskAi={handleSendAi} />
+          )}
+
+          {page === "comms-hub" && (
+            <BrixCommunicationsHub onNotify={notify} />
           )}
 
           {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} onNavigate={setPage} />}
