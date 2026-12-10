@@ -60,6 +60,7 @@ import EditableDatabase from "./components/EditableDatabase.jsx";
 import BrixLogin from "./components/BrixLogin.jsx";
 import RealQrCode from "./components/RealQrCode.jsx";
 import AgentsWorkspace from "./components/AgentsWorkspace.jsx";
+import AppleSettingsModal from "./components/AppleSettingsModal.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -3399,200 +3400,24 @@ export default function App() {
         </div>
       )}
 
-      {/* Team, Workspace Settings & Help Drawer (Figma 810:19568 · 09/10/11) */}
+      {/* Apple macOS + Studio Two-Pane System Settings Window */}
       {profileOpen && (
-        <div
-          className="brix-drawer-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Team and Workspace Settings"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setProfileOpen(false);
-          }}
-        >
-          <div className="brix-drawer">
-            <div className="brix-drawer__head">
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <img src="./profile-brian.jpg" alt="Brian Jess Ragaza" className="brix-rail__avatar" style={{ width: 40, height: 40 }} />
-                <div>
-                  <strong style={{ fontSize: 15 }}>Brian Jess Ragaza</strong>
-                  <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>Workspace Owner · Brix OS</div>
-                </div>
-              </div>
-              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setProfileOpen(false)} aria-label="Close">
-                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />
-              </button>
-            </div>
-            <div className="brix-drawer__body">
-              <strong style={{ fontSize: 13 }}>Active Team Members (6 Campuses)</strong>
-              {[
-                { name: "Brian Jess Ragaza", role: "Owner · All Campuses", status: "on-track" },
-                { name: "M. Reyes", role: "Lead Procurement · DFW 11.034", status: "on-track" },
-                { name: "D. Patel", role: "Mechanical Engineer · DFW 11.034", status: "on-track" },
-                { name: "L. Chen", role: "Power Systems Lead · IAD 08.112", status: "on-track" }
-              ].map((m) => (
-                <div key={m.name} className="brix-inner-row" style={{ padding: "10px 12px" }}>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 13 }}>{m.name}</div>
-                    <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{m.role}</div>
-                  </div>
-                  <StatusBadge status={m.status} />
-                </div>
-              ))}
-
-              <strong style={{ fontSize: 13, marginTop: 8 }}>Workspace Preferences</strong>
-              <div className="brix-inner-row">
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>Theme Appearance</div>
-                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>Persisted across reloads ({theme})</div>
-                </div>
-                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={toggleTheme}>
-                  Switch to {theme === "dark" ? "Light" : "Dark"}
-                </button>
-              </div>
-              <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>Human Interface Accessibility (HIG)</div>
-                  <span className="brix-prov brix-prov--confirmed">Live</span>
-                </div>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {[
-                    { id: "default", label: "Type: Default" },
-                    { id: "large", label: "Type: Large" },
-                    { id: "ax", label: "Type: AX" }
-                  ].map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`brix-btn brix-btn--sm ${higPrefs.textScale === opt.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                      onClick={() => setHigPrefs((p) => ({ ...p, textScale: opt.id }))}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className={`brix-btn brix-btn--sm ${higPrefs.highContrast ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                    onClick={() => setHigPrefs((p) => ({ ...p, highContrast: !p.highContrast }))}
-                  >
-                    Contrast: {higPrefs.highContrast ? "High" : "Std"}
-                  </button>
-                  <button
-                    type="button"
-                    className={`brix-btn brix-btn--sm ${higPrefs.reduceMotion ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                    onClick={() => setHigPrefs((p) => ({ ...p, reduceMotion: !p.reduceMotion }))}
-                  >
-                    Motion: {higPrefs.reduceMotion ? "Reduced" : "Spring"}
-                  </button>
-                  <button
-                    type="button"
-                    className={`brix-btn brix-btn--sm ${higPrefs.liquidGlass ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                    onClick={() => setHigPrefs((p) => ({ ...p, liquidGlass: !p.liquidGlass }))}
-                  >
-                    Liquid Glass: {higPrefs.liquidGlass ? "On" : "Off"}
-                  </button>
-                </div>
-              </div>
-              <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>Self-Serve Last-Mile &amp; Workspace Tier</div>
-                  <span className="brix-prov brix-prov--confirmed">{workspacePlan}</span>
-                </div>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {["Starter · $99/mo", "Growth · $199/mo", "Enterprise · $399/mo"].map((tier) => (
-                    <button
-                      key={tier}
-                      type="button"
-                      className={`brix-btn brix-btn--sm ${workspacePlan === tier ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                      onClick={() => {
-                        setWorkspacePlan(tier);
-                        notify(`Switched workspace tier to ${tier}`);
-                      }}
-                    >
-                      {tier}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="brix-inner-row">
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>Workspace Storage</div>
-                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>All approvals, passes, and edits save automatically</div>
-                </div>
-                <button type="button" className="brix-btn brix-btn--danger brix-btn--sm" onClick={resetDemoData}>
-                  Reset demo data
-                </button>
-              </div>
-              <div className="brix-inner-row">
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>Account Session</div>
-                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>Signed in as {authSession?.email || "ragazabrian@gmail.com"}</div>
-                </div>
-                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={handleSignOut}>
-                  Sign out
-                </button>
-              </div>
-              <strong style={{ fontSize: 13, marginTop: 8 }}>Enterprise Security &amp; API Configuration</strong>
-              <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
-                {Object.entries(getSecurityPosture()).map(([k, v]) => (
-                  <div key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, gap: 8 }}>
-                    <span style={{ color: "var(--brix-muted)", textTransform: "capitalize" }}>{k}</span>
-                    <strong style={{ color: "var(--brix-track)" }}>{v}</strong>
-                  </div>
-                ))}
-              </div>
-              <form
-                className="brix-inner-row"
-                style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  try {
-                    if (elevenKeyDraft.trim()) {
-                      localStorage.setItem("brix_elevenlabs_key", elevenKeyDraft.trim());
-                      notify("Saved ElevenLabs Turbo v2.5 key locally (browser-only)");
-                    } else {
-                      localStorage.removeItem("brix_elevenlabs_key");
-                      notify("Cleared key; using free built-in Neural Studio Voice");
-                    }
-                  } catch { }
-                }}
-              >
-                <div style={{ fontWeight: 600, fontSize: 12.5 }}>Optional ElevenLabs API Key (Local Only)</div>
-                <div style={{ display: "flex", gap: 6 }}>
-                  <input
-                    type="password"
-                    placeholder="xi-api-key (optional, free neural voice active by default)"
-                    value={elevenKeyDraft}
-                    onChange={(e) => setElevenKeyDraft(e.target.value)}
-                    style={{ flex: 1, minHeight: 34, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-panel)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
-                  />
-                  <button type="submit" className="brix-btn brix-btn--ghost brix-btn--sm">Save</button>
-                </div>
-              </form>
-
-              <strong style={{ fontSize: 13, marginTop: 8 }}>3-Step Workspace Onboarding</strong>
-              <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
-                <div style={{ display: "flex", gap: 6 }}>
-                  {[1, 2, 3].map((step) => (
-                    <button
-                      key={step}
-                      type="button"
-                      className={`brix-btn brix-btn--sm ${onboardStep === step ? "brix-btn--primary" : "brix-btn--ghost"}`}
-                      onClick={() => setOnboardStep(step)}
-                    >
-                      Step {step}
-                    </button>
-                  ))}
-                </div>
-                <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>
-                  {onboardStep === 1 && "1. Explore Brix AI capabilities: live P&D log tracking, vendor log diffs, bid leveling, and gate scheduling."}
-                  {onboardStep === 2 && "2. Connect your org files & tools (BuildingConnected, Procore, Primavera P6, Outlook) in Connectors."}
-                  {onboardStep === 3 && "3. Delegate your first autonomous run: daily RFP & vendor log watch with human approval gates."}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <AppleSettingsModal
+          onClose={() => setProfileOpen(false)}
+          theme={theme}
+          toggleTheme={toggleTheme}
+          higPrefs={higPrefs}
+          setHigPrefs={setHigPrefs}
+          workspacePlan={workspacePlan}
+          setWorkspacePlan={setWorkspacePlan}
+          resetDemoData={resetDemoData}
+          authSession={authSession}
+          onSignOut={handleSignOut}
+          elevenKeyDraft={elevenKeyDraft}
+          setElevenKeyDraft={setElevenKeyDraft}
+          securityPosture={getSecurityPosture()}
+          onNotify={notify}
+        />
       )}
 
       {/* Create Package / Upload Vendor Log Modal */}
