@@ -61,9 +61,22 @@ export const VOICE_PROFILES = [
   { id: "nova", name: "Nova · Crisp Briefing", rate: 1.03, pitch: 1.05, prefer: ["Zoe", "Siri", "Tessa", "Jenny", "Google UK English Female"] }
 ];
 
+let activeAudioEl = null;
+let activeUtterance = null;
+let cachedVoices = [];
+
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  const loadVoices = () => {
+    const v = window.speechSynthesis.getVoices();
+    if (v && v.length) cachedVoices = v;
+  };
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
 function pickBestNeuralVoice(profile) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices() || [];
+  const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
   if (!voices.length) return null;
   for (const name of profile.prefer) {
     const match = voices.find((v) => v.name.toLowerCase().includes(name.toLowerCase()) && v.lang.startsWith("en"));
@@ -75,13 +88,26 @@ function pickBestNeuralVoice(profile) {
 }
 
 export function stopStudioVoice() {
+  if (activeAudioEl) {
+    try {
+      activeAudioEl.pause();
+      activeAudioEl.currentTime = 0;
+    } catch { }
+    activeAudioEl = null;
+  }
+  activeUtterance = null;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
 }
 
 export async function speakStudioVoice(text, profileId = "rachel", onEnd) {
+  stopStudioVoice();
   const clean = sanitizeText(text, 800);
+  if (!clean) {
+    onEnd?.();
+    return { engine: "Idle" };
+  }
   const profile = VOICE_PROFILES.find((p) => p.id === profileId) || VOICE_PROFILES[0];
 
   // Optional live ElevenLabs API upgrade if user configured their own key locally
@@ -98,25 +124,30 @@ export async function speakStudioVoice(text, profileId = "rachel", onEnd) {
         const blob = await resp.blob();
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
-        audio.onended = () => { URL.revokeObjectURL(url); onEnd?.(); };
+        activeAudioEl = audio;
+        audio.onended = () => { URL.revokeObjectURL(url); activeAudioEl = null; onEnd?.(); };
+        audio.onerror = () => { URL.revokeObjectURL(url); activeAudioEl = null; onEnd?.(); };
         await audio.play();
         return { engine: "ElevenLabs Turbo v2.5" };
       }
     }
   } catch { }
 
-  // Zero-key High-Quality Neural Web Speech Engine (pre-calibrated studio cadence)
+  // Reliable Chrome/Safari Neural Web Speech Engine (with GC guard & resume fix)
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
     const utter = new SpeechSynthesisUtterance(clean);
+    activeUtterance = utter;
     const chosen = pickBestNeuralVoice(profile);
     if (chosen) utter.voice = chosen;
+    utter.lang = "en-US";
     utter.rate = profile.rate;
     utter.pitch = profile.pitch;
-    utter.onend = () => onEnd?.();
-    utter.onerror = () => onEnd?.();
+    utter.onend = () => { activeUtterance = null; onEnd?.(); };
+    utter.onerror = () => { activeUtterance = null; onEnd?.(); };
     window.speechSynthesis.speak(utter);
-    return { engine: chosen ? `Neural Voice (${chosen.name})` : "Studio Voice" };
+    return { engine: chosen ? `Neural (${chosen.name.split(" ")[0]})` : "Studio Voice" };
   }
   onEnd?.();
   return { engine: "Text Only" };

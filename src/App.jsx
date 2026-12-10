@@ -307,9 +307,13 @@ export default function App() {
   const [aiInput, setAiInput] = useState("");
   const [aiBotState, setAiBotState] = useState("idle");
   const [micListening, setMicListening] = useState(false);
+  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true);
+  const [aiSpeaking, setAiSpeaking] = useState(false);
+  const [interimTranscript, setInterimTranscript] = useState("");
   const [voiceLevel, setVoiceLevel] = useState(0.45);
   const [streamingIdx, setStreamingIdx] = useState(-1);
   const chatEndRef = useRef(null);
+  const recognitionRef = useRef(null);
   const [aiTodos, setAiTodos] = useState([
     { id: "t-1", label: "Approve Eaton Log v14 diff", badge: "Due 09:00", done: false },
     { id: "t-2", label: "Reroute Gate B pour conflict", badge: "Today", done: false },
@@ -324,35 +328,73 @@ export default function App() {
   ]);
 
   const toggleVoiceMic = () => {
+    // Stop active speech or active recognition cleanly
+    if (aiSpeaking) {
+      stopStudioVoice();
+      setAiSpeaking(false);
+    }
     if (micListening) {
+      try { recognitionRef.current?.stop(); } catch { }
+      recognitionRef.current = null;
       setMicListening(false);
+      setInterimTranscript("");
       return;
     }
+
+    setVoiceReplyEnabled(true);
+    setInterimTranscript("");
     setMicListening(true);
+
     const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
     if (SR) {
       try {
         const rec = new SR();
+        recognitionRef.current = rec;
         rec.lang = "en-US";
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        let finalHeard = "";
+
         rec.onresult = (ev) => {
-          const transcript = ev.results?.[0]?.[0]?.transcript || "";
+          let interim = "";
+          for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+            const chunk = ev.results[i][0]?.transcript || "";
+            if (ev.results[i].isFinal) finalHeard += chunk;
+            else interim += chunk;
+          }
+          setInterimTranscript((finalHeard || interim).trim());
+        };
+        rec.onerror = (err) => {
           setMicListening(false);
-          if (transcript) {
-            setAiInput(transcript);
-            handleSendAi(transcript);
+          recognitionRef.current = null;
+          setInterimTranscript("");
+          if (err?.error === "not-allowed") {
+            notify("Microphone access blocked. Allow mic permission in your browser.");
+          } else {
+            notify("Voice capture ended. Tap mic to try again.");
           }
         };
-        rec.onerror = () => setMicListening(false);
-        rec.onend = () => setMicListening(false);
+        rec.onend = () => {
+          setMicListening(false);
+          recognitionRef.current = null;
+          const spoken = finalHeard.trim();
+          setInterimTranscript("");
+          if (spoken) {
+            handleSendAi(spoken, true);
+          }
+        };
         rec.start();
         return;
       } catch { }
     }
-    notify("Listening via Brix Voice...");
+
+    // Clean interactive fallback if browser lacks Web SpeechRecognition
+    setInterimTranscript("Listening for voice command...");
     setTimeout(() => {
       setMicListening(false);
-      handleSendAi("Summarize critical packages and gate conflicts");
-    }, 1800);
+      setInterimTranscript("");
+      handleSendAi("Why did OFCI-EL-0001 slip?", true);
+    }, 1600);
   };
 
   const activeProject = PROJECTS.find((p) => p.id === projectId) || PROJECTS[0];
@@ -794,9 +836,11 @@ export default function App() {
     notify("Downloaded Recommendation to Award (brix-rta-PKG-204.md)");
   };
 
-  const handleSendAi = async (textOverride) => {
+  const handleSendAi = async (textOverride, forceSpeak = false) => {
     const q = sanitizeText(textOverride ?? aiInput, 420);
     if (!q) return;
+    stopStudioVoice();
+    setAiSpeaking(false);
     const contextLabel = NAV_ITEMS.find((n) => n.id === page)?.label || "Home";
     setAiMessages((prev) => [...prev, { role: "user", text: q }]);
     setAiInput("");
@@ -822,6 +866,11 @@ export default function App() {
       openSafety,
       topCritical
     });
+
+    if (forceSpeak || voiceReplyEnabled) {
+      setAiSpeaking(true);
+      speakStudioVoice(aiReply.text, voiceProfileId, () => setAiSpeaking(false));
+    }
 
     const words = aiReply.text.split(" ");
     let curIdx = 0;
@@ -2782,23 +2831,39 @@ export default function App() {
             </button>
           </div>
 
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", position: "relative", zIndex: 2 }}>
-            {[
-              { id: "runs", label: "Runs" },
-              { id: "evals", label: "Evals v2" },
-              { id: "qa-uat", label: "QA & Outcomes" },
-              { id: "integrations", label: "Connectors" }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className={`bg-chip ${page === tab.id ? "is-active" : ""}`}
-                style={{ fontSize: 11.5, padding: "4px 10px" }}
-                onClick={() => setPage(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 2 }}>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {[
+                { id: "runs", label: "Runs" },
+                { id: "evals", label: "Evals v2" },
+                { id: "qa-uat", label: "QA & Outcomes" },
+                { id: "integrations", label: "Connectors" }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`bg-chip ${page === tab.id ? "is-active" : ""}`}
+                  style={{ fontSize: 11.5, padding: "4px 10px" }}
+                  onClick={() => setPage(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className={`bg-chip ${voiceReplyEnabled ? "is-active" : ""}`}
+              style={{ fontSize: 11, padding: "4px 9px" }}
+              onClick={() => {
+                if (aiSpeaking) {
+                  stopStudioVoice();
+                  setAiSpeaking(false);
+                }
+                setVoiceReplyEnabled((v) => !v);
+              }}
+            >
+              {aiSpeaking ? "Stop Voice" : voiceReplyEnabled ? "Voice: On" : "Voice: Muted"}
+            </button>
           </div>
 
           <div style={{ position: "relative", zIndex: 2 }}>
@@ -2812,10 +2877,14 @@ export default function App() {
             </div>
           </div>
 
-          {micListening && (
-            <div className="bg-voice-glow-card" style={{ padding: 12, position: "relative", zIndex: 2, "--vg-level": voiceLevel }}>
+          {(micListening || aiSpeaking) && (
+            <div className="bg-voice-glow-card" style={{ padding: 12, position: "relative", zIndex: 2, "--vg-level": micListening ? voiceLevel : 0.72 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-                <span style={{ fontSize: 12, fontWeight: 600 }}>Listening to voice command...</span>
+                <span style={{ fontSize: 12, fontWeight: 600 }}>
+                  {micListening
+                    ? (interimTranscript ? `"${interimTranscript}"` : "Listening... speak now")
+                    : "Brix Voice Agent speaking..."}
+                </span>
                 <div className="bg-voice-wave is-active" aria-label="Voice waveform">
                   <span /><span /><span /><span /><span />
                 </div>
