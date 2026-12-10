@@ -2494,28 +2494,28 @@ a {
    UNIFIED TYPOGRAPHY SCALE (H1-H6 & P1-P6 · STRICT HIERARCHY & CONSISTENCY)
    ============================================================================ */
 :root {
-  /* Apple-Inspired Display Heading Scale H1-H6 */
-  --brix-h1-size: clamp(32px, 3.1vw, 42px);
-  --brix-h1-lh: 1.12;
-  --brix-h1-ls: -0.036em;
+  /* Apple Keynote Display Heading Scale H1-H6 */
+  --brix-h1-size: clamp(40px, 4.2vw, 56px);
+  --brix-h1-lh: 1.06;
+  --brix-h1-ls: -0.04em;
 
-  --brix-h2-size: clamp(24px, 2.1vw, 28px);
-  --brix-h2-lh: 1.18;
-  --brix-h2-ls: -0.03em;
+  --brix-h2-size: clamp(28px, 2.8vw, 36px);
+  --brix-h2-lh: 1.14;
+  --brix-h2-ls: -0.032em;
 
-  --brix-h3-size: 19px;
-  --brix-h3-lh: 1.26;
-  --brix-h3-ls: -0.024em;
+  --brix-h3-size: clamp(21px, 1.8vw, 24px);
+  --brix-h3-lh: 1.22;
+  --brix-h3-ls: -0.026em;
 
-  --brix-h4-size: 16px;
-  --brix-h4-lh: 1.32;
-  --brix-h4-ls: -0.018em;
+  --brix-h4-size: 18px;
+  --brix-h4-lh: 1.28;
+  --brix-h4-ls: -0.02em;
 
-  --brix-h5-size: 14.5px;
-  --brix-h5-lh: 1.36;
-  --brix-h5-ls: -0.012em;
+  --brix-h5-size: 15.5px;
+  --brix-h5-lh: 1.34;
+  --brix-h5-ls: -0.014em;
 
-  --brix-h6-size: 12.5px;
+  --brix-h6-size: 13px;
   --brix-h6-lh: 1.40;
   --brix-h6-ls: 0.02em;
 
@@ -3119,18 +3119,18 @@ select {
 
 .brix-login-h1 {
   margin: 0;
-  font-size: clamp(32px, 3vw, 38px);
-  font-weight: 600;
-  letter-spacing: -0.036em;
-  line-height: 1.12;
+  font-size: clamp(40px, 4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
 }
 
 .brix-login-sub {
-  margin: 4px 0 0;
-  font-size: clamp(28px, 2.6vw, 34px);
+  margin: 6px 0 0;
+  font-size: clamp(32px, 3vw, 42px);
   font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+  letter-spacing: -0.032em;
+  line-height: 1.12;
   color: rgba(244, 244, 246, 0.56);
 }
 
@@ -4624,10 +4624,11 @@ select {
 }
 
 .brix-3d-hud-title strong {
-  font-size: 13.5px;
+  font-size: 18px;
   font-weight: 600;
+  letter-spacing: -0.024em;
   color: var(--brix-ink);
-  line-height: 1.25;
+  line-height: 1.22;
 }
 
 .brix-3d-hud-title span {
@@ -4845,10 +4846,10 @@ select {
 
 .brix-agent-card__title {
   margin: 0;
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: -0.025em;
+  line-height: 1.22;
+  letter-spacing: -0.028em;
 }
 
 .brix-agent-card__foot {
