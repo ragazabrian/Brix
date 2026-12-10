@@ -6388,6 +6388,75 @@ textarea:focus-visible,
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
 }
 
+/* ============================================================================
+   ENLARGED EXECUTIVE CARD PRESENCE (APPLE SHOWCASE SCALE)
+   ============================================================================ */
+.brix-card {
+  padding: 26px 28px;
+  border-radius: 20px;
+  gap: 18px;
+}
+
+.brix-card--3d-bleed {
+  padding: 0 !important;
+  border-radius: 20px;
+}
+
+.brix-agent-card {
+  min-height: 224px;
+  padding: 24px 26px;
+  border-radius: 20px;
+}
+
+.brix-agent-side-card {
+  padding: 18px 20px;
+  border-radius: 18px;
+}
+
+.brix-sites-grid {
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 20px;
+}
+
+.brix-site-card {
+  padding: 18px;
+  border-radius: 18px;
+  gap: 14px;
+}
+
+.brix-site-card__thumb {
+  height: 196px;
+  border-radius: 14px;
+}
+
+.brix-inner-row {
+  padding: 14px 16px;
+  border-radius: 14px;
+}
+
+.brix-builder-widget {
+  padding: 22px;
+  border-radius: 18px;
+  min-height: 164px;
+}
+
+.brix-issue-board {
+  grid-template-columns: repeat(5, minmax(265px, 1fr));
+  gap: 16px;
+}
+
+.brix-issue-col {
+  padding: 16px;
+  border-radius: 18px;
+  min-height: 380px;
+}
+
+.brix-issue-card {
+  padding: 16px;
+  border-radius: 14px;
+  gap: 10px;
+}
+
 @container brixmain (max-width: 960px) {
   .brix-agents-layout {
     grid-template-columns: 1fr;
