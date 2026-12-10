@@ -2,69 +2,157 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 
+/* ============================================================================
+   TIER 1 · PRIMITIVE TOKENS (IMMUTABLE RAW SCALES — NEVER USED DIRECTLY IN UI)
+   ============================================================================ */
 :root {
-  --brix-outer: #eceef2;
-  --brix-canvas: #f5f6f8;
-  --brix-panel: #ffffff;
-  --brix-surface-2: #f0f1f5;
-  --brix-ink: #111216;
-  --brix-muted: #5e6068;
-  --brix-quiet: #7a7d87;
-  --brix-border: rgba(17, 18, 22, 0.09);
-  --brix-border-strong: rgba(17, 18, 22, 0.16);
-  --brix-accent: #296ef1;
-  --brix-accent-soft: rgba(41, 110, 241, 0.12);
+  /* Color Primitives · Neutrals */
+  --prim-neutral-0: #ffffff;
+  --prim-neutral-50: #f5f6f8;
+  --prim-neutral-100: #f0f1f5;
+  --prim-neutral-150: #eceef2;
+  --prim-neutral-400: #86868b;
+  --prim-neutral-500: #7a7d87;
+  --prim-neutral-600: #5e6068;
+  --prim-neutral-700: #525560;
+  --prim-neutral-850: #1d1d1f;
+  --prim-neutral-900: #141416;
+  --prim-neutral-950: #0c0c0e;
+  --prim-neutral-980: #111216;
+  --prim-neutral-1000: #000000;
 
-  --brix-critical: #dc2626;
-  --brix-critical-bg: rgba(220, 38, 38, 0.12);
-  --brix-risk: #ea580c;
-  --brix-risk-bg: rgba(234, 88, 12, 0.12);
-  --brix-track: #16a34a;
-  --brix-track-bg: rgba(22, 163, 74, 0.12);
-  --brix-pending: #5e6068;
-  --brix-pending-bg: rgba(94, 96, 104, 0.12);
+  /* Color Primitives · Brand & Status */
+  --prim-blue-500: #296ef1;
+  --prim-red-400: #ff8a8c;
+  --prim-red-600: #dc2626;
+  --prim-yellow-300: #ffe175;
+  --prim-orange-600: #ea580c;
+  --prim-green-300: #86efac;
+  --prim-green-600: #16a34a;
 
-  --brix-rail-bg: #eceef2;
-  --brix-rail-btn-bg: rgba(17, 18, 22, 0.06);
-  --brix-rail-icon: #525560;
-  --brix-rail-icon-active: #111216;
+  /* Spacing Primitives (4px Base Grid) */
+  --prim-space-1: 4px;
+  --prim-space-2: 8px;
+  --prim-space-3: 12px;
+  --prim-space-4: 16px;
+  --prim-space-5: 20px;
+  --prim-space-6: 24px;
 
-  --brix-radius-shell: 18px;
-  --brix-radius-card: 16px;
-  --brix-radius-inner: 10px;
-  --brix-radius-pill: 9999px;
-  --brix-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Radius Primitives */
+  --prim-radius-sm: 8px;
+  --prim-radius-md: 10px;
+  --prim-radius-lg: 16px;
+  --prim-radius-xl: 18px;
+  --prim-radius-full: 9999px;
 
-  --font-ui: "Inter", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Typography & Motion Primitives */
+  --prim-font-sans: "Inter", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --prim-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --prim-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ============================================================================
+     TIER 2 · SEMANTIC TOKENS (LIGHT THEME DEFAULT)
+     ============================================================================ */
+  --sem-bg-app: var(--prim-neutral-150);
+  --sem-bg-canvas: var(--prim-neutral-50);
+  --sem-bg-surface: var(--prim-neutral-0);
+  --sem-bg-surface-subtle: var(--prim-neutral-100);
+  --sem-bg-rail: var(--prim-neutral-150);
+  --sem-bg-rail-btn: rgba(17, 18, 22, 0.06);
+
+  --sem-fg-primary: var(--prim-neutral-980);
+  --sem-fg-secondary: var(--prim-neutral-600);
+  --sem-fg-tertiary: var(--prim-neutral-500);
+  --sem-fg-rail: var(--prim-neutral-700);
+  --sem-fg-rail-active: var(--prim-neutral-980);
+
+  --sem-border-subtle: rgba(17, 18, 22, 0.09);
+  --sem-border-strong: rgba(17, 18, 22, 0.16);
+
+  --sem-accent-primary: var(--prim-blue-500);
+  --sem-accent-soft: rgba(41, 110, 241, 0.12);
+
+  --sem-status-critical: var(--prim-red-600);
+  --sem-status-critical-bg: rgba(220, 38, 38, 0.12);
+  --sem-status-warning: var(--prim-orange-600);
+  --sem-status-warning-bg: rgba(234, 88, 12, 0.12);
+  --sem-status-success: var(--prim-green-600);
+  --sem-status-success-bg: rgba(22, 163, 74, 0.12);
+  --sem-status-neutral: var(--prim-neutral-600);
+  --sem-status-neutral-bg: rgba(94, 96, 104, 0.12);
+
+  --sem-radius-shell: var(--prim-radius-xl);
+  --sem-radius-card: var(--prim-radius-lg);
+  --sem-radius-control: var(--prim-radius-md);
+  --sem-radius-pill: var(--prim-radius-full);
+  --sem-motion-ease: var(--prim-ease-spring);
+
+  /* ============================================================================
+     TIER 3 · COMPONENT TOKENS (ALIASED STRICTLY TO SEMANTICS)
+     ============================================================================ */
+  --brix-outer: var(--sem-bg-app);
+  --brix-canvas: var(--sem-bg-canvas);
+  --brix-panel: var(--sem-bg-surface);
+  --brix-surface-2: var(--sem-bg-surface-subtle);
+  --brix-ink: var(--sem-fg-primary);
+  --brix-muted: var(--sem-fg-secondary);
+  --brix-quiet: var(--sem-fg-tertiary);
+  --brix-border: var(--sem-border-subtle);
+  --brix-border-strong: var(--sem-border-strong);
+  --brix-accent: var(--sem-accent-primary);
+  --brix-accent-soft: var(--sem-accent-soft);
+
+  --brix-critical: var(--sem-status-critical);
+  --brix-critical-bg: var(--sem-status-critical-bg);
+  --brix-risk: var(--sem-status-warning);
+  --brix-risk-bg: var(--sem-status-warning-bg);
+  --brix-track: var(--sem-status-success);
+  --brix-track-bg: var(--sem-status-success-bg);
+  --brix-pending: var(--sem-status-neutral);
+  --brix-pending-bg: var(--sem-status-neutral-bg);
+
+  --brix-rail-bg: var(--sem-bg-rail);
+  --brix-rail-btn-bg: var(--sem-bg-rail-btn);
+  --brix-rail-icon: var(--sem-fg-rail);
+  --brix-rail-icon-active: var(--sem-fg-rail-active);
+
+  --brix-radius-shell: var(--sem-radius-shell);
+  --brix-radius-card: var(--sem-radius-card);
+  --brix-radius-inner: var(--sem-radius-control);
+  --brix-radius-pill: var(--sem-radius-pill);
+  --brix-ease: var(--sem-motion-ease);
+
+  --font-ui: var(--prim-font-sans);
+  --font-code: var(--prim-font-mono);
 }
 
+/* TIER 2 · SEMANTIC OVERRIDES (OBSIDIAN DARK THEME) */
 [data-theme="dark"] {
-  --brix-outer: #000000;
-  --brix-canvas: #0c0c0e;
-  --brix-panel: #141416;
-  --brix-surface-2: #1d1d1f;
-  --brix-ink: #ffffff;
-  --brix-muted: #a1a1a6;
-  --brix-quiet: #86868b;
-  --brix-border: rgba(255, 255, 255, 0.08);
-  --brix-border-strong: rgba(255, 255, 255, 0.16);
-  --brix-accent: #296ef1;
-  --brix-accent-soft: rgba(41, 110, 241, 0.18);
+  --sem-bg-app: var(--prim-neutral-1000);
+  --sem-bg-canvas: var(--prim-neutral-950);
+  --sem-bg-surface: var(--prim-neutral-900);
+  --sem-bg-surface-subtle: var(--prim-neutral-850);
+  --sem-bg-rail: var(--prim-neutral-1000);
+  --sem-bg-rail-btn: var(--prim-neutral-850);
 
-  --brix-critical: #ff8a8c;
-  --brix-critical-bg: rgba(249, 59, 62, 0.16);
-  --brix-risk: #ffe175;
-  --brix-risk-bg: rgba(249, 203, 17, 0.14);
-  --brix-track: #86efac;
-  --brix-track-bg: rgba(22, 163, 74, 0.18);
-  --brix-pending: #a1a1a6;
-  --brix-pending-bg: rgba(255, 255, 255, 0.08);
+  --sem-fg-primary: var(--prim-neutral-0);
+  --sem-fg-secondary: #a1a1a6;
+  --sem-fg-tertiary: var(--prim-neutral-400);
+  --sem-fg-rail: var(--prim-neutral-400);
+  --sem-fg-rail-active: var(--prim-neutral-0);
 
-  --brix-rail-bg: #000000;
-  --brix-rail-btn-bg: #1d1d1f;
-  --brix-rail-icon: #86868b;
-  --brix-rail-icon-active: #ffffff;
+  --sem-border-subtle: rgba(255, 255, 255, 0.08);
+  --sem-border-strong: rgba(255, 255, 255, 0.16);
+  --sem-accent-soft: rgba(41, 110, 241, 0.18);
+
+  --sem-status-critical: var(--prim-red-400);
+  --sem-status-critical-bg: rgba(249, 59, 62, 0.16);
+  --sem-status-warning: var(--prim-yellow-300);
+  --sem-status-warning-bg: rgba(249, 203, 17, 0.14);
+  --sem-status-success: var(--prim-green-300);
+  --sem-status-success-bg: rgba(22, 163, 74, 0.18);
+  --sem-status-neutral: #a1a1a6;
+  --sem-status-neutral-bg: rgba(255, 255, 255, 0.08);
 }
 
 *, *::before, *::after {
