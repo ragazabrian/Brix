@@ -19,48 +19,6 @@ import {
 
 const AGENT_TABS = [
   {
-    id: "supply-chain",
-    label: "Supply Chain Agent",
-    placeholder: "Ask Supply Chain Agent anything...",
-    hero: {
-      kicker: "Critical Path Action",
-      title: "Resolve VoltaGrid v14 +15d MV Switchgear slip on DFW 11.034",
-      actor: "Brian + VoltaGrid OEM Sync",
-      meta: "OFCI-EL-0001 · Hall 2 Energization",
-      prompt: "Analyze VoltaGrid Log v14 +15d busbar delay on OFCI-EL-0001 and propose mitigation."
-    },
-    meeting: {
-      kicker: "Bid Leveling Sync",
-      title: "CryoCore Systems PKG-204 Recommendation to Award",
-      actor: "Brian + Commercial Team",
-      meta: "94/100 score · $210k under budget",
-      prompt: "Summarize PKG-204 bid leveling between CryoCore, VoltaGrid, and Helios."
-    },
-    actionCard: {
-      kicker: "Commercial Review",
-      title: "Redline switchgear warranty & copper escalation clauses",
-      cta: "Inspect Contract Clauses",
-      targetPage: "contract-risk"
-    },
-    docCard: {
-      kicker: "Site Logistics · 10:00 CST",
-      title: "Resolve Gate B crane lift & concrete pour overlap",
-      docTitle: "DFW 11.034 Gate B Schedule",
-      docMeta: "Updated 4m ago · FieldCore Sync",
-      targetPage: "last-mile"
-    },
-    knowledge: [
-      { name: "FieldCore Submittals", color: "#3b82f6", count: "1,420 docs" },
-      { name: "Chronos Schedule", color: "#22c55e", count: "6 campuses" },
-      { name: "ModelSync BIM / BIM", color: "#f97316", count: "Rev 14 live" }
-    ],
-    tasks: [
-      { id: "t1", label: "Approve VoltaGrid v14 schedule mitigation", done: false },
-      { id: "t2", label: "Verify Hall 4 busway crate clearance", done: true },
-      { id: "t3", label: "Sync DFW 11.034 float with P6", done: false }
-    ]
-  },
-  {
     id: "for-you",
     label: "For you",
     placeholder: "Ask Brix AI anything across your 6 campuses...",
@@ -189,7 +147,7 @@ const AGENT_TABS = [
 ];
 
 export default function AgentsWorkspace({ onAskAi, onNavigate, onNotify, onExportRta, pdItems = [] }) {
-  const [activeTabId, setActiveTabId] = useState("supply-chain");
+  const [activeTabId, setActiveTabId] = useState("for-you");
   const [prompt, setPrompt] = useState("");
   const railRef = useRef(null);
   const [taskState, setTaskState] = useState(() => {
