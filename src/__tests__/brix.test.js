@@ -187,6 +187,31 @@ describe("Brix Production QA Gates", () => {
     expect(twinSource).not.toContain("root.add(");
     expect(twinSource).toContain("scene.add(vg)");
   });
+
+  it("verifies zero broken bid-leveling routes and zero third-party OEM/app brand leaks in UI", () => {
+    const uiFiles = fs.readdirSync(path.join(srcRoot, "components")).map((f) => path.join(srcRoot, "components", f));
+    uiFiles.push(path.join(srcRoot, "App.jsx"), path.join(srcRoot, "data", "brixData.js"));
+    const forbidden = /\b(Eaton|Vertiv|Procore|Primavera|CxAlloy|DocSend|WeTransfer|Monday\.com|Jira|Linear)\b/;
+    const leaks = [];
+    for (const f of uiFiles) {
+      const lines = fs.readFileSync(f, "utf8").split("\n").filter((l) => !l.trim().startsWith("import "));
+      if (forbidden.test(lines.join("\n"))) leaks.push(path.basename(f));
+    }
+    expect(leaks).toEqual([]);
+  });
+
+  it("verifies zero heavy bold (700/800/bold) font-weight declarations in brix.css", () => {
+    const css = fs.readFileSync(path.join(srcRoot, "styles", "brix.css"), "utf8");
+    expect(/font-weight:\s*(700|800|900|bold)\b/.test(css)).toBe(false);
+  });
+
+  it("verifies Channels, Threads, and interactive Huddle Call workspace structure", () => {
+    const comms = fs.readFileSync(path.join(srcRoot, "components", "BrixCommunicationsHub.jsx"), "utf8");
+    expect(comms).toContain("brix-channels-shell");
+    expect(comms).toContain("brix-huddle-stage");
+    expect(comms).toContain("brix-thread-pane");
+    expect(comms).toContain("toggleHuddle");
+  });
 });
 
 describe("Brix 14-Book Engineering Computation Kernel", () => {

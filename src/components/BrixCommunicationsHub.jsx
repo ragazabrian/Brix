@@ -11,6 +11,7 @@ import {
   Cancel01Icon,
   Copy01Icon,
   File01Icon,
+  Mic01Icon,
   SendIcon,
   Share01Icon,
   Tick02Icon,
@@ -132,6 +133,74 @@ export default function BrixCommunicationsHub({ onNotify }) {
   const [newChatName, setNewChatName] = useState("");
   const [typingThreadId, setTypingThreadId] = useState("");
   const msgEndRef = useRef(null);
+
+  // Full-Layout Thread Drawer & Live Huddle Call state
+  const [openReplyMsgId, setOpenReplyMsgId] = useState(null);
+  const [replyDraft, setReplyDraft] = useState("");
+  const [huddleActive, setHuddleActive] = useState(false);
+  const [huddleChannelName, setHuddleChannelName] = useState("");
+  const [huddleMuted, setHuddleMuted] = useState(false);
+  const [huddleCam, setHuddleCam] = useState(false);
+  const [huddleScreen, setHuddleScreen] = useState(false);
+  const [huddleSeconds, setHuddleSeconds] = useState(0);
+  const [huddleSpeakerIdx, setHuddleSpeakerIdx] = useState(0);
+  const [huddleBurst, setHuddleBurst] = useState("");
+
+  useEffect(() => {
+    if (!huddleActive) return undefined;
+    const id = setInterval(() => {
+      setHuddleSeconds((s) => s + 1);
+      setHuddleSpeakerIdx((idx) => (idx + 1) % 3);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [huddleActive]);
+
+  const formatHuddleTimer = (secs) => {
+    const m = String(Math.floor(secs / 60)).padStart(2, "0");
+    const s = String(secs % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
+  function toggleHuddle(channelName) {
+    if (huddleActive && huddleChannelName === channelName) {
+      setHuddleActive(false);
+      setHuddleSeconds(0);
+      setHuddleCam(false);
+      setHuddleScreen(false);
+      onNotify?.(`Left Huddle in ${channelName}`);
+    } else {
+      setHuddleActive(true);
+      setHuddleChannelName(channelName);
+      setHuddleSeconds(0);
+      setHuddleMuted(false);
+      onNotify?.(`Joined live Huddle in ${channelName}`);
+    }
+  }
+
+  function sendThreadReply(e) {
+    e.preventDefault();
+    const txt = replyDraft.trim();
+    if (!txt || !openReplyMsgId || !activeThread) return;
+    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === activeThread.id
+          ? {
+              ...t,
+              messages: t.messages.map((m) =>
+                m.id === openReplyMsgId
+                  ? {
+                      ...m,
+                      replies: [...(m.replies || []), { id: `rep-${Date.now()}`, from: "Brian Ragaza", time: now, text: txt }]
+                    }
+                  : m
+              )
+            }
+          : t
+      )
+    );
+    setReplyDraft("");
+  }
 
   // Secure Transfer state (Brix Share + Brix Transfer style)
   const [transfers, setTransfers] = useState(() => saved.transfers || INITIAL_TRANSFERS);
@@ -292,226 +361,433 @@ export default function BrixCommunicationsHub({ onNotify }) {
   const criticalAlerts = alerts.filter((a) => a.sev === "critical" && !a.ack).length;
   const visibleAlerts = alerts.filter((a) => alertFilter === "all" || a.sev === alertFilter);
 
+  const openReplyParent = activeThread?.messages?.find((m) => m.id === openReplyMsgId) || null;
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <section className="brix-card">
-        <div className="brix-card__head" style={{ flexWrap: "wrap", gap: 12 }}>
-          <div>
-            <h2 className="brix-card__title">Brix Comms, Secure Transfer, Alerts &amp; Native Apps</h2>
-            <p className="brix-card__sub">
-              Real-time team Messenger, tracked link &amp; large-file Transfer, live incident Alerts, and installable iOS, Android, Brix Desktop, and Windows apps.
-            </p>
-          </div>
-          <div className="brix-seg">
-            {[
-              { id: "messenger", label: "Messenger" },
-              { id: "transfer", label: `Share & Transfer (${transfers.length})` },
-              { id: "alerts", label: `Alerts (${unreadAlerts})` },
-              { id: "apps", label: "iOS · Android · Mac · Win" }
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={`brix-seg__btn ${tab === t.id ? "is-active" : ""}`}
-                onClick={() => setTab(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+        <div>
+          <h2 className="brix-card__title" style={{ fontSize: 20 }}>Brix Channels, Huddles &amp; Transfers</h2>
+          <p className="brix-card__sub">
+            Full-layout team channels, live audio/video huddles, threaded discussions, tracked file transfers, and incident alerts.
+          </p>
         </div>
+        <div className="brix-seg">
+          {[
+            { id: "messenger", label: "Channels & Huddles" },
+            { id: "transfer", label: `Share & Transfer (${transfers.length})` },
+            { id: "alerts", label: `Alerts (${unreadAlerts})` },
+            { id: "apps", label: "Mobile & Desktop" }
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`brix-seg__btn ${tab === t.id ? "is-active" : ""}`}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-        {/* ===================== 1. META MESSENGER-STYLE CHAT ===================== */}
-        {tab === "messenger" && (
-          <div className="brix-messenger-grid">
-            {/* Left Thread List */}
-            <aside className="brix-messenger-list">
-              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+      {/* ===================== 1. FULL-LAYOUT CHANNELS, THREADS & LIVE HUDDLE CALL ===================== */}
+      {tab === "messenger" && (
+        <div className={`brix-channels-shell ${openReplyParent ? "has-thread-open" : ""}`}>
+          {/* Left Channel & Direct Message Sidebar */}
+          <aside className="brix-channels-sidebar">
+            <div className="brix-channels-sidebar__top">
+              <strong style={{ fontSize: 14 }}>Brix Ops HQ</strong>
+              <button
+                type="button"
+                className="brix-hscroll-btn"
+                style={{ width: 28, height: 28 }}
+                onClick={() => setNewChatOpen((v) => !v)}
+                aria-label="New channel or message"
+                title="New channel or direct message"
+              >
+                <HugeiconsIcon icon={Add01Icon} size={14} />
+              </button>
+            </div>
+
+            <div style={{ padding: "0 10px 8px" }}>
+              <input
+                type="search"
+                placeholder="Jump to channel or DM..."
+                value={chatSearch}
+                onChange={(e) => setChatSearch(e.target.value)}
+                style={{ width: "100%", minHeight: 32, padding: "0 10px", borderRadius: 10, border: "1px solid var(--brix-border)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
+              />
+            </div>
+
+            {newChatOpen && (
+              <form
+                style={{ display: "flex", gap: 6, padding: "0 10px 8px" }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newChatName.trim()) return;
+                  const nt = {
+                    id: `th-${Date.now()}`,
+                    name: newChatName.trim(),
+                    role: "Channel · Active now",
+                    online: true,
+                    unread: 0,
+                    muted: false,
+                    messages: [{ id: `m-${Date.now()}`, from: "Brian Ragaza", mine: true, time: "Now", text: `Created channel #${newChatName.trim().toLowerCase().replace(/\s+/g, "-")}.`, reactions: [] }]
+                  };
+                  setThreads((prev) => [nt, ...prev]);
+                  setActiveThreadId(nt.id);
+                  setNewChatName("");
+                  setNewChatOpen(false);
+                }}
+              >
                 <input
-                  type="search"
-                  placeholder="Search Messenger..."
-                  value={chatSearch}
-                  onChange={(e) => setChatSearch(e.target.value)}
-                  style={{ flex: 1, minHeight: 34, padding: "0 12px", borderRadius: 999, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }}
+                  type="text"
+                  placeholder="channel-name..."
+                  value={newChatName}
+                  onChange={(e) => setNewChatName(e.target.value)}
+                  style={{ flex: 1, minHeight: 30, padding: "0 9px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
                 />
-                <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setNewChatOpen((v) => !v)} aria-label="New chat">
-                  <HugeiconsIcon icon={Add01Icon} size={14} />
-                </button>
-              </div>
+                <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" style={{ minHeight: 30, padding: "0 10px" }}>Add</button>
+              </form>
+            )}
 
-              {newChatOpen && (
-                <form
-                  style={{ display: "flex", gap: 6 }}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!newChatName.trim()) return;
-                    const nt = {
-                      id: `th-${Date.now()}`,
-                      name: newChatName.trim(),
-                      role: "Direct · Online",
-                      online: true,
-                      unread: 0,
-                      muted: false,
-                      messages: [{ id: `m-${Date.now()}`, from: newChatName.trim(), mine: false, time: "Now", text: "Connected on Brix Messenger. Ready for updates.", reactions: [] }]
-                    };
-                    setThreads((prev) => [nt, ...prev]);
-                    setActiveThreadId(nt.id);
-                    setNewChatName("");
-                    setNewChatOpen(false);
-                  }}
-                >
-                  <input
-                    type="text"
-                    placeholder="Person or group name..."
-                    value={newChatName}
-                    onChange={(e) => setNewChatName(e.target.value)}
-                    style={{ flex: 1, minHeight: 32, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
-                  />
-                  <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Start</button>
-                </form>
-              )}
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                {threads
-                  .filter((t) => t.name.toLowerCase().includes(chatSearch.trim().toLowerCase()))
-                  .map((t) => {
-                    const last = t.messages[t.messages.length - 1];
-                    return (
+            <div className="brix-channels-list">
+              <div className="brix-channels-section-label">Channels</div>
+              {threads
+                .filter((t) => t.name.toLowerCase().includes(chatSearch.trim().toLowerCase()))
+                .map((t, idx) => {
+                  const isDm = idx >= 2;
+                  const slug = t.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                  return (
+                    <React.Fragment key={t.id}>
+                      {idx === 2 && <div className="brix-channels-section-label" style={{ marginTop: 12 }}>Direct Messages</div>}
                       <button
-                        key={t.id}
                         type="button"
-                        className={`brix-msgr-thread ${activeThread?.id === t.id ? "is-active" : ""}`}
+                        className={`brix-channel-item ${activeThread?.id === t.id ? "is-active" : ""} ${t.unread > 0 ? "is-unread" : ""}`}
                         onClick={() => {
                           setActiveThreadId(t.id);
+                          setOpenReplyMsgId(null);
                           setThreads((prev) => prev.map((x) => (x.id === t.id ? { ...x, unread: 0 } : x)));
                         }}
                       >
-                        <span className="brix-msgr-av">
-                          {t.name.slice(0, 2).toUpperCase()}
-                          {t.online && <span className="brix-msgr-dot" />}
+                        <span className="brix-channel-item__prefix">
+                          {isDm ? (
+                            <span className={`brix-presence-dot ${t.online ? "is-online" : ""}`} />
+                          ) : (
+                            "#"
+                          )}
                         </span>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                            <strong style={{ fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t.name}</strong>
-                            {t.unread > 0 && <span className="brix-msgr-badge">{t.unread}</span>}
-                          </div>
-                          <div style={{ fontSize: 12, color: "var(--brix-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                            {last?.text}
-                          </div>
-                        </div>
+                        <span className="brix-channel-item__name">{isDm ? t.name : slug}</span>
+                        {t.unread > 0 && <span className="brix-channel-item__badge tabular">{t.unread}</span>}
                       </button>
-                    );
-                  })}
-              </div>
-            </aside>
+                    </React.Fragment>
+                  );
+                })}
+            </div>
 
-            {/* Center Chat Stage */}
-            {activeThread && (
-              <div className="brix-messenger-stage">
-                <div className="brix-msgr-head">
-                  <div>
-                    <strong style={{ fontSize: 15 }}>{activeThread.name}</strong>
-                    <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{activeThread.role}</div>
+            {/* Docked Bottom Live Huddle Mini-Bar */}
+            <div className="brix-huddle-dock">
+              {huddleActive ? (
+                <div className="brix-huddle-dock__live">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+                      <span className="brix-presence-dot is-online" />
+                      <strong>Huddle Live</strong>
+                    </span>
+                    <span className="tabular" style={{ fontSize: 11.5, opacity: 0.85 }}>{formatHuddleTimer(huddleSeconds)}</span>
                   </div>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => onNotify?.(`Started encrypted voice/video huddle with ${activeThread.name}`)}>
-                      <HugeiconsIcon icon={Video01Icon} size={14} /> Huddle
+                  <div style={{ fontSize: 11.5, opacity: 0.8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {huddleChannelName}
+                  </div>
+                  <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
+                    <button type="button" className="brix-huddle-mini-btn" onClick={() => setHuddleMuted((m) => !m)}>
+                      {huddleMuted ? "Unmute" : "Mute"}
                     </button>
-                    <button
-                      type="button"
-                      className="brix-btn brix-btn--ghost brix-btn--sm"
-                      onClick={() => {
-                        setThreads((prev) => prev.map((x) => (x.id === activeThread.id ? { ...x, muted: !x.muted } : x)));
-                        onNotify?.(`${activeThread.muted ? "Unmuted" : "Muted"} ${activeThread.name}`);
-                      }}
-                    >
-                      {activeThread.muted ? "Unmute" : "Mute"}
+                    <button type="button" className="brix-huddle-mini-btn is-leave" onClick={() => toggleHuddle(huddleChannelName)}>
+                      Leave
                     </button>
                   </div>
                 </div>
+              ) : (
+                <button
+                  type="button"
+                  className="brix-huddle-dock__idle"
+                  onClick={() => toggleHuddle(activeThread?.name || "DFW 11.034 Core Team")}
+                >
+                  <HugeiconsIcon icon={Video01Icon} size={15} />
+                  <span>Start Huddle</span>
+                </button>
+              )}
+            </div>
+          </aside>
 
-                <div className="brix-msgr-messages">
-                  <AnimatePresence initial={false}>
-                  {activeThread.messages.map((m) => (
-                    <motion.div
-                      key={m.id}
-                      layout="position"
-                      className={`brix-msgr-bubble-wrap ${m.mine ? "is-mine" : ""}`}
-                      {...CHAT_BUBBLE_MOTION}
-                    >
-                      {!m.mine && <div style={{ fontSize: 11, color: "var(--brix-quiet)", marginBottom: 3 }}>{m.from} · {m.time}</div>}
-                      <div className={`brix-msgr-bubble ${m.mine ? "is-mine" : ""}`}>
-                        <div>{m.text}</div>
-                        <div className="brix-msgr-react-bar">
-                          {["👍", "🔥", "✅", "⚠️"].map((em) => (
-                            <motion.button
-                              key={em}
-                              type="button"
-                              whileHover={{ scale: 1.28, y: -2 }}
-                              whileTap={{ scale: 0.9 }}
-                              transition={BRIX_SPRING.snappy}
-                              onClick={() => addReaction(m.id, em)}
-                              aria-label={`React ${em}`}
-                            >
-                              {em}
-                            </motion.button>
-                          ))}
+          {/* Center Full-Height Channel Message Stream */}
+          {activeThread && (
+            <div className="brix-channels-main">
+              <header className="brix-channels-header">
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <strong style={{ fontSize: 15.5 }}># {activeThread.name}</strong>
+                    <span className="brix-prov">{activeThread.role}</span>
+                  </div>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <button
+                    type="button"
+                    className={`brix-btn brix-btn--sm ${huddleActive ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                    onClick={() => toggleHuddle(activeThread.name)}
+                  >
+                    <HugeiconsIcon icon={Video01Icon} size={14} />
+                    <span>{huddleActive ? `Huddle · ${formatHuddleTimer(huddleSeconds)}` : "Huddle"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--ghost brix-btn--sm"
+                    onClick={() => {
+                      setThreads((prev) => prev.map((x) => (x.id === activeThread.id ? { ...x, muted: !x.muted } : x)));
+                      onNotify?.(`${activeThread.muted ? "Unmuted" : "Muted"} ${activeThread.name}`);
+                    }}
+                  >
+                    {activeThread.muted ? "Unmute" : "Mute"}
+                  </button>
+                </div>
+              </header>
+
+              {/* Live Interactive Huddle Call Stage */}
+              <AnimatePresence>
+              {huddleActive && (
+                <motion.div
+                  key="brix-huddle-stage"
+                  className="brix-huddle-stage"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={BRIX_SPRING.gentle}
+                >
+                  <div className="brix-huddle-stage__head">
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span className="brix-presence-dot is-online" />
+                      <strong style={{ fontSize: 13 }}>Huddle · {huddleChannelName}</strong>
+                      <span className="tabular" style={{ fontSize: 12, opacity: 0.78 }}>{formatHuddleTimer(huddleSeconds)}</span>
+                      {huddleBurst && (
+                        <motion.span initial={{ scale: 0.5, y: 6 }} animate={{ scale: 1.25, y: 0 }} style={{ fontSize: 16 }}>
+                          {huddleBurst}
+                        </motion.span>
+                      )}
+                    </div>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      {["👍", "🔥", "🎉"].map((em) => (
+                        <button
+                          key={em}
+                          type="button"
+                          className="brix-huddle-ctrl"
+                          onClick={() => {
+                            setHuddleBurst(em);
+                            setTimeout(() => setHuddleBurst(""), 1600);
+                          }}
+                          aria-label={`Send ${em} in huddle`}
+                        >
+                          {em}
+                        </button>
+                      ))}
+                      <button type="button" className={`brix-huddle-ctrl ${huddleMuted ? "is-off" : ""}`} onClick={() => setHuddleMuted((m) => !m)}>
+                        <HugeiconsIcon icon={Mic01Icon} size={13} /> {huddleMuted ? "Muted" : "Mic On"}
+                      </button>
+                      <button type="button" className={`brix-huddle-ctrl ${huddleCam ? "is-on" : ""}`} onClick={() => setHuddleCam((c) => !c)}>
+                        <HugeiconsIcon icon={Video01Icon} size={13} /> {huddleCam ? "Cam On" : "Cam Off"}
+                      </button>
+                      <button type="button" className={`brix-huddle-ctrl ${huddleScreen ? "is-on" : ""}`} onClick={() => { setHuddleScreen((s) => !s); onNotify?.(`${!huddleScreen ? "Sharing" : "Stopped sharing"} Brix 3D Twin screen in Huddle`); }}>
+                        {huddleScreen ? "Sharing Screen" : "Share Screen"}
+                      </button>
+                      <button type="button" className="brix-huddle-ctrl is-leave" onClick={() => toggleHuddle(huddleChannelName)}>
+                        Leave
+                      </button>
+                    </div>
+                  </div>
+                  <div className="brix-huddle-participants">
+                    {[
+                      { name: "Brian Ragaza (You)", init: "BR", img: "./profile-brian.jpg", muted: huddleMuted },
+                      { name: "M. Reyes · Procurement", init: "MR", muted: false },
+                      { name: "D. Patel · Mechanical", init: "DP", muted: false }
+                    ].map((p, idx) => (
+                      <div key={p.name} className={`brix-huddle-tile ${huddleSpeakerIdx === idx && !p.muted ? "is-speaking" : ""}`}>
+                        {p.img ? (
+                          <img src={p.img} alt={p.name} className="brix-huddle-tile__av" />
+                        ) : (
+                          <span className="brix-huddle-tile__init">{p.init}</span>
+                        )}
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 12.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</div>
+                          <div style={{ fontSize: 11, opacity: 0.72 }}>
+                            {p.muted ? "Muted" : huddleSpeakerIdx === idx ? "Speaking..." : "Listening"}
+                          </div>
                         </div>
                       </div>
-                      {(m.reactions?.length > 0 || m.seen) && (
-                        <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 3, fontSize: 11, color: "var(--brix-quiet)" }}>
-                          {m.reactions?.map((r) => (
-                            <motion.span
-                              key={r}
-                              initial={{ scale: 0.5, opacity: 0 }}
-                              animate={{ scale: 1, opacity: 1 }}
-                              transition={BRIX_SPRING.snappy}
-                              className="brix-msgr-react-pill"
-                            >
-                              {r}
-                            </motion.span>
-                          ))}
-                          {m.mine && m.seen && <span>Seen · {m.time}</span>}
-                        </div>
-                      )}
-                    </motion.div>
-                  ))}
-                  </AnimatePresence>
-                  <AnimatePresence>
-                  {typingThreadId === activeThread.id && (
-                    <motion.div
-                      key="msgr-typing"
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 4 }}
-                      transition={BRIX_SPRING.snappy}
-                      style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--brix-muted)", fontStyle: "italic" }}
-                    >
-                      <span>Typing</span>
-                      <span className="brix-typing-dots" aria-hidden="true">
-                        <span /><span /><span />
-                      </span>
-                    </motion.div>
-                  )}
-                  </AnimatePresence>
-                  <div ref={msgEndRef} />
-                </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+              </AnimatePresence>
 
-                <form className="brix-msgr-composer" onSubmit={sendMessengerText}>
-                  <input
-                    type="text"
-                    placeholder={`Message ${activeThread.name}...`}
-                    value={msgDraft}
-                    onChange={(e) => setMsgDraft(e.target.value)}
-                  />
-                  <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">
-                    <HugeiconsIcon icon={SendIcon} size={14} /> Send
-                  </button>
-                </form>
+              {/* Full-Width Stacked Channel Messages (Zero Card/Bubble Clutter) */}
+              <div className="brix-channels-stream">
+                <AnimatePresence initial={false}>
+                {activeThread.messages.map((m) => (
+                  <motion.div
+                    key={m.id}
+                    layout="position"
+                    className="brix-channel-msg"
+                    {...CHAT_BUBBLE_MOTION}
+                  >
+                    {m.mine ? (
+                      <img src="./profile-brian.jpg" alt={m.from} className="brix-channel-msg__av" />
+                    ) : (
+                      <span className="brix-channel-msg__av brix-channel-msg__av--init">
+                        {m.from.slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
+                    <div className="brix-channel-msg__body">
+                      <div className="brix-channel-msg__meta">
+                        <strong style={{ fontSize: 13.5 }}>{m.from}</strong>
+                        <span className="tabular" style={{ fontSize: 11.5, color: "var(--brix-quiet)" }}>{m.time}</span>
+                        {m.mine && m.seen && <span style={{ fontSize: 11, color: "var(--brix-accent)" }}>Seen</span>}
+                      </div>
+                      <div className="brix-channel-msg__text">{m.text}</div>
+
+                      <div className="brix-channel-msg__foot">
+                        {m.reactions?.map((r) => (
+                          <button key={r} type="button" className="brix-msgr-react-pill" onClick={() => addReaction(m.id, r)}>
+                            {r} 1
+                          </button>
+                        ))}
+                        {(m.replies?.length || 0) > 0 && (
+                          <button
+                            type="button"
+                            className="brix-thread-link"
+                            onClick={() => setOpenReplyMsgId(m.id)}
+                          >
+                            {m.replies.length} {m.replies.length === 1 ? "reply" : "replies"} →
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Hover Action Toolbar */}
+                    <div className="brix-channel-msg__actions">
+                      {["👍", "🔥", "✅"].map((em) => (
+                        <button key={em} type="button" onClick={() => addReaction(m.id, em)} aria-label={`React ${em}`}>{em}</button>
+                      ))}
+                      <button type="button" onClick={() => setOpenReplyMsgId(m.id)} title="Reply in thread">
+                        Thread
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
+                </AnimatePresence>
+
+                <AnimatePresence>
+                {typingThreadId === activeThread.id && (
+                  <motion.div
+                    key="msgr-typing"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 16px", fontSize: 12, color: "var(--brix-muted)" }}
+                  >
+                    <span>Someone is typing</span>
+                    <span className="brix-typing-dots" aria-hidden="true"><span /><span /><span /></span>
+                  </motion.div>
+                )}
+                </AnimatePresence>
+                <div ref={msgEndRef} />
               </div>
-            )}
-          </div>
-        )}
+
+              {/* Full-Width Docked Channel Composer */}
+              <form className="brix-channels-composer" onSubmit={sendMessengerText}>
+                <input
+                  type="text"
+                  placeholder={`Message #${activeThread.name}...`}
+                  value={msgDraft}
+                  onChange={(e) => setMsgDraft(e.target.value)}
+                />
+                <div className="brix-channels-composer__bar">
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button type="button" className="brix-agents-tool-btn" onClick={() => setMsgDraft((d) => `${d} @M.Reyes `)} title="Mention teammate">@</button>
+                    <button type="button" className="brix-agents-tool-btn" onClick={() => toggleHuddle(activeThread.name)} title="Start Huddle">
+                      <HugeiconsIcon icon={Video01Icon} size={14} />
+                    </button>
+                  </div>
+                  <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">
+                    <HugeiconsIcon icon={SendIcon} size={13} /> Send
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Right Thread Replies Drawer */}
+          <AnimatePresence>
+          {openReplyParent && (
+            <motion.aside
+              key="brix-thread-drawer"
+              className="brix-thread-pane"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={BRIX_SPRING.drawer}
+            >
+              <div className="brix-channels-header">
+                <strong style={{ fontSize: 14 }}>Thread</strong>
+                <button type="button" className="brix-hscroll-btn" style={{ width: 28, height: 28 }} onClick={() => setOpenReplyMsgId(null)} aria-label="Close thread">
+                  <HugeiconsIcon icon={Cancel01Icon} size={14} />
+                </button>
+              </div>
+              <div className="brix-thread-pane__body">
+                <div className="brix-channel-msg" style={{ padding: "8px 0", borderBottom: "1px solid var(--brix-border)" }}>
+                  <span className="brix-channel-msg__av brix-channel-msg__av--init">{openReplyParent.from.slice(0, 2).toUpperCase()}</span>
+                  <div className="brix-channel-msg__body">
+                    <div className="brix-channel-msg__meta">
+                      <strong style={{ fontSize: 13 }}>{openReplyParent.from}</strong>
+                      <span className="tabular" style={{ fontSize: 11, color: "var(--brix-quiet)" }}>{openReplyParent.time}</span>
+                    </div>
+                    <div className="brix-channel-msg__text">{openReplyParent.text}</div>
+                  </div>
+                </div>
+                {(openReplyParent.replies || []).map((rep) => (
+                  <div key={rep.id} className="brix-channel-msg" style={{ padding: "8px 0" }}>
+                    <img src="./profile-brian.jpg" alt={rep.from} className="brix-channel-msg__av" />
+                    <div className="brix-channel-msg__body">
+                      <div className="brix-channel-msg__meta">
+                        <strong style={{ fontSize: 13 }}>{rep.from}</strong>
+                        <span className="tabular" style={{ fontSize: 11, color: "var(--brix-quiet)" }}>{rep.time}</span>
+                      </div>
+                      <div className="brix-channel-msg__text">{rep.text}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <form className="brix-channels-composer" style={{ margin: 10 }} onSubmit={sendThreadReply}>
+                <input
+                  type="text"
+                  placeholder="Reply in thread..."
+                  value={replyDraft}
+                  onChange={(e) => setReplyDraft(e.target.value)}
+                />
+                <div className="brix-channels-composer__bar">
+                  <span style={{ fontSize: 11, color: "var(--brix-quiet)" }}>Also notify channel</span>
+                  <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Reply</button>
+                </div>
+              </form>
+            </motion.aside>
+          )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Remaining Comms Tabs inside clean surface */}
+      {tab !== "messenger" && (
+      <section className="brix-card">
 
         {/* ===================== 2. SECURE SHARE & TRANSFER (DOCSEND + WETRANSFER) ===================== */}
         {tab === "transfer" && (
@@ -716,6 +992,7 @@ export default function BrixCommunicationsHub({ onNotify }) {
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }
