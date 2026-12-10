@@ -6188,6 +6188,78 @@ textarea:focus-visible,
   }
 }
 
+/* ============================================================================
+   MASTER OPERATIONS CALENDAR GRID
+   ============================================================================ */
+.brix-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.brix-cal-dow {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--brix-quiet);
+  padding: 4px 0;
+}
+
+.brix-cal-cell {
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--brix-border);
+  background: var(--brix-surface-2);
+  color: var(--brix-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.brix-cal-cell.is-empty {
+  border-color: transparent;
+  background: transparent;
+  cursor: default;
+}
+
+.brix-cal-cell:hover:not(.is-empty) {
+  border-color: var(--brix-border-strong);
+}
+
+.brix-cal-cell.is-selected {
+  background: var(--brix-accent, #296ef1);
+  border-color: var(--brix-accent, #296ef1);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.brix-cal-dots {
+  display: inline-flex;
+  gap: 4px;
+  height: 5px;
+}
+
+.brix-cal-dots .c-ev {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #22c55e;
+}
+
+.brix-cal-dots .c-hol {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #f59e0b;
+}
+
 @container brixmain (max-width: 960px) {
   .brix-agents-layout {
     grid-template-columns: 1fr;

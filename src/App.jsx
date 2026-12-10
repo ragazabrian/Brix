@@ -66,6 +66,7 @@ import BrixStudioDocs from "./components/BrixStudioDocs.jsx";
 import BrixCommunicationsHub from "./components/BrixCommunicationsHub.jsx";
 import DashboardBuilder from "./components/DashboardBuilder.jsx";
 import IndustryCommandSuite from "./components/IndustryCommandSuite.jsx";
+import WeatherCalendarHub from "./components/WeatherCalendarHub.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -102,6 +103,7 @@ const NAV_GROUPS = [
       { id: "dash-builder", label: "Dashboard Builder", badge: "AI" },
       { id: "studio-docs", label: "Docs & Vault", badge: "New" },
       { id: "comms-hub", label: "Messenger & Apps", badge: "Live" },
+      { id: "weather-cal", label: "Weather & Calendar", badge: "Live" },
       { id: "safety-capture", label: "Safety & Capture", badge: "Live" }
     ]
   },
@@ -3065,6 +3067,10 @@ export default function App() {
 
           {page === "comms-hub" && (
             <BrixCommunicationsHub onNotify={notify} />
+          )}
+
+          {page === "weather-cal" && (
+            <WeatherCalendarHub onNotify={notify} />
           )}
 
           {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} onNavigate={setPage} />}
