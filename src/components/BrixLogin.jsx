@@ -384,14 +384,85 @@ export default function BrixLogin({ theme, onToggleTheme, onSignIn }) {
           )}
         </section>
 
-        {/* Right Photorealistic Studio MacBook Pro Hardware Showcase */}
-        <section className="brix-login-right" aria-label="Brix Agents Workspace Preview">
-          <div className="brix-login-showcase brix-login-showcase--photo">
-            <img
-              src="./login-macbook-studio.jpg"
-              alt="Brix AI Agents workspace on Space Black MacBook Pro"
-              className="brix-login-hw-photo"
-            />
+        {/* Right Real-DOM macOS Studio Window Preview (Zero Blurry AI Raster Text) */}
+        <section className="brix-login-right" aria-label="Brix OS Live Preview">
+          <div className="brix-login-showcase brix-login-showcase--studio">
+            <div className="brix-studio-frame">
+              {/* macOS Window Titlebar */}
+              <div className="brix-studio-frame__bar">
+                <div className="brix-login-dots">
+                  <span className="dot-r" />
+                  <span className="dot-y" />
+                  <span className="dot-g" />
+                </div>
+                <div className="brix-studio-frame__url">app.brix.build · DFW 11.034 Hyperscale Program</div>
+                <span className="brix-studio-frame__live">● Live Sync</span>
+              </div>
+
+              {/* Crisp Real Industry UI Inside Frame */}
+              <div className="brix-studio-frame__body">
+                <div className="brix-studio-kpis">
+                  <div className="brix-studio-kpi">
+                    <span>Active Capacity</span>
+                    <strong className="tabular">1.27 GW</strong>
+                    <small>6 US Campuses</small>
+                  </div>
+                  <div className="brix-studio-kpi">
+                    <span>OFCI Committed</span>
+                    <strong className="tabular">$5.35B</strong>
+                    <small>94.2% On-Schedule</small>
+                  </div>
+                  <div className="brix-studio-kpi">
+                    <span>CxAlloy L1-L5</span>
+                    <strong className="tabular">78.4%</strong>
+                    <small>Hall 3-4 L3 Active</small>
+                  </div>
+                </div>
+
+                <div className="brix-studio-section-label">CRITICAL PATH DECISIONS · TODAY</div>
+
+                <div className="brix-studio-list">
+                  <div className="brix-studio-row brix-studio-row--priority">
+                    <div>
+                      <div className="brix-studio-row__top">
+                        <strong>OFCI-EL-0001 · 4000A MV Switchgear</strong>
+                        <span className="brix-studio-tag brix-studio-tag--crit">+15d Slip</span>
+                      </div>
+                      <p>Eaton Greenwood v14 log detected copper busbar delay impacting DFW 11.034 Hall 2 energization.</p>
+                    </div>
+                  </div>
+
+                  <div className="brix-studio-row">
+                    <div>
+                      <div className="brix-studio-row__top">
+                        <strong>OFCI-LC-0003 · GB200 Liquid Cooling CDU</strong>
+                        <span className="brix-studio-tag brix-studio-tag--ok">92% Ready</span>
+                      </div>
+                      <p>120 kW/rack cold aisle manifold pressure-tested · Ready for L3 Functional Performance Testing.</p>
+                    </div>
+                  </div>
+
+                  <div className="brix-studio-row">
+                    <div>
+                      <div className="brix-studio-row__top">
+                        <strong>PKG-204 · Vertiv Critical Power Award</strong>
+                        <span className="brix-studio-tag brix-studio-tag--blue">$210k Under</span>
+                      </div>
+                      <p>Leveled across 4 OEM bids · 8 weeks faster lead time than alternate · RTA ready for signature.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="brix-studio-footer">
+                  <span>Connected:</span>
+                  <span className="brix-studio-conn">Procore</span>
+                  <span className="brix-studio-conn">Primavera P6</span>
+                  <span className="brix-studio-conn">Autodesk ACC</span>
+                  <span className="brix-studio-conn">CxAlloy</span>
+                  <span className="brix-studio-conn">SAP Ariba</span>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>

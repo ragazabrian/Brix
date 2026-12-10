@@ -19,36 +19,36 @@ const AGENT_TABS = [
     label: "Supply Chain Agent",
     placeholder: "Ask Supply Chain Agent anything...",
     hero: {
-      kicker: "Suggested task",
-      title: "Resolve Eaton Log v14 slip based on DFW 11.034 sync",
+      kicker: "Critical Path Action",
+      title: "Resolve Eaton v14 +15d MV Switchgear slip on DFW 11.034",
       actor: "Brian + Eaton OEM Sync",
-      meta: "OFCI-EL-0001 · +15d impact",
+      meta: "OFCI-EL-0001 · Hall 2 Energization",
       prompt: "Analyze Eaton Log v14 +15d busbar delay on OFCI-EL-0001 and propose mitigation."
     },
     meeting: {
-      kicker: "Recent meeting",
-      title: "Level Vertiv Critical Power PKG-204 bid matrix",
-      actor: "Brian + Procurement Team",
-      meta: "4 participants · 94/100 score",
+      kicker: "Bid Leveling Sync",
+      title: "Vertiv Critical Power PKG-204 Recommendation to Award",
+      actor: "Brian + Commercial Team",
+      meta: "94/100 score · $210k under budget",
       prompt: "Summarize PKG-204 bid leveling between Vertiv, Eaton, and Schneider."
     },
     actionCard: {
-      kicker: "Suggested task",
-      title: "Review switchgear contract and buyout structure",
+      kicker: "Commercial Review",
+      title: "Redline switchgear warranty & copper escalation clauses",
       cta: "Inspect Contract Clauses",
       targetPage: "contract-risk"
     },
     docCard: {
-      kicker: "Recently updated",
-      title: "Help me finalize Gate B crane & concrete guidelines",
-      docTitle: "DFW 11.034 Logistics Playbook",
-      docMeta: "Edited by you · 10:00 CST",
+      kicker: "Site Logistics · 10:00 CST",
+      title: "Resolve Gate B crane lift & concrete pour overlap",
+      docTitle: "DFW 11.034 Gate B Schedule",
+      docMeta: "Updated 4m ago · Procore Sync",
       targetPage: "last-mile"
     },
     knowledge: [
       { name: "Procore Submittals", color: "#3b82f6", count: "1,420 docs" },
       { name: "Primavera P6", color: "#22c55e", count: "6 campuses" },
-      { name: "BIM / IFC Models", color: "#f97316", count: "Rev 14 live" }
+      { name: "Autodesk ACC / BIM", color: "#f97316", count: "Rev 14 live" }
     ],
     tasks: [
       { id: "t1", label: "Approve Eaton v14 schedule mitigation", done: false },
