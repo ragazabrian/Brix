@@ -10595,3 +10595,23 @@ svg.brix-infog-svg,
     padding: 6px 8px !important;
   }
 }
+
+
+/* ==========================================================================
+   Tight Cohesive Rail-to-Subnav Spacing (Zero Dead Gutter)
+   ========================================================================== */
+@media (min-width: 769px) {
+  .brix-shell {
+    grid-template-columns: 52px 232px minmax(0, 1fr) !important;
+    column-gap: 4px !important;
+    padding: 8px 10px 8px 4px !important;
+  }
+
+  .brix-shell.is-subnav-collapsed {
+    grid-template-columns: 52px minmax(0, 1fr) !important;
+  }
+
+  .brix-rail {
+    padding: 8px 0 10px !important;
+  }
+}
