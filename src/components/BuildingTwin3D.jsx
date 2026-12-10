@@ -136,6 +136,7 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
   const [zoom, setZoom] = useState(compact ? 0.92 : 1.08);
 
   const camRef = useRef({ yaw: -0.62, pitch: 0.56, dragging: false, lastX: 0, lastY: 0 });
+  const animStateRef = useRef({ explodeVal: 0, zoomVal: compact ? 0.92 : 1.08 });
   const hitPolysRef = useRef([]);
 
   useEffect(() => {
@@ -167,8 +168,12 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
     const draw = () => {
       tick += 0.025;
       if (autoSpin && !camRef.current.dragging) {
-        camRef.current.yaw += 0.0032;
+        camRef.current.yaw += 0.0042;
       }
+      // Smooth spring-like interpolation for Explode Layers & Zoom
+      const targetExplode = exploded ? 1 : 0;
+      animStateRef.current.explodeVal += (targetExplode - animStateRef.current.explodeVal) * 0.12;
+      animStateRef.current.zoomVal += (zoom - animStateRef.current.zoomVal) * 0.14;
 
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
@@ -182,7 +187,7 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
       const w = rect.width;
       const h = rect.height;
       const isLight = theme === "light";
-      const scale = Math.min(w, h) * 0.175 * zoom;
+      const scale = Math.min(w, h) * 0.175 * animStateRef.current.zoomVal;
       const { yaw, pitch } = camRef.current;
 
       // Clean architectural canvas backdrop
@@ -207,9 +212,21 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
         ctx.stroke();
       }
 
-      // Compute depth-sorted boxes
+      // Live BIM Telemetry Ground Scan Line
+      const scanZ = Math.sin(tick * 0.7) * 2.6;
+      const scA = project(-3.6, -0.01, scanZ, w, h, yaw, pitch, scale);
+      const scB = project(3.6, -0.01, scanZ, w, h, yaw, pitch, scale);
+      ctx.strokeStyle = "rgba(41, 110, 241, 0.35)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(scA.x, scA.y);
+      ctx.lineTo(scB.x, scB.y);
+      ctx.stroke();
+
+      // Compute depth-sorted boxes with smooth exploded float
+      const ex = animStateRef.current.explodeVal;
       const boxes = ZONES.map((z) => {
-        const yOff = z.y + (exploded ? z.level * 0.85 : 0);
+        const yOff = z.y + z.level * 0.9 * ex + (z.level > 0 && ex > 0.05 ? Math.sin(tick * 1.4) * 0.03 * ex : 0);
         const cx = z.x + z.w / 2;
         const cy = yOff + z.h / 2;
         const cz = z.z + z.d / 2;
@@ -267,7 +284,7 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
           ctx.stroke();
         });
 
-        // X-Ray MEP internal busway & cooling conduit lines
+        // X-Ray MEP internal busway & animated coolant flow particles
         if (viewMode === "xray") {
           const m1 = project(x0 + 0.2, y0 + b.h * 0.5, z0 + b.d * 0.5, w, h, yaw, pitch, scale);
           const m2 = project(x1 - 0.2, y0 + b.h * 0.5, z0 + b.d * 0.5, w, h, yaw, pitch, scale);
@@ -277,6 +294,14 @@ export default function BuildingTwin3D({ theme = "dark", compact = false, onInsp
           ctx.moveTo(m1.x, m1.y);
           ctx.lineTo(m2.x, m2.y);
           ctx.stroke();
+
+          const flowT = (tick * 0.65 + (b.x + 3) * 0.2) % 1;
+          const fx = m1.x + (m2.x - m1.x) * flowT;
+          const fy = m1.y + (m2.y - m1.y) * flowT;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fill();
         }
 
         // Top-face status beacon & floating label

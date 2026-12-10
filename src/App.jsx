@@ -807,6 +807,7 @@ export default function App() {
         </header>
 
         <main className="brix-content">
+          <div key={page} className="brix-view-stage">
           {/* ======================== 1. HOME (OBSIDIAN STUDIO COMMAND CENTER) ======================== */}
           {page === "home" && (
             <>
@@ -2474,6 +2475,7 @@ export default function App() {
               ))}
             </div>
           )}
+          </div>
         </main>
       </div>
 

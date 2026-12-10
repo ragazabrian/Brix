@@ -1428,3 +1428,223 @@ a {
     height: 300px;
   }
 }
+
+
+/* ============================================================================
+   KINETIC MOTION SYSTEM (SPRING TRANSITIONS, STAGGERED ENTRANCES & MICRO-POLISH)
+   ============================================================================ */
+@keyframes brixViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes brixCardRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes brixFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes brixDrawerSlide {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes brixModalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes brixToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes brixFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes brixRingDraw {
+  from { stroke-dashoffset: 314; }
+  to { stroke-dashoffset: 78; }
+}
+
+@keyframes brixCriticalPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.28); }
+  50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+}
+
+/* Choreographed Page & Staggered Section Entrances */
+.brix-view-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: brixViewIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brix-view-stage > *:nth-child(1) { animation: brixCardRise 300ms cubic-bezier(0.22, 1, 0.36, 1) 20ms both; }
+.brix-view-stage > *:nth-child(2) { animation: brixCardRise 320ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
+.brix-view-stage > *:nth-child(3) { animation: brixCardRise 340ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both; }
+.brix-view-stage > *:nth-child(4) { animation: brixCardRise 360ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+.brix-view-stage > *:nth-child(5) { animation: brixCardRise 380ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both; }
+
+/* Drawers, Modals & Toast Spring Motion */
+.brix-drawer-backdrop {
+  animation: brixFadeIn 180ms ease-out both;
+}
+
+.brix-drawer {
+  animation: brixDrawerSlide 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brix-drawer-backdrop > .brix-card {
+  animation: brixModalPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brix-toast {
+  animation: brixToastIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tactile Press & Hover Micro-Interactions */
+.brix-btn,
+.brix-rail__btn,
+.brix-subnav__item,
+.brix-stat-tile,
+.brix-pipe-col,
+.brix-seg__btn {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.brix-btn:active,
+.brix-rail__btn:active,
+.brix-subnav__item:active,
+.brix-stat-tile:active,
+.brix-seg__btn:active {
+  transform: scale(0.97);
+}
+
+.brix-stat-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--brix-border-strong);
+}
+
+.brix-stat-tile:hover .brix-stat-tile__icon {
+  transform: scale(1.08);
+  color: var(--brix-accent);
+}
+
+.brix-stat-tile__icon {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
+}
+
+.brix-card {
+  transition: border-color 180ms ease, box-shadow 220ms ease;
+}
+
+.brix-site-card {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+}
+
+.brix-site-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--brix-border-strong);
+}
+
+/* Animated Progress Bars, Pipeline Columns & Weekly Velocity Bars */
+.brix-bar-fill,
+.brix-striped-bar__fill {
+  transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brix-pipe-bar,
+.brix-weekly-bar {
+  transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, transform 180ms ease;
+}
+
+.brix-pipe-col:hover .brix-pipe-bar {
+  transform: scaleY(1.04);
+  transform-origin: bottom;
+}
+
+.brix-weekly-bar:hover {
+  transform: scaleY(1.08);
+  transform-origin: bottom;
+}
+
+/* Live Mascot Float, Readiness Ring Draw & Critical Beacon */
+.brix-hero-mascot {
+  animation: brixFloat 3.6s ease-in-out infinite;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brix-hero-mascot:hover {
+  animation-play-state: paused;
+  transform: scale(1.06);
+}
+
+.brix-ring-wrap circle:nth-child(2) {
+  animation: brixRingDraw 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.brix-status--critical {
+  animation: brixCriticalPulse 2.4s ease-in-out infinite;
+}
+
+/* Smooth Sub-Navigation Collapse */
+.brix-subnav {
+  animation: brixFadeIn 180ms ease-out both;
+}
+
+/* Accessibility: Respect OS Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .brix-view-stage,
+  .brix-view-stage > *,
+  .brix-drawer-backdrop,
+  .brix-drawer,
+  .brix-toast,
+  .brix-hero-mascot,
+  .brix-status--critical,
+  .brix-ring-wrap circle:nth-child(2) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

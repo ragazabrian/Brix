@@ -119,6 +119,7 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
     if (!canvas) return undefined;
     const ctx = canvas.getContext("2d");
     let animId = 0;
+    let pulseTick = 0;
 
     const stepPhysics = () => {
       const nodes = simRef.current.nodes;
@@ -179,6 +180,7 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
     };
 
     const draw = () => {
+      pulseTick += 0.012;
       stepPhysics();
 
       const dpr = window.devicePixelRatio || 1;
@@ -210,16 +212,21 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
       const focusNeighbors = focusId ? adjacency.get(focusId) : null;
       const byId = new Map(simRef.current.nodes.map((n) => [n.id, n]));
 
-      // Draw edges
-      GRAPH_EDGES.forEach(([aid, bid]) => {
+      // Draw edges + live traveling data pulses
+      GRAPH_EDGES.forEach(([aid, bid], eIdx) => {
         if (!visibleIds.has(aid) || !visibleIds.has(bid)) return;
         const a = byId.get(aid);
         const b = byId.get(bid);
         if (!a || !b) return;
         const isLit = focusId && (aid === focusId || bid === focusId);
+        const ax = cx + a.x * zoom;
+        const ay = cy + a.y * zoom;
+        const bx = cx + b.x * zoom;
+        const by = cy + b.y * zoom;
+
         ctx.beginPath();
-        ctx.moveTo(cx + a.x * zoom, cy + a.y * zoom);
-        ctx.lineTo(cx + b.x * zoom, cy + b.y * zoom);
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
         ctx.strokeStyle = isLit
           ? "#296ef1"
           : isLight
@@ -227,6 +234,17 @@ export default function ObsidianGraph({ theme = "dark", onJumpToNode, onAskAi })
             : (focusId ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.14)");
         ctx.lineWidth = isLit ? 2 : 1;
         ctx.stroke();
+
+        // Streaming telemetry packet pulse on lit edges (and subtle background traffic)
+        if (isLit || (!focusId && eIdx % 3 === 0)) {
+          const t = (pulseTick * (isLit ? 1.35 : 0.75) + eIdx * 0.19) % 1;
+          const px = ax + (bx - ax) * t;
+          const py = ay + (by - ay) * t;
+          ctx.beginPath();
+          ctx.arc(px, py, isLit ? 3.2 : 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = isLit ? "#60a5fa" : "rgba(41, 110, 241, 0.55)";
+          ctx.fill();
+        }
       });
 
       // Draw nodes
