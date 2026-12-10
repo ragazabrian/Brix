@@ -6457,6 +6457,78 @@ textarea:focus-visible,
   gap: 10px;
 }
 
+/* ============================================================================
+   UNIFIED CHAT & AGENT UI CONSISTENCY (AI PANEL, AGENTS COMPOSER, MESSENGER)
+   ============================================================================ */
+.brix-ai-panel {
+  background: var(--brix-surface);
+  border-left: 1px solid var(--brix-border);
+}
+
+.brix-agents-composer,
+.brix-msgr-composer,
+.bg-composer {
+  background: var(--brix-surface);
+  border: 1px solid var(--brix-border-strong);
+  border-radius: 16px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.brix-agents-composer:focus-within,
+.brix-msgr-composer:focus-within,
+.bg-composer:focus-within {
+  border-color: var(--brix-accent, #296ef1);
+  box-shadow: 0 0 0 3px rgba(41, 110, 241, 0.2);
+}
+
+.brix-agents-send {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--brix-accent, #296ef1);
+  color: #ffffff;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28), 0 2px 8px rgba(41, 110, 241, 0.3);
+}
+
+.brix-agents-send:hover {
+  filter: brightness(1.08);
+  transform: scale(1.05);
+}
+
+.brix-msgr-bubble,
+.bg-msg {
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  padding: 11px 15px;
+}
+
+.brix-msgr-bubble.is-mine,
+.bg-msg--user {
+  background: var(--brix-accent, #296ef1);
+  color: #ffffff;
+  border: 1px solid transparent;
+}
+
+.brix-msgr-bubble:not(.is-mine),
+.bg-msg--bot {
+  background: var(--brix-surface);
+  color: var(--brix-ink);
+  border: 1px solid var(--brix-border);
+}
+
+.brix-msgr-composer {
+  margin: 10px 12px 12px;
+  padding: 8px 10px;
+  align-items: center;
+}
+
+.brix-msgr-composer input {
+  border: 0;
+  background: transparent;
+  padding: 0 8px;
+}
+
 @container brixmain (max-width: 960px) {
   .brix-agents-layout {
     grid-template-columns: 1fr;
