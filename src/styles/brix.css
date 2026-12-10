@@ -8058,3 +8058,60 @@ tr.is-row-drop-target td {
   height: 5px;
   border-radius: 50%;
 }
+
+
+/* ==========================================================================
+   Overview Horizontal 2-Row Bento Grid (2 Stacked Cards Per Column, Zero V-Scroll)
+   ========================================================================== */
+.brix-agents-hscroll {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-columns: minmax(300px, 340px) !important;
+  gap: 14px !important;
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 8px;
+}
+
+.brix-hcard,
+.brix-hcard--wide {
+  flex: unset !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 18px 20px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+.brix-hcard .brix-agent-card__title {
+  font-size: clamp(16px, 1.35vw, 19px) !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+
+.brix-hcard-list {
+  gap: 6px !important;
+  margin-top: 4px !important;
+  overflow-y: auto;
+}
+
+.brix-hcard-row {
+  padding: 7px 10px !important;
+}
+
+@media (max-width: 900px) {
+  .brix-agents-hscroll {
+    grid-auto-columns: 82vw !important;
+  }
+}
