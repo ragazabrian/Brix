@@ -67,7 +67,16 @@ function StatusBadge({ status }) {
 
 export default function App() {
   const [page, setPage] = useState("home");
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem("brix_theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+        return saved;
+      }
+    } catch (e) { }
+    return "dark";
+  });
   const [projectId, setProjectId] = useState(PROJECTS[0].id);
   const [searchQuery, setSearchQuery] = useState("");
   const [toast, setToast] = useState("");
@@ -109,6 +118,9 @@ export default function App() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("brix_theme", next);
+    } catch (e) { }
   };
 
   const filteredPdItems = useMemo(() => {
