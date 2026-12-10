@@ -49,6 +49,9 @@ import {
   PROJECTS,
   VENDOR_LOG_CHANGES
 } from "./data/brixData.js";
+import BuildingTwin3D from "./components/BuildingTwin3D.jsx";
+import ObsidianGraph from "./components/ObsidianGraph.jsx";
+import ExecutiveAnalytics from "./components/ExecutiveAnalytics.jsx";
 
 const NAV_GROUPS = [
   {
@@ -878,6 +881,29 @@ export default function App() {
                 </button>
               </div>
 
+              {/* Interactive 3D Building Readiness Infographic */}
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h3 className="brix-card__title">DFW 11.034 · 3D Building Readiness Twin</h3>
+                    <p className="brix-card__sub">Interactive 3D volumetric infographic linked to live OFCI packages, MEP X-Ray, and thermal load.</p>
+                  </div>
+                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setPage("sites")}>
+                    Open Full 3D Sites View →
+                  </button>
+                </div>
+                <BuildingTwin3D
+                  theme={theme}
+                  compact
+                  onInspectZone={(code) => {
+                    setSearchQuery(code);
+                    setPdPage(1);
+                    setPage("supply-chain");
+                  }}
+                  onAskAi={handleSendAi}
+                />
+              </section>
+
               {/* Figma 810:19568 Signature Row: Delivery Pipeline + Committed Spend */}
               <div className="brix-grid-2">
                 <section className="brix-card">
@@ -1590,9 +1616,28 @@ export default function App() {
             </div>
           )}
 
-          {/* ======================== 3b. SITES PORTFOLIO & US CAMPUS MAP (FIGMA 810:19568) ======================== */}
+          {/* ======================== 3b. SITES PORTFOLIO & 3D DIGITAL TWIN ======================== */}
           {page === "sites" && (
             <>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">3D Hyperscale Building Digital Twin · DFW 11.034</h2>
+                    <p className="brix-card__sub">Orbit 360°, switch Architectural / MEP X-Ray / Thermal modes, explode roof chiller deck, and click any 3D zone.</p>
+                  </div>
+                  <span className="brix-prov brix-prov--confirmed">Live BIM Telemetry</span>
+                </div>
+                <BuildingTwin3D
+                  theme={theme}
+                  onInspectZone={(code) => {
+                    setSearchQuery(code);
+                    setPdPage(1);
+                    setPage("supply-chain");
+                  }}
+                  onAskAi={handleSendAi}
+                />
+              </section>
+
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
@@ -2145,9 +2190,35 @@ export default function App() {
             </section>
           )}
 
-          {/* ======================== 6. LEAD TIME INDEX & OCP KNOWLEDGE GRAPH ======================== */}
+          {/* ======================== 6. LEAD TIME INDEX & OBSIDIAN KNOWLEDGE GRAPH ======================== */}
           {page === "knowledge" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">Brix Knowledge Graph · Interactive Supply Network</h2>
+                    <p className="brix-card__sub">Live force-directed graph connecting Campuses, OFCI Packages, OEM Vendors, OCP Revisions, and Site Gates.</p>
+                  </div>
+                  <span className="brix-prov brix-prov--observed">20 Nodes · 31 Live Links</span>
+                </div>
+                <ObsidianGraph
+                  theme={theme}
+                  onJumpToNode={(node) => {
+                    if (node.type === "gate") {
+                      setPage("last-mile");
+                    } else if (node.type === "campus") {
+                      setPage("sites");
+                    } else {
+                      const token = node.label.split(" ")[0];
+                      setSearchQuery(token);
+                      setPdPage(1);
+                      setPage("supply-chain");
+                    }
+                  }}
+                  onAskAi={handleSendAi}
+                />
+              </section>
+
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
@@ -2256,6 +2327,18 @@ export default function App() {
           {/* ======================== 8. ANALYTICS ======================== */}
           {page === "analytics" && (
             <>
+              <ExecutiveAnalytics
+                onExportReport={(tf, s) => {
+                  const rows = [
+                    ["Interval", "Actual_OTD_Pct", "Baseline_Plan_Pct", "Variance_Pts"].join(","),
+                    ...s.labels.map((lbl, i) => [lbl, s.actual[i], s.baseline[i], (s.actual[i] - s.baseline[i]).toFixed(1)].join(","))
+                  ];
+                  downloadFile(`brix-analytics-${tf.toLowerCase()}.csv`, rows.join("\n"), "text/csv;charset=utf-8");
+                  notify(`Exported ${tf} telemetry report (brix-analytics-${tf.toLowerCase()}.csv)`);
+                }}
+                onAskAi={handleSendAi}
+              />
+
               <div className="brix-grid-4">
                 {ANALYTICS_WIDGETS.map((w) => (
                   <article key={w.id} className="brix-card">
