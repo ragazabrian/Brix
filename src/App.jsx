@@ -1323,23 +1323,36 @@ export default function App() {
 
                 <section className="brix-card">
                   <div className="brix-card__head">
-                    <h3 className="brix-card__title">Committed</h3>
+                    <div>
+                      <h3 className="brix-card__title">Committed Capital</h3>
+                      <p className="brix-card__sub">Allocation across active hyperscale disciplines</p>
+                    </div>
                     <span className="brix-prov brix-prov--confirmed">Active POs</span>
                   </div>
-                  <div className="brix-kpi-val tabular" style={{ fontSize: 44 }}>$4.48B</div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 4 }}>
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 40 }}>$4.48B</div>
+                    <span className="tabular" style={{ fontSize: 12.5, fontWeight: 600, color: "var(--brix-track)" }}>+6.4% QoQ</span>
+                  </div>
+                  {/* Precision Segmented Allocation Bar */}
+                  <div style={{ display: "flex", height: 10, borderRadius: 999, overflow: "hidden", gap: 3, background: "var(--brix-surface-2)" }} aria-label="Committed capital allocation">
+                    <div style={{ width: "55%", background: "#296ef1", borderRadius: 999 }} />
+                    <div style={{ width: "29%", background: "#06b6d4", borderRadius: 999 }} />
+                    <div style={{ width: "16%", background: "#22c55e", borderRadius: 999 }} />
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 2 }}>
                     {[
-                      { label: "Electrical & Medium Voltage", pct: "88%", color: "#22c55e" },
-                      { label: "Mechanical & OCP Liquid Cooling", pct: "72%", color: "#6366f1" },
-                      { label: "Structural, Generation & Site", pct: "54%", color: "#ec4899" }
+                      { label: "Electrical & Medium Voltage", amt: "$2.46B", pct: "55%", color: "#296ef1" },
+                      { label: "Mechanical & OCP Liquid Cooling", amt: "$1.28B", pct: "29%", color: "#06b6d4" },
+                      { label: "Generation, Structural & Site", amt: "$0.74B", pct: "16%", color: "#22c55e" }
                     ].map((row) => (
-                      <div key={row.label}>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
-                          <span>{row.label}</span>
-                          <span className="tabular" style={{ color: "var(--brix-muted)" }}>{row.pct}</span>
+                      <div key={row.label} className="brix-inner-row" style={{ padding: "8px 12px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <span className="brix-legend-dot" style={{ background: row.color }} />
+                          <span style={{ fontSize: 13 }}>{row.label}</span>
                         </div>
-                        <div className="brix-striped-bar">
-                          <div className="brix-striped-bar__fill" style={{ width: row.pct, backgroundColor: row.color }} />
+                        <div className="tabular" style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 12.5 }}>
+                          <strong>{row.amt}</strong>
+                          <span style={{ color: "var(--brix-muted)", minWidth: 32, textAlign: "right" }}>{row.pct}</span>
                         </div>
                       </div>
                     ))}
@@ -1347,58 +1360,73 @@ export default function App() {
                 </section>
               </div>
 
-              {/* 3-Up Bottom Bento: On-Time Rate + Dot-Matrix Deliveries + Insights Highlight */}
+              {/* 3-Up Executive Telemetry Row: OTD Spline + 7-Day Arrivals + Commissioning Readiness */}
               <div className="brix-grid-3">
                 <section className="brix-card">
                   <div className="brix-card__head">
-                    <h3 className="brix-card__title">On-time rate</h3>
-                    <span className="brix-prov tabular">94%</span>
+                    <div>
+                      <h3 className="brix-card__title">On-Time Rate</h3>
+                      <p className="brix-card__sub">10-week trend vs. 90% SLA</p>
+                    </div>
+                    <span className="brix-prov brix-prov--confirmed tabular">94.4%</span>
                   </div>
-                  <svg viewBox="0 0 240 104" width="100%" height="104" aria-label="On-time rate stepped chart 94%">
-                    {[28, 38, 46, 56, 70, 88, 94, 84, 72, 62].map((val, idx) => (
-                      <rect
-                        key={idx}
-                        x={idx * 24 + 2}
-                        y={104 - val}
-                        width="18"
-                        height={val}
-                        rx="4"
-                        fill={idx === 6 ? "#296ef1" : "rgba(41, 110, 241, 0.22)"}
-                      />
-                    ))}
+                  <svg viewBox="0 0 260 110" width="100%" height="110" aria-label="On-time rate spline area chart 94.4 percent">
+                    <defs>
+                      <linearGradient id="otdHomeGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#296ef1" stopOpacity="0.32" />
+                        <stop offset="100%" stopColor="#296ef1" stopOpacity="0.0" />
+                      </linearGradient>
+                    </defs>
+                    <line x1="0" x2="260" y1="48" y2="48" stroke="var(--brix-border-strong)" strokeDasharray="3 4" />
+                    <text x="4" y="43" fill="var(--brix-muted)" fontSize="9.5">90% SLA</text>
+                    <path d="M0,84 C32,76 58,72 86,62 C114,52 142,46 172,34 C202,22 230,24 252,18 L252,104 L0,104 Z" fill="url(#otdHomeGrad)" />
+                    <path d="M0,84 C32,76 58,72 86,62 C114,52 142,46 172,34 C202,22 230,24 252,18" fill="none" stroke="#296ef1" strokeWidth="2.4" strokeLinecap="round" />
+                    <circle cx="252" cy="18" r="6" fill="#296ef1" opacity="0.22" />
+                    <circle cx="252" cy="18" r="3.5" fill="#296ef1" stroke="#ffffff" strokeWidth="1.6" />
                   </svg>
                 </section>
 
                 <section className="brix-card">
                   <div className="brix-card__head">
-                    <h3 className="brix-card__title">Deliveries</h3>
-                    <span className="brix-prov">Peak: Tue</span>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
-                    <div className="brix-kpi-val tabular" style={{ fontSize: 38 }}>142</div>
-                    <div className="brix-dot-matrix" aria-label="Weekly delivery dot matrix">
-                      {[1, 2, 3, 2, 4, 6, 4, 3, 2, 2, 1].map((lit, colIdx) => (
-                        <div key={colIdx} className="brix-dot-col">
-                          {[0, 1, 2, 3, 4, 5].map((rowIdx) => (
-                            <span key={rowIdx} className={`brix-dot ${rowIdx < lit ? "is-lit" : ""}`} />
-                          ))}
-                        </div>
-                      ))}
+                    <div>
+                      <h3 className="brix-card__title">Site Deliveries</h3>
+                      <p className="brix-card__sub">Heavy-haul arrivals this week</p>
                     </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>vs last week</div>
-                      <strong className="tabular" style={{ color: "var(--brix-track)" }}>+18</strong>
-                    </div>
+                    <span className="brix-prov tabular">Peak: Tue (31)</span>
                   </div>
+                  <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 34 }}>142</div>
+                    <span className="tabular" style={{ fontSize: 12, fontWeight: 600, color: "var(--brix-track)" }}>+18 vs last wk</span>
+                  </div>
+                  <svg viewBox="0 0 245 72" width="100%" height="72" aria-label="7-day site deliveries bar chart">
+                    {[
+                      { d: "M", v: 22 },
+                      { d: "T", v: 31, peak: true },
+                      { d: "W", v: 24 },
+                      { d: "T", v: 27 },
+                      { d: "F", v: 21 },
+                      { d: "S", v: 10 },
+                      { d: "S", v: 7 }
+                    ].map((b, i) => {
+                      const h = Math.round((b.v / 32) * 46);
+                      return (
+                        <g key={i}>
+                          <rect x={i * 35 + 6} y={50 - h} width="22" height={h} rx="5" fill={b.peak ? "#296ef1" : "rgba(41,110,241,0.22)"} />
+                          <text x={i * 35 + 17} y="66" textAnchor="middle" fill={b.peak ? "var(--brix-ink)" : "var(--brix-muted)"} fontSize="10" fontWeight={b.peak ? "700" : "500"}>{b.d}</text>
+                        </g>
+                      );
+                    })}
+                  </svg>
                 </section>
 
                 <section className="brix-insights-card">
-                  <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span className="brix-prov brix-prov--observed">Commissioning Insight</span>
+                    <span className="brix-prov brix-prov--confirmed">L4–L5</span>
                   </div>
                   <div>
                     <div className="brix-insights-card__num tabular">94%</div>
-                    <div style={{ fontSize: 13.5, marginTop: 6, color: "var(--brix-muted)" }}>Phase 1 ready to commission</div>
+                    <div style={{ fontSize: 13, marginTop: 6, color: "var(--brix-muted)" }}>Phase 1 Hall 4 ready to commission</div>
                   </div>
                 </section>
               </div>
@@ -1566,24 +1594,20 @@ export default function App() {
                       <span className="brix-prov brix-prov--confirmed">75% ready</span>
                     </div>
                     <div className="brix-ring-wrap">
-                      <svg width="124" height="124" viewBox="0 0 124 124" aria-label="75 percent OFCI readiness">
-                        <circle cx="62" cy="62" r="50" fill="none" stroke="var(--brix-surface-2)" strokeWidth="10" />
-                        <circle
-                          cx="62"
-                          cy="62"
-                          r="50"
-                          fill="none"
-                          stroke="#3b82f6"
-                          strokeWidth="10"
-                          strokeLinecap="round"
-                          strokeDasharray="314"
-                          strokeDashoffset="78"
-                          transform="rotate(-90 62 62)"
-                        />
-                        <text x="62" y="60" textAnchor="middle" fill="var(--brix-ink)" fontSize="24" fontWeight="700">
-                          75%
+                      <svg width="148" height="148" viewBox="0 0 148 148" aria-label="75.1 percent concentric OFCI readiness">
+                        {/* Outer Ring: Electrical 76% */}
+                        <circle cx="74" cy="74" r="62" fill="none" stroke="var(--brix-surface-2)" strokeWidth="8" />
+                        <circle cx="74" cy="74" r="62" fill="none" stroke="#296ef1" strokeWidth="8" strokeLinecap="round" strokeDasharray="389.5" strokeDashoffset="93.5" transform="rotate(-90 74 74)" />
+                        {/* Middle Ring: Mechanical & Cooling 78% */}
+                        <circle cx="74" cy="74" r="50" fill="none" stroke="var(--brix-surface-2)" strokeWidth="8" />
+                        <circle cx="74" cy="74" r="50" fill="none" stroke="#06b6d4" strokeWidth="8" strokeLinecap="round" strokeDasharray="314.1" strokeDashoffset="69.1" transform="rotate(-90 74 74)" />
+                        {/* Inner Ring: Generation & BMS 73% */}
+                        <circle cx="74" cy="74" r="38" fill="none" stroke="var(--brix-surface-2)" strokeWidth="8" />
+                        <circle cx="74" cy="74" r="38" fill="none" stroke="#22c55e" strokeWidth="8" strokeLinecap="round" strokeDasharray="238.7" strokeDashoffset="64.5" transform="rotate(-90 74 74)" />
+                        <text x="74" y="72" textAnchor="middle" fill="var(--brix-ink)" fontSize="20" fontWeight="700">
+                          75.1%
                         </text>
-                        <text x="62" y="77" textAnchor="middle" fill="var(--brix-muted)" fontSize="11">
+                        <text x="74" y="88" textAnchor="middle" fill="var(--brix-muted)" fontSize="10">
                           on track
                         </text>
                       </svg>
@@ -1616,11 +1640,27 @@ export default function App() {
                       <span className="brix-kpi-val tabular">42 pkgs</span>
                       <span style={{ fontSize: 13, fontWeight: 600, color: "var(--brix-track)" }}>+9 vs last wk</span>
                     </div>
-                    <div className="brix-weekly-bars" aria-label="7-day submittal velocity">
-                      {[42, 65, 50, 96, 58, 72, 34].map((h, i) => (
-                        <div key={i} className={`brix-weekly-bar ${i === 3 ? "is-peak" : ""}`} style={{ height: `${h}%` }} />
-                      ))}
-                    </div>
+                    <svg viewBox="0 0 280 96" width="100%" height="96" aria-label="7-day submittal velocity chart">
+                      <line x1="0" x2="280" y1="22" y2="22" stroke="var(--brix-border)" strokeDasharray="3 4" />
+                      <line x1="0" x2="280" y1="50" y2="50" stroke="var(--brix-border)" strokeDasharray="3 4" />
+                      {[
+                        { d: "Mon", v: 5 },
+                        { d: "Tue", v: 7 },
+                        { d: "Wed", v: 6 },
+                        { d: "Thu", v: 11, peak: true },
+                        { d: "Fri", v: 6 },
+                        { d: "Sat", v: 4 },
+                        { d: "Sun", v: 3 }
+                      ].map((b, i) => {
+                        const h = Math.round((b.v / 12) * 66);
+                        return (
+                          <g key={b.d}>
+                            <rect x={i * 40 + 8} y={74 - h} width="24" height={h} rx="6" fill={b.peak ? "#296ef1" : "rgba(41,110,241,0.22)"} />
+                            <text x={i * 40 + 20} y="90" textAnchor="middle" fill={b.peak ? "var(--brix-ink)" : "var(--brix-muted)"} fontSize="10" fontWeight={b.peak ? "700" : "500"}>{b.d}</text>
+                          </g>
+                        );
+                      })}
+                    </svg>
                   </section>
 
                   <section className="brix-card">
