@@ -115,6 +115,47 @@ const NAV_GROUPS = [
 const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 const PAGE_SIZE = 25;
+const STORAGE_KEY = "brix_workspace_v1";
+
+const INITIAL_SITES = [
+  { id: "dfw-11", name: "Dallas Hyperscale Campus", loc: "Irving, TX · Phase 2 of 3", stage: "Electrical rough-in", pct: 71, deliv: "6 deliveries today", gates: "Gates A, B, C open", pm: "Brian Ragaza", status: "on-track" },
+  { id: "iad-08", name: "Ashburn Critical Core", loc: "Ashburn, VA · Phase 2", stage: "Commissioning", pct: 94, deliv: "3 deliveries today", gates: "Gate A open", pm: "Maya Chen", status: "at-risk" },
+  { id: "cmh-05", name: "Columbus AI Cluster", loc: "New Albany, OH · Hall C", stage: "Structure & envelope", pct: 38, deliv: "4 deliveries today", gates: "Gates 1, 2 open", pm: "Jordan Reyes", status: "critical" },
+  { id: "phx-03", name: "Mesa Edge Facility", loc: "Mesa, AZ · Hall B", stage: "Mechanical fit-out", pct: 86, deliv: "2 deliveries today", gates: "Gate North open", pm: "Ana Silva", status: "on-track" }
+];
+
+const INITIAL_MATERIAL_PASSES = [
+  { id: "MP-2041", direction: "Inbound", item: "4000A Copper Busway (14 Crates)", level: "Hall 4 · Level 2", returnable: "Non-Returnable", otp: "482-910", status: "on-track", stage: "Issued" },
+  { id: "MP-2042", direction: "Outbound", item: "200T Hydraulic Jack-and-Slide Rigging", level: "Yard Laydown · Gate A", returnable: "Returnable", otp: "739-104", status: "at-risk", stage: "Pending Gate Check" },
+  { id: "MP-2043", direction: "Inbound", item: "OCP Liquid Cooling Manifold Spares", level: "Hall C · Level 1", returnable: "Non-Returnable", otp: "615-382", status: "pending", stage: "In Transit" }
+];
+
+const INITIAL_FIELD_MESSAGES = [
+  { id: "fm-1", channel: "#dfw-electrical", author: "M. Reyes", time: "08:42", text: "@Brian Eaton Greenwood confirmed busbar test passed. Ready to move OFCI-EL-0004 crates to Level 2.", seen: "Seen by 4", moveReq: "Move Request #MR-88: Shift 14 Busway crates Gate A -> Hall 4 L2", approved: false },
+  { id: "fm-2", channel: "#gate-logistics", author: "Site Security", time: "09:05", text: "Carrier Barnhart Heavy Haul checked in at Gate A via QR Pass MP-2041 (OTP 482-910 verified).", seen: "Seen by 6", moveReq: null, approved: false },
+  { id: "fm-3", channel: "#submittal-approvals", author: "D. Patel", time: "09:18", text: "@L.Chen Trane Rev C acoustic response uploaded. Awaiting final sign-off before Tuesday.", seen: "Seen by 3", moveReq: null, approved: false }
+];
+
+const INITIAL_CONTRACT_CLAUSES = [
+  { id: "cr-1", pkg: "PKG-204 · Eaton Power Systems", clause: "Clause 11.2 · Warranty Commencement", risk: "critical", issue: "Starts 18 months from factory shipment instead of site energization.", redline: "Amend to 24 months from Substantial Completion / Commissioning.", resolved: false },
+  { id: "cr-2", pkg: "PKG-204 · Mitsubishi Electric", clause: "Exceptions Row 3 · Seismic Zone 4", risk: "at-risk", issue: "Vendor excludes IBC Seismic Design Category D anchorage calculations.", redline: "Require PE-stamped seismic calcs included in base lump sum.", resolved: false },
+  { id: "cr-3", pkg: "OFCI-ME-0002 · Trane Mission Critical", clause: "Clause 7.4 · Copper & Tariff Escalation", risk: "at-risk", issue: "Uncapped material escalation pass-through after 90 days.", redline: "Cap escalation at 3% indexed to LME Copper with 30-day notice.", resolved: false }
+];
+
+const INITIAL_SAFETY_ZONES = [
+  { id: "sz-1", zone: "Hall 4 · 60t Mobile Crane Pad", ppe: "98.8%", bimDelta: "+2.4% ahead", alert: "Proximity warning: unauthorized personnel near crane swing radius", status: "at-risk", ack: false },
+  { id: "sz-2", zone: "Gate B · Structural Steel & Concrete", ppe: "99.4%", bimDelta: "On schedule", alert: null, status: "on-track", ack: true },
+  { id: "sz-3", zone: "Roof Level · Chiller & Cooling Pad", ppe: "97.9%", bimDelta: "-1.1% behind", alert: "Harness tie-off check flagged on West parapet edge", status: "critical", ack: false }
+];
+
+function loadWorkspace() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
 
 function StatusBadge({ status }) {
   const map = {
@@ -149,13 +190,31 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [toast, setToast] = useState("");
 
+  // Hydrate persisted workspace changes
+  const savedWs = useMemo(() => loadWorkspace(), []);
+
   // Live domain state
-  const [pdItems, setPdItems] = useState(INITIAL_PD_ITEMS);
-  const [vendorChanges, setVendorChanges] = useState(VENDOR_LOG_CHANGES);
-  const [deliveries, setDeliveries] = useState(LAST_MILE_DELIVERIES);
-  const [runs, setRuns] = useState(INITIAL_RUNS);
-  const [connectors, setConnectors] = useState(INITIAL_CONNECTORS);
-  const [meetings, setMeetings] = useState(MEETINGS);
+  const [pdItems, setPdItems] = useState(() => {
+    const archived = new Set(savedWs.archivedIds || []);
+    const overrides = savedWs.pdOverrides || {};
+    const base = INITIAL_PD_ITEMS.filter((it) => !archived.has(it.id)).map((it) =>
+      overrides[it.id] ? { ...it, ...overrides[it.id] } : it
+    );
+    return [...(savedWs.customPdItems || []), ...base];
+  });
+  const [customPdItems, setCustomPdItems] = useState(() => savedWs.customPdItems || []);
+  const [archivedIds, setArchivedIds] = useState(() => savedWs.archivedIds || []);
+  const [pdOverrides, setPdOverrides] = useState(() => savedWs.pdOverrides || {});
+
+  const [sitesList, setSitesList] = useState(() => savedWs.sitesList || INITIAL_SITES);
+  const [addSiteOpen, setAddSiteOpen] = useState(false);
+  const [newSite, setNewSite] = useState({ name: "", loc: "", stage: "Site prep & earthwork", pm: "Brian Ragaza" });
+
+  const [vendorChanges, setVendorChanges] = useState(() => savedWs.vendorChanges || VENDOR_LOG_CHANGES);
+  const [deliveries, setDeliveries] = useState(() => savedWs.deliveries || LAST_MILE_DELIVERIES);
+  const [runs, setRuns] = useState(() => savedWs.runs || INITIAL_RUNS);
+  const [connectors, setConnectors] = useState(() => savedWs.connectors || INITIAL_CONNECTORS);
+  const [meetings, setMeetings] = useState(() => savedWs.meetings || MEETINGS);
 
   // Supply Chain filters & pagination (1,000 records)
   const [disciplineFilter, setDisciplineFilter] = useState("All Disciplines");
@@ -184,30 +243,14 @@ export default function App() {
   const [onboardStep, setOnboardStep] = useState(1);
 
   // Material In/Out QR Gate Passes & Field Chat state
-  const [materialPasses, setMaterialPasses] = useState([
-    { id: "MP-2041", direction: "Inbound", item: "4000A Copper Busway (14 Crates)", level: "Hall 4 · Level 2", returnable: "Non-Returnable", otp: "482-910", status: "on-track", stage: "Issued" },
-    { id: "MP-2042", direction: "Outbound", item: "200T Hydraulic Jack-and-Slide Rigging", level: "Yard Laydown · Gate A", returnable: "Returnable", otp: "739-104", status: "at-risk", stage: "Pending Gate Check" },
-    { id: "MP-2043", direction: "Inbound", item: "OCP Liquid Cooling Manifold Spares", level: "Hall C · Level 1", returnable: "Non-Returnable", otp: "615-382", status: "pending", stage: "In Transit" }
-  ]);
+  const [materialPasses, setMaterialPasses] = useState(() => savedWs.materialPasses || INITIAL_MATERIAL_PASSES);
   const [fieldChannel, setFieldChannel] = useState("#dfw-electrical");
   const [fieldDraft, setFieldDraft] = useState("");
-  const [fieldMessages, setFieldMessages] = useState([
-    { id: "fm-1", channel: "#dfw-electrical", author: "M. Reyes", time: "08:42", text: "@Brian Eaton Greenwood confirmed busbar test passed. Ready to move OFCI-EL-0004 crates to Level 2.", seen: "Seen by 4", moveReq: "Move Request #MR-88: Shift 14 Busway crates Gate A -> Hall 4 L2", approved: false },
-    { id: "fm-2", channel: "#gate-logistics", author: "Site Security", time: "09:05", text: "Carrier Barnhart Heavy Haul checked in at Gate A via QR Pass MP-2041 (OTP 482-910 verified).", seen: "Seen by 6", moveReq: null, approved: false },
-    { id: "fm-3", channel: "#submittal-approvals", author: "D. Patel", time: "09:18", text: "@L.Chen Trane Rev C acoustic response uploaded. Awaiting final sign-off before Tuesday.", seen: "Seen by 3", moveReq: null, approved: false }
-  ]);
+  const [fieldMessages, setFieldMessages] = useState(() => savedWs.fieldMessages || INITIAL_FIELD_MESSAGES);
 
   // Top-50 ConTech Modules: Contract Risk, Safety/Reality Capture, Embodied Carbon LCA
-  const [contractClauses, setContractClauses] = useState([
-    { id: "cr-1", pkg: "PKG-204 · Eaton Power Systems", clause: "Clause 11.2 · Warranty Commencement", risk: "critical", issue: "Starts 18 months from factory shipment instead of site energization.", redline: "Amend to 24 months from Substantial Completion / Commissioning.", resolved: false },
-    { id: "cr-2", pkg: "PKG-204 · Mitsubishi Electric", clause: "Exceptions Row 3 · Seismic Zone 4", risk: "at-risk", issue: "Vendor excludes IBC Seismic Design Category D anchorage calculations.", redline: "Require PE-stamped seismic calcs included in base lump sum.", resolved: false },
-    { id: "cr-3", pkg: "OFCI-ME-0002 · Trane Mission Critical", clause: "Clause 7.4 · Copper & Tariff Escalation", risk: "at-risk", issue: "Uncapped material escalation pass-through after 90 days.", redline: "Cap escalation at 3% indexed to LME Copper with 30-day notice.", resolved: false }
-  ]);
-  const [safetyZones, setSafetyZones] = useState([
-    { id: "sz-1", zone: "Hall 4 · 60t Mobile Crane Pad", ppe: "98.8%", bimDelta: "+2.4% ahead", alert: "Proximity warning: unauthorized personnel near crane swing radius", status: "at-risk", ack: false },
-    { id: "sz-2", zone: "Gate B · Structural Steel & Concrete", ppe: "99.4%", bimDelta: "On schedule", alert: null, status: "on-track", ack: true },
-    { id: "sz-3", zone: "Roof Level · Chiller & Cooling Pad", ppe: "97.9%", bimDelta: "-1.1% behind", alert: "Harness tie-off check flagged on West parapet edge", status: "critical", ack: false }
-  ]);
+  const [contractClauses, setContractClauses] = useState(() => savedWs.contractClauses || INITIAL_CONTRACT_CLAUSES);
+  const [safetyZones, setSafetyZones] = useState(() => savedWs.safetyZones || INITIAL_SAFETY_ZONES);
 
   // Brix AI Drawer (BetterGov Chat UI + 3-State Mascot)
   const [aiOpen, setAiOpen] = useState(false);
@@ -224,6 +267,65 @@ export default function App() {
   const activeProject = PROJECTS.find((p) => p.id === projectId) || PROJECTS[0];
 
   useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          customPdItems,
+          archivedIds,
+          pdOverrides,
+          sitesList,
+          vendorChanges,
+          deliveries,
+          runs,
+          connectors,
+          meetings,
+          materialPasses,
+          fieldMessages,
+          contractClauses,
+          safetyZones
+        })
+      );
+    } catch { }
+  }, [
+    customPdItems,
+    archivedIds,
+    pdOverrides,
+    sitesList,
+    vendorChanges,
+    deliveries,
+    runs,
+    connectors,
+    meetings,
+    materialPasses,
+    fieldMessages,
+    contractClauses,
+    safetyZones
+  ]);
+
+  const resetDemoData = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch { }
+    setCustomPdItems([]);
+    setArchivedIds([]);
+    setPdOverrides({});
+    setPdItems(INITIAL_PD_ITEMS);
+    setSitesList(INITIAL_SITES);
+    setVendorChanges(VENDOR_LOG_CHANGES);
+    setDeliveries(LAST_MILE_DELIVERIES);
+    setRuns(INITIAL_RUNS);
+    setConnectors(INITIAL_CONNECTORS);
+    setMeetings(MEETINGS);
+    setMaterialPasses(INITIAL_MATERIAL_PASSES);
+    setFieldMessages(INITIAL_FIELD_MESSAGES);
+    setContractClauses(INITIAL_CONTRACT_CLAUSES);
+    setSafetyZones(INITIAL_SAFETY_ZONES);
+    setProfileOpen(false);
+    notify("Workspace restored to clean default dataset");
+  };
+
+  useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
         setAiOpen(false);
@@ -231,6 +333,7 @@ export default function App() {
         setProfileOpen(false);
         setCreateOpen(false);
         setDeleteTarget(null);
+        setAddSiteOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -284,19 +387,14 @@ export default function App() {
 
   const commitSimulation = () => {
     if (!simItem || simShiftDays === 0) return;
-    setPdItems((prev) =>
-      prev.map((it) =>
-        it.id === simItem.id
-          ? {
-              ...it,
-              floatDays: simulatedFloat,
-              status: simulatedStatus,
-              provenance: "user-confirmed",
-              sourceNote: `Simulation committed (${simShiftDays > 0 ? `+${simShiftDays}` : simShiftDays}d shift) by B. Ragaza`
-            }
-          : it
-      )
-    );
+    const patch = {
+      floatDays: simulatedFloat,
+      status: simulatedStatus,
+      provenance: "user-confirmed",
+      sourceNote: `Simulation committed (${simShiftDays > 0 ? `+${simShiftDays}` : simShiftDays}d shift) by B. Ragaza`
+    };
+    setPdItems((prev) => prev.map((it) => (it.id === simItem.id ? { ...it, ...patch } : it)));
+    setPdOverrides((prev) => ({ ...prev, [simItem.id]: { ...(prev[simItem.id] || {}), ...patch } }));
     setSimShiftDays(0);
     notify(`Committed schedule update for ${simItem.code} to P&D Log`);
   };
@@ -307,18 +405,13 @@ export default function App() {
       prev.map((c) => (c.id === changeId ? { ...c, status: decision } : c))
     );
     if (decision === "approved" && target) {
-      setPdItems((prev) =>
-        prev.map((it) =>
-          it.id === target.pdId
-            ? {
-                ...it,
-                deliveryDate: target.newVal,
-                provenance: "user-confirmed",
-                sourceNote: `Approved ${target.vendor} ${target.logVersion} write-back`
-              }
-            : it
-        )
-      );
+      const patch = {
+        deliveryDate: target.newVal,
+        provenance: "user-confirmed",
+        sourceNote: `Approved ${target.vendor} ${target.logVersion} write-back`
+      };
+      setPdItems((prev) => prev.map((it) => (it.id === target.pdId ? { ...it, ...patch } : it)));
+      setPdOverrides((prev) => ({ ...prev, [target.pdId]: { ...(prev[target.pdId] || {}), ...patch } }));
       notify(`Approved ${target.itemCode}: P&D Master Log updated`);
     } else if (decision === "declined") {
       notify(`Declined ${target?.itemCode} change and logged note`);
@@ -330,10 +423,116 @@ export default function App() {
   const resolveGateConflict = (id) => {
     setDeliveries((prev) =>
       prev.map((d) =>
-        d.id === id ? { ...d, status: "on-track", conflict: null, slot: "11:30 – 13:00 CST (Re-slotted)" } : d
+        d.id === id ? { ...d, status: "on-track", conflict: null, gate: "Gate A (Cleared)", slot: "09:00 – 10:30 CST (Re-slotted)" } : d
       )
     );
     notify("Gate conflict resolved and carrier notified via Brix SMS");
+  };
+
+  const rejectGateDelivery = (id, code) => {
+    setDeliveries((prev) =>
+      prev.map((d) =>
+        d.id === id ? { ...d, status: "critical", conflict: "Gate slot rejected by Site Lead; reschedule required" } : d
+      )
+    );
+    notify(`Rejected ${code} gate slot and flagged for reschedule`);
+  };
+
+  const sendGatePass = (d) => {
+    const passText = [
+      `BRIX GATE PASS · ${d.code}`,
+      `Item: ${d.item}`,
+      `Gate: ${d.gate}`,
+      `Window: ${d.slot}`,
+      `Carrier: ${d.carrier}`,
+      `Unload Equipment: ${d.equipment}`
+    ].join("\n");
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(passText).catch(() => {});
+    }
+    notify(`Gate pass copied to clipboard for ${d.carrier}`);
+  };
+
+  // Helper to download real files from browser
+  const downloadFile = (filename, content, mime = "text/plain;charset=utf-8") => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  // Real Audio Executive Summary (Web Speech Synthesis + live ticking clock)
+  const [briefSeconds, setBriefSeconds] = useState(0);
+  const toggleBriefAudio = () => {
+    if (briefPlaying) {
+      window.speechSynthesis?.cancel();
+      setBriefPlaying(false);
+      return;
+    }
+    setBriefSeconds(0);
+    setBriefPlaying(true);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(
+        `Good morning Brian. ${criticalCount} critical packages need action across ${pdItems.length} tracked records. UPS Switchgear slipped 15 days in Eaton Log v14. Schneider 4000 amp busway finished 5 days early at the Irving hub.`
+      );
+      utter.rate = 1.02;
+      utter.onend = () => setBriefPlaying(false);
+      window.speechSynthesis.speak(utter);
+    }
+  };
+
+  useEffect(() => {
+    if (!briefPlaying) return undefined;
+    const id = setInterval(() => {
+      setBriefSeconds((s) => {
+        if (s >= 28) {
+          setBriefPlaying(false);
+          return 28;
+        }
+        return s + 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [briefPlaying]);
+
+  // Real CSV Export of filtered OFCI packages
+  const exportFilteredCsv = () => {
+    const header = ["Code", "CSI", "Name", "Spec", "Project", "Vendor", "Status", "NeedBy", "Projected", "FloatDays", "Value", "Provenance"];
+    const rows = filteredPdItems.map((i) =>
+      [i.code, i.csi, i.name, i.spec, i.project, i.vendor, i.status, i.needBy, i.deliveryDate, i.floatDays, i.value, i.provenance]
+        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .join(",")
+    );
+    downloadFile("brix-ofci-packages.csv", [header.join(","), ...rows].join("\n"), "text/csv;charset=utf-8");
+    notify(`Exported ${filteredPdItems.length.toLocaleString()} packages to brix-ofci-packages.csv`);
+  };
+
+  // Real Recommendation to Award (RTA) Report Download
+  const exportRtaReport = () => {
+    const lines = [
+      `# Recommendation to Award: ${BID_MATRIX.packageTitle}`,
+      `Generated by Brix OS · ${new Date().toISOString().slice(0, 10)}`,
+      ``,
+      `## Recommended Vendor: Vertiv Critical Power (Score: 94 / 100)`,
+      `- Total Lump Sum: $4,610,000 ($210,000 under Eaton)`,
+      `- Guaranteed Factory Lead Time: 34 weeks (8 weeks faster than Eaton)`,
+      `- Full UL 1778 & Seismic Compliance with 2 FAT Witness slots included`,
+      ``,
+      `## Bid Leveling Matrix`,
+      ...BID_MATRIX.vendors.map(
+        (v) =>
+          `- **${v.name}** (${v.score}): ` +
+          v.cells.map((c, idx) => `${BID_MATRIX.questions[idx]}=${c.val} [${c.tag}]`).join(" | ")
+      )
+    ];
+    downloadFile("brix-rta-PKG-204.md", lines.join("\n"), "text/markdown;charset=utf-8");
+    notify("Downloaded Recommendation to Award (brix-rta-PKG-204.md)");
   };
 
   const handleSendAi = (textOverride) => {
@@ -344,18 +543,36 @@ export default function App() {
     setAiInput("");
     setAiOpen(true);
     setAiBotState("thinking");
+
+    // Live single-query-engine computation directly from current React state
+    const liveCritical = pdItems.filter((i) => i.status === "critical").length;
+    const liveAtRisk = pdItems.filter((i) => i.status === "at-risk").length;
+    const liveOnTrack = pdItems.filter((i) => i.status === "on-track").length;
+    const liveConflicts = deliveries.filter((d) => d.conflict).length;
+    const openRedlines = contractClauses.filter((c) => !c.resolved).length;
+    const openSafety = safetyZones.filter((z) => z.alert && !z.ack).length;
+    const lower = q.toLowerCase();
+
+    let answer = `[Live Engine · ${contextLabel}] Tracking ${pdItems.length.toLocaleString()} packages (${liveOnTrack} on track, ${liveAtRisk} at risk, ${liveCritical} critical), ${liveConflicts} gate conflict(s), ${openRedlines} open contract redline(s), and ${openSafety} unacknowledged safety alert(s).`;
+    if (lower.includes("slip") || lower.includes("ofci-el-0001") || lower.includes("eaton")) {
+      const target = pdItems.find((i) => i.code === "OFCI-EL-0001") || pdItems[0];
+      answer = `${target.code} (${target.name}) currently shows ${target.floatDays}d float (${target.status}). Source: ${target.sourceNote}. Use Supply Chain Live Simulation to model recovery or approve/decline the diff in Vendor Logs.`;
+    } else if (lower.includes("vertiv") || lower.includes("bid") || lower.includes("compare")) {
+      answer = `PKG-204 Bid Leveling: Vertiv Critical Power leads at 94/100 ($4,610,000 · 34w lead time) vs Eaton at 86/100 ($4,820,000 · 42w) and Mitsubishi at 89/100 ($4,745,000 · seismic exception). Open Procure -> Bid Leveling Matrix to export the RTA.`;
+    } else if (lower.includes("gate") || lower.includes("conflict") || lower.includes("deliver")) {
+      answer =
+        liveConflicts > 0
+          ? `${liveConflicts} active gate conflict detected at Gate B (09:30–11:30 CST concrete pour overlap). Open Supply Chain -> Last-Mile & Gates and click "Move to Gate A" to auto-reslot.`
+          : `All ${deliveries.length} scheduled Last-Mile gate deliveries are currently clear with zero conflicts.`;
+    } else if (lower.includes("carbon") || lower.includes("epd")) {
+      answer = `Portfolio embodied carbon stands at 42,180 tCO2e (-14.2% vs baseline) with 784/1,000 verified EPDs and 84.6% circular waste diversion. See Analytics -> Embodied Carbon & EPD.`;
+    }
+
     setTimeout(() => {
-      setAiMessages((prev) => [
-        ...prev,
-        {
-          role: "ai",
-          tag: "source-derived",
-          text: `[Context: ${contextLabel} · ${filteredPdItems.length.toLocaleString()} matching packages] OFCI-EL-0001 remains the primary -15d critical-path driver on DFW 11.034. Vertiv Critical Power leads PKG-204 at 94/100 (34-week slot), and Gate B has 1 crane overlap ready to reroute to Gate A.`
-        }
-      ]);
+      setAiMessages((prev) => [...prev, { role: "ai", tag: "source-derived", text: answer }]);
       setAiBotState("done");
-      setTimeout(() => setAiBotState("idle"), 2400);
-    }, 650);
+      setTimeout(() => setAiBotState("idle"), 2200);
+    }, 500);
   };
 
   const approveRunStep = (runId) => {
@@ -404,6 +621,19 @@ export default function App() {
   const currentPageTitle = NAV_ITEMS.find((n) => n.id === page)?.label || "Executive Overview";
   const pendingDiffs = vendorChanges.filter((c) => c.status === "pending").length;
   const criticalCount = pdItems.filter((i) => i.status === "critical").length;
+
+  const liveBadges = {
+    sites: String(sitesList.length),
+    "safety-capture": safetyZones.filter((z) => z.alert && !z.ack).length > 0 ? `${safetyZones.filter((z) => z.alert && !z.ack).length} Alert` : "Clear",
+    "supply-chain": pdItems.length.toLocaleString(),
+    "vendor-logs": String(pendingDiffs),
+    "last-mile": String(deliveries.length),
+    "material-passes": String(materialPasses.length),
+    "contract-risk": String(contractClauses.filter((c) => !c.resolved).length),
+    "field-chat": String(fieldMessages.length),
+    runs: String(runs.filter((r) => r.status === "waiting").length || runs.length),
+    integrations: String(connectors.filter((c) => c.status === "connected").length)
+  };
 
   return (
     <div className={`brix-shell ${subnavOpen ? "" : "is-subnav-collapsed"}`}>
@@ -486,17 +716,20 @@ export default function App() {
             </button>
           </div>
           <div className="brix-subnav__list">
-            {activeGroup.items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`brix-subnav__item ${page === item.id ? "is-active" : ""}`}
-                onClick={() => setPage(item.id)}
-              >
-                <span>{item.label}</span>
-                {item.badge && <span className="brix-subnav__badge tabular">{item.badge}</span>}
-              </button>
-            ))}
+            {activeGroup.items.map((item) => {
+              const badgeVal = liveBadges[item.id] ?? item.badge;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`brix-subnav__item ${page === item.id ? "is-active" : ""}`}
+                  onClick={() => setPage(item.id)}
+                >
+                  <span>{item.label}</span>
+                  {badgeVal && <span className="brix-subnav__badge tabular">{badgeVal}</span>}
+                </button>
+              );
+            })}
             {activeGroup.id === "grp-ai" && (
               <button
                 type="button"
@@ -578,7 +811,7 @@ export default function App() {
                 <div>
                   <h2 className="brix-hero-banner__title">Good to see you, Brian Jess Ragaza</h2>
                   <p className="brix-hero-banner__sub">
-                    {criticalCount} critical packages need action across 1,000 tracked records. UPS Switchgear
+                    {criticalCount} critical packages need action across {pdItems.length.toLocaleString()} tracked records. UPS Switchgear
                     (OFCI-EL-0001) slipped 15 days in Eaton Log v14 and is driving critical path on DFW 11.034.
                   </p>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -612,7 +845,7 @@ export default function App() {
                     <HugeiconsIcon icon={Layers01Icon} size={28} strokeWidth={1.7} />
                   </span>
                   <div>
-                    <div className="tabular" style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>1,000 active</div>
+                    <div className="tabular" style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{pdItems.length.toLocaleString()} active</div>
                     <strong style={{ fontSize: 15 }}>OFCI Packages</strong>
                   </div>
                 </button>
@@ -817,14 +1050,16 @@ export default function App() {
                           className="brix-btn brix-btn--primary"
                           style={{ width: 44, height: 44, padding: 0 }}
                           aria-label={briefPlaying ? "Pause executive summary" : "Play executive summary"}
-                          onClick={() => setBriefPlaying((p) => !p)}
+                          onClick={toggleBriefAudio}
                         >
                           <HugeiconsIcon icon={briefPlaying ? PauseIcon : PlayIcon} size={17} strokeWidth={2} />
                         </button>
                         <div>
                           <h3 className="brix-card__title">Executive Summary</h3>
                           <p className="brix-card__sub tabular">
-                            {briefPlaying ? "Playing briefing · 0:11 / 0:28" : "Audio digest ready · 0:28 · Source-grounded"}
+                            {briefPlaying
+                              ? `Playing briefing · 0:${String(briefSeconds).padStart(2, "0")} / 0:28`
+                              : "Audio digest ready · 0:28 · Source-grounded"}
                           </p>
                         </div>
                       </div>
@@ -1114,6 +1349,13 @@ export default function App() {
                         <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2} />
                       </span>
                     </div>
+                    <button
+                      type="button"
+                      className="brix-btn brix-btn--ghost brix-btn--sm"
+                      onClick={exportFilteredCsv}
+                    >
+                      Export CSV ↓
+                    </button>
                     {["all", "critical", "at-risk", "on-track", "pending"].map((st) => (
                       <button
                         key={st}
@@ -1354,11 +1596,11 @@ export default function App() {
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
-                    <h2 className="brix-card__title">Portfolio · 6 Active Campuses</h2>
-                    <p className="brix-card__sub">6 states · $4.48B committed · Live OFCI energization readiness</p>
+                    <h2 className="brix-card__title">Portfolio · {sitesList.length} Active Campuses</h2>
+                    <p className="brix-card__sub">{sitesList.length} active sites · $4.48B committed · Live OFCI energization readiness</p>
                   </div>
                   <div style={{ display: "flex", gap: 8 }}>
-                    <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => notify("New campus onboarding wizard ready")}>
+                    <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setAddSiteOpen(true)}>
                       + Add site
                     </button>
                   </div>
@@ -1425,12 +1667,7 @@ export default function App() {
               </section>
 
               <div className="brix-sites-grid">
-                {[
-                  { id: "dfw-11", name: "Dallas Hyperscale Campus", loc: "Irving, TX · Phase 2 of 3", stage: "Electrical rough-in", pct: 71, deliv: "6 deliveries today", gates: "Gates A, B, C open", pm: "Brian Ragaza", status: "on-track" },
-                  { id: "iad-08", name: "Ashburn Critical Core", loc: "Ashburn, VA · Phase 2", stage: "Commissioning", pct: 94, deliv: "3 deliveries today", gates: "Gate A open", pm: "Maya Chen", status: "at-risk" },
-                  { id: "cmh-05", name: "Columbus AI Cluster", loc: "New Albany, OH · Hall C", stage: "Structure & envelope", pct: 38, deliv: "4 deliveries today", gates: "Gates 1, 2 open", pm: "Jordan Reyes", status: "critical" },
-                  { id: "phx-03", name: "Mesa Edge Facility", loc: "Mesa, AZ · Hall B", stage: "Mechanical fit-out", pct: 86, deliv: "2 deliveries today", gates: "Gate North open", pm: "Ana Silva", status: "on-track" }
-                ].map((site) => (
+                {sitesList.map((site) => (
                   <article key={site.id} className="brix-site-card">
                     <div className="brix-site-card__thumb">
                       <StatusBadge status={site.status} />
@@ -1511,7 +1748,7 @@ export default function App() {
                           Move to Gate A
                         </button>
                       ) : (
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => notify(`Gate instructions sent to ${d.carrier}`)}>
+                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => sendGatePass(d)}>
                           Send Gate Pass
                         </button>
                       )}
@@ -1838,9 +2075,9 @@ export default function App() {
                 <button
                   type="button"
                   className="brix-btn brix-btn--primary brix-btn--sm"
-                  onClick={() => notify("Generated Recommendation to Award (PDF + PPTX) for Vertiv Critical Power")}
+                  onClick={exportRtaReport}
                 >
-                  Export Recommendation to Award
+                  Export Recommendation to Award ↓
                 </button>
               </div>
               <div className="brix-table-wrap">
@@ -2047,167 +2284,6 @@ export default function App() {
                     </button>
                   </div>
                   <div className="brix-grid-2">
-                <section className="brix-card">
-                  <div className="brix-card__head">
-                    <h3 className="brix-card__title">Delivery pipeline</h3>
-                    {(() => {
-                      const stages = [
-                        { label: "POs issued", count: 1000, pct: 100, conv: "100%", drop: "0%" },
-                        { label: "Shipped", count: 792, pct: 79, conv: "79%", drop: "-21%" },
-                        { label: "At gate", count: 648, pct: 65, conv: "82%", drop: "-18%" },
-                        { label: "Received", count: 564, pct: 56, conv: "87%", drop: "-13%" },
-                        { label: "Installed", count: 472, pct: 47, conv: "84%", drop: "-16%" }
-                      ];
-                      const cur = stages[activePipeIdx] || stages[2];
-                      return (
-                        <span className="brix-pipe-tooltip tabular">
-                          <strong>{cur.count} {cur.label.toLowerCase()}</strong>
-                          <span>Conversion: {cur.conv}</span>
-                          <span style={{ color: "var(--brix-muted)" }}>Drop-off: {cur.drop}</span>
-                        </span>
-                      );
-                    })()}
-                  </div>
-
-                  <div className="brix-pipeline-grid" role="group" aria-label="Delivery pipeline stages">
-                    {[
-                      { label: "POs issued", count: 1000, h: 150 },
-                      { label: "Shipped", count: 792, h: 118 },
-                      { label: "At gate", count: 648, h: 96 },
-                      { label: "Received", count: 564, h: 80 },
-                      { label: "Installed", count: 472, h: 64 }
-                    ].map((st, idx) => (
-                      <button
-                        key={st.label}
-                        type="button"
-                        className={`brix-pipe-col ${activePipeIdx === idx ? "is-active" : ""}`}
-                        onClick={() => setActivePipeIdx(idx)}
-                      >
-                        <span className="brix-pipe-col__label">{st.label}</span>
-                        <span className="brix-pipe-col__num tabular">{st.count.toLocaleString()}</span>
-                        <div className="brix-pipe-bar" style={{ height: st.h }} />
-                      </button>
-                    ))}
-                  </div>
-
-                  <form
-                    className="brix-explore-bar"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleSendAi(quickPrompt || "Why did 144 items drop off between shipped and /at gate?");
-                      setQuickPrompt("");
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--brix-muted)" }}>
-                      <HugeiconsIcon icon={SparklesIcon} size={13} color="var(--brix-accent)" strokeWidth={2} />
-                      <span>What would you like to explore next?</span>
-                    </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                      <input
-                        type="text"
-                        placeholder="Why did 144 items drop off between shipped and /at gate?"
-                        value={quickPrompt}
-                        onChange={(e) => setQuickPrompt(e.target.value)}
-                        style={{
-                          flex: 1,
-                          border: "none",
-                          background: "transparent",
-                          color: "var(--brix-ink)",
-                          font: "inherit",
-                          fontSize: 13.5,
-                          outline: "none"
-                        }}
-                      />
-                      <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" aria-label="Explore with Brix AI">
-                        <HugeiconsIcon icon={SendIcon} size={13} strokeWidth={2} />
-                      </button>
-                    </div>
-                  </form>
-                </section>
-
-                <section className="brix-card">
-                  <div className="brix-card__head">
-                    <h3 className="brix-card__title">Committed</h3>
-                    <span className="brix-prov brix-prov--confirmed">1,000 POs</span>
-                  </div>
-                  <div className="brix-kpi-val tabular" style={{ fontSize: 44 }}>$4.48B</div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 4 }}>
-                    {[
-                      { label: "Electrical & Medium Voltage", pct: "88%", color: "#22c55e" },
-                      { label: "Mechanical & OCP Liquid Cooling", pct: "72%", color: "#6366f1" },
-                      { label: "Structural, Generation & Site", pct: "54%", color: "#ec4899" }
-                    ].map((row) => (
-                      <div key={row.label}>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
-                          <span>{row.label}</span>
-                          <span className="tabular" style={{ color: "var(--brix-muted)" }}>{row.pct}</span>
-                        </div>
-                        <div className="brix-striped-bar">
-                          <div className="brix-striped-bar__fill" style={{ width: row.pct, backgroundColor: row.color }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              </div>
-
-              {/* 3-Up Bottom Bento: On-Time Rate + Dot-Matrix Deliveries + Insights Highlight */}
-              <div className="brix-grid-3">
-                <section className="brix-card">
-                  <div className="brix-card__head">
-                    <h3 className="brix-card__title">On-time rate</h3>
-                    <span className="brix-prov tabular">94%</span>
-                  </div>
-                  <svg viewBox="0 0 240 104" width="100%" height="104" aria-label="On-time rate stepped chart 94%">
-                    {[28, 38, 46, 56, 70, 88, 94, 84, 72, 62].map((val, idx) => (
-                      <rect
-                        key={idx}
-                        x={idx * 24 + 2}
-                        y={104 - val}
-                        width="18"
-                        height={val}
-                        rx="4"
-                        fill={idx === 6 ? "#296ef1" : "rgba(41, 110, 241, 0.22)"}
-                      />
-                    ))}
-                  </svg>
-                </section>
-
-                <section className="brix-card">
-                  <div className="brix-card__head">
-                    <h3 className="brix-card__title">Deliveries</h3>
-                    <span className="brix-prov">Peak: Tue</span>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
-                    <div className="brix-kpi-val tabular" style={{ fontSize: 38 }}>142</div>
-                    <div className="brix-dot-matrix" aria-label="Weekly delivery dot matrix">
-                      {[1, 2, 3, 2, 4, 6, 4, 3, 2, 2, 1].map((lit, colIdx) => (
-                        <div key={colIdx} className="brix-dot-col">
-                          {[0, 1, 2, 3, 4, 5].map((rowIdx) => (
-                            <span key={rowIdx} className={`brix-dot ${rowIdx < lit ? "is-lit" : ""}`} />
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>vs last week</div>
-                      <strong className="tabular" style={{ color: "var(--brix-track)" }}>+18</strong>
-                    </div>
-                  </div>
-                </section>
-
-                <section className="brix-insights-card">
-                  <div>
-                    <span className="brix-prov brix-prov--observed">Commissioning Insight</span>
-                  </div>
-                  <div>
-                    <div className="brix-insights-card__num tabular">94%</div>
-                    <div style={{ fontSize: 13.5, marginTop: 6, color: "var(--brix-muted)" }}>Phase 1 ready to commission</div>
-                  </div>
-                </section>
-              </div>
-
-              <div className="brix-grid-2">
                     <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start" }}>
                       <strong>How it is calculated (Definition)</strong>
                       <code style={{ fontFamily: "var(--font-code)", fontSize: 12, color: "var(--brix-accent)" }}>
@@ -2247,167 +2323,6 @@ export default function App() {
                     </div>
                   </div>
                   <div className="brix-grid-2">
-                <section className="brix-card">
-                  <div className="brix-card__head">
-                    <h3 className="brix-card__title">Delivery pipeline</h3>
-                    {(() => {
-                      const stages = [
-                        { label: "POs issued", count: 1000, pct: 100, conv: "100%", drop: "0%" },
-                        { label: "Shipped", count: 792, pct: 79, conv: "79%", drop: "-21%" },
-                        { label: "At gate", count: 648, pct: 65, conv: "82%", drop: "-18%" },
-                        { label: "Received", count: 564, pct: 56, conv: "87%", drop: "-13%" },
-                        { label: "Installed", count: 472, pct: 47, conv: "84%", drop: "-16%" }
-                      ];
-                      const cur = stages[activePipeIdx] || stages[2];
-                      return (
-                        <span className="brix-pipe-tooltip tabular">
-                          <strong>{cur.count} {cur.label.toLowerCase()}</strong>
-                          <span>Conversion: {cur.conv}</span>
-                          <span style={{ color: "var(--brix-muted)" }}>Drop-off: {cur.drop}</span>
-                        </span>
-                      );
-                    })()}
-                  </div>
-
-                  <div className="brix-pipeline-grid" role="group" aria-label="Delivery pipeline stages">
-                    {[
-                      { label: "POs issued", count: 1000, h: 150 },
-                      { label: "Shipped", count: 792, h: 118 },
-                      { label: "At gate", count: 648, h: 96 },
-                      { label: "Received", count: 564, h: 80 },
-                      { label: "Installed", count: 472, h: 64 }
-                    ].map((st, idx) => (
-                      <button
-                        key={st.label}
-                        type="button"
-                        className={`brix-pipe-col ${activePipeIdx === idx ? "is-active" : ""}`}
-                        onClick={() => setActivePipeIdx(idx)}
-                      >
-                        <span className="brix-pipe-col__label">{st.label}</span>
-                        <span className="brix-pipe-col__num tabular">{st.count.toLocaleString()}</span>
-                        <div className="brix-pipe-bar" style={{ height: st.h }} />
-                      </button>
-                    ))}
-                  </div>
-
-                  <form
-                    className="brix-explore-bar"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleSendAi(quickPrompt || "Why did 144 items drop off between shipped and /at gate?");
-                      setQuickPrompt("");
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--brix-muted)" }}>
-                      <HugeiconsIcon icon={SparklesIcon} size={13} color="var(--brix-accent)" strokeWidth={2} />
-                      <span>What would you like to explore next?</span>
-                    </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                      <input
-                        type="text"
-                        placeholder="Why did 144 items drop off between shipped and /at gate?"
-                        value={quickPrompt}
-                        onChange={(e) => setQuickPrompt(e.target.value)}
-                        style={{
-                          flex: 1,
-                          border: "none",
-                          background: "transparent",
-                          color: "var(--brix-ink)",
-                          font: "inherit",
-                          fontSize: 13.5,
-                          outline: "none"
-                        }}
-                      />
-                      <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" aria-label="Explore with Brix AI">
-                        <HugeiconsIcon icon={SendIcon} size={13} strokeWidth={2} />
-                      </button>
-                    </div>
-                  </form>
-                </section>
-
-                <section className="brix-card">
-                  <div className="brix-card__head">
-                    <h3 className="brix-card__title">Committed</h3>
-                    <span className="brix-prov brix-prov--confirmed">1,000 POs</span>
-                  </div>
-                  <div className="brix-kpi-val tabular" style={{ fontSize: 44 }}>$4.48B</div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 4 }}>
-                    {[
-                      { label: "Electrical & Medium Voltage", pct: "88%", color: "#22c55e" },
-                      { label: "Mechanical & OCP Liquid Cooling", pct: "72%", color: "#6366f1" },
-                      { label: "Structural, Generation & Site", pct: "54%", color: "#ec4899" }
-                    ].map((row) => (
-                      <div key={row.label}>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
-                          <span>{row.label}</span>
-                          <span className="tabular" style={{ color: "var(--brix-muted)" }}>{row.pct}</span>
-                        </div>
-                        <div className="brix-striped-bar">
-                          <div className="brix-striped-bar__fill" style={{ width: row.pct, backgroundColor: row.color }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              </div>
-
-              {/* 3-Up Bottom Bento: On-Time Rate + Dot-Matrix Deliveries + Insights Highlight */}
-              <div className="brix-grid-3">
-                <section className="brix-card">
-                  <div className="brix-card__head">
-                    <h3 className="brix-card__title">On-time rate</h3>
-                    <span className="brix-prov tabular">94%</span>
-                  </div>
-                  <svg viewBox="0 0 240 104" width="100%" height="104" aria-label="On-time rate stepped chart 94%">
-                    {[28, 38, 46, 56, 70, 88, 94, 84, 72, 62].map((val, idx) => (
-                      <rect
-                        key={idx}
-                        x={idx * 24 + 2}
-                        y={104 - val}
-                        width="18"
-                        height={val}
-                        rx="4"
-                        fill={idx === 6 ? "#296ef1" : "rgba(41, 110, 241, 0.22)"}
-                      />
-                    ))}
-                  </svg>
-                </section>
-
-                <section className="brix-card">
-                  <div className="brix-card__head">
-                    <h3 className="brix-card__title">Deliveries</h3>
-                    <span className="brix-prov">Peak: Tue</span>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
-                    <div className="brix-kpi-val tabular" style={{ fontSize: 38 }}>142</div>
-                    <div className="brix-dot-matrix" aria-label="Weekly delivery dot matrix">
-                      {[1, 2, 3, 2, 4, 6, 4, 3, 2, 2, 1].map((lit, colIdx) => (
-                        <div key={colIdx} className="brix-dot-col">
-                          {[0, 1, 2, 3, 4, 5].map((rowIdx) => (
-                            <span key={rowIdx} className={`brix-dot ${rowIdx < lit ? "is-lit" : ""}`} />
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>vs last week</div>
-                      <strong className="tabular" style={{ color: "var(--brix-track)" }}>+18</strong>
-                    </div>
-                  </div>
-                </section>
-
-                <section className="brix-insights-card">
-                  <div>
-                    <span className="brix-prov brix-prov--observed">Commissioning Insight</span>
-                  </div>
-                  <div>
-                    <div className="brix-insights-card__num tabular">94%</div>
-                    <div style={{ fontSize: 13.5, marginTop: 6, color: "var(--brix-muted)" }}>Phase 1 ready to commission</div>
-                  </div>
-                </section>
-              </div>
-
-              <div className="brix-grid-2">
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       <strong style={{ fontSize: 13.5 }}>Execution Timeline</strong>
                       {run.steps.map((s, i) => (
@@ -2688,7 +2603,7 @@ export default function App() {
                 type="button"
                 className="brix-btn brix-btn--danger brix-btn--sm"
                 onClick={() => {
-                  notify(`Rejected ${selectedDelivery.code} gate slot`);
+                  rejectGateDelivery(selectedDelivery.id, selectedDelivery.code);
                   setSelectedDelivery(null);
                 }}
               >
@@ -2772,6 +2687,15 @@ export default function App() {
                   Switch to {theme === "dark" ? "Light" : "Dark"}
                 </button>
               </div>
+              <div className="brix-inner-row">
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>Workspace Storage</div>
+                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>All approvals, passes, and edits save automatically</div>
+                </div>
+                <button type="button" className="brix-btn brix-btn--danger brix-btn--sm" onClick={resetDemoData}>
+                  Reset demo data
+                </button>
+              </div>
               <strong style={{ fontSize: 13, marginTop: 8 }}>3-Step Workspace Onboarding</strong>
               <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
                 <div style={{ display: "flex", gap: 6 }}>
@@ -2853,6 +2777,7 @@ export default function App() {
                     stage: "PO Issued · Awaiting Submittal"
                   };
                   setPdItems((prev) => [created, ...prev]);
+                  setCustomPdItems((prev) => [created, ...prev]);
                   setNewPkg({ ...newPkg, name: "", spec: "" });
                   setCreateOpen(false);
                   setPage("supply-chain");
@@ -2896,17 +2821,47 @@ export default function App() {
                     Brix AI auto-maps OEM columns (ROJ, Fab Lead Time, Ship Date, PO#) and generates a cell-level Version N vs N-1 diff before touching your P&amp;D Master Log.
                   </span>
                 </div>
-                <button
-                  type="button"
-                  className="brix-btn brix-btn--primary brix-btn--sm"
-                  onClick={() => {
-                    setCreateOpen(false);
-                    setPage("vendor-logs");
-                    notify("Opened Vendor Log Change Review");
-                  }}
-                >
-                  Open Vendor Log Diff Queue
-                </button>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--primary brix-btn--sm"
+                    onClick={() => {
+                      const nextId = `vc-${Date.now()}`;
+                      const newDiff = {
+                        id: nextId,
+                        pdId: "pd-0002",
+                        itemCode: "OFCI-ME-0002",
+                        itemName: "2,200-Ton Centrifugal Chiller #2",
+                        vendor: "Trane Mission Critical",
+                        logVersion: `Log v${12 + vendorChanges.length}`,
+                        field: "Factory Ship Date",
+                        oldVal: "2026-12-18",
+                        newVal: "2026-12-26",
+                        floatImpact: "-8d on Hall 4 Cooling Loop",
+                        reason: "Compressor impeller balancing re-test",
+                        status: "pending"
+                      };
+                      setVendorChanges((prev) => [newDiff, ...prev]);
+                      setSelectedVendorChangeId(nextId);
+                      setCreateOpen(false);
+                      setPage("vendor-logs");
+                      notify("Ingested Trane Factory Log diff into review queue");
+                    }}
+                  >
+                    Simulate Live Vendor Log Diff
+                  </button>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--ghost brix-btn--sm"
+                    onClick={() => {
+                      setCreateOpen(false);
+                      setPage("vendor-logs");
+                      notify("Opened Vendor Log Change Review");
+                    }}
+                  >
+                    Open Diff Queue
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -2940,6 +2895,8 @@ export default function App() {
                 className="brix-btn brix-btn--danger brix-btn--sm"
                 onClick={() => {
                   setPdItems((prev) => prev.filter((it) => it.id !== deleteTarget.id));
+                  setArchivedIds((prev) => [...prev, deleteTarget.id]);
+                  setCustomPdItems((prev) => prev.filter((it) => it.id !== deleteTarget.id));
                   notify(`Archived ${deleteTarget.code} (logged to audit trail)`);
                   setDeleteTarget(null);
                 }}
@@ -2947,6 +2904,92 @@ export default function App() {
                 Archive {deleteTarget.code}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Site Modal */}
+      {addSiteOpen && (
+        <div
+          className="brix-drawer-backdrop"
+          style={{ justifyContent: "center", alignItems: "center", padding: 16 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add Campus Site"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAddSiteOpen(false);
+          }}
+        >
+          <div className="brix-card" style={{ maxWidth: 460, width: "100%" }}>
+            <div className="brix-card__head">
+              <h3 className="brix-card__title">Add Campus Site</h3>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setAddSiteOpen(false)} aria-label="Close">
+                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />
+              </button>
+            </div>
+            <form
+              style={{ display: "flex", flexDirection: "column", gap: 10 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newSite.name.trim()) return;
+                const slug = `site-${Date.now()}`;
+                setSitesList((prev) => [
+                  {
+                    id: slug,
+                    name: newSite.name.trim(),
+                    loc: newSite.loc.trim() || "Austin, TX · Phase 1",
+                    stage: newSite.stage.trim() || "Site prep & earthwork",
+                    pct: 12,
+                    deliv: "1 delivery scheduled",
+                    gates: "Gate A open",
+                    pm: newSite.pm.trim() || "Brian Ragaza",
+                    status: "on-track"
+                  },
+                  ...prev
+                ]);
+                setNewSite({ name: "", loc: "", stage: "Site prep & earthwork", pm: "Brian Ragaza" });
+                setAddSiteOpen(false);
+                notify(`Added ${newSite.name.trim()} to active portfolio`);
+              }}
+            >
+              <div>
+                <label className="brix-field-label" htmlFor="brixSiteName">Campus name</label>
+                <input
+                  id="brixSiteName"
+                  type="text"
+                  required
+                  placeholder="e.g. Austin Hyperscale Hall 1"
+                  value={newSite.name}
+                  onChange={(e) => setNewSite({ ...newSite, name: e.target.value })}
+                  style={{ width: "100%", minHeight: 40, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }}
+                />
+              </div>
+              <div>
+                <label className="brix-field-label" htmlFor="brixSiteLoc">Location &amp; phase</label>
+                <input
+                  id="brixSiteLoc"
+                  type="text"
+                  placeholder="e.g. Round Rock, TX · Phase 1"
+                  value={newSite.loc}
+                  onChange={(e) => setNewSite({ ...newSite, loc: e.target.value })}
+                  style={{ width: "100%", minHeight: 40, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }}
+                />
+              </div>
+              <div>
+                <label className="brix-field-label" htmlFor="brixSitePm">Project Manager</label>
+                <input
+                  id="brixSitePm"
+                  type="text"
+                  value={newSite.pm}
+                  onChange={(e) => setNewSite({ ...newSite, pm: e.target.value })}
+                  style={{ width: "100%", minHeight: 40, padding: "0 14px", borderRadius: 12, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit" }}
+                />
+              </div>
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
+                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setAddSiteOpen(false)}>Cancel</button>
+                <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Add campus</button>
+              </div>
+            </form>
           </div>
         </div>
       )}
