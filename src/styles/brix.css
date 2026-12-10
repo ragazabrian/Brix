@@ -2421,3 +2421,87 @@ h6, .brix-h6 { font-size: var(--brix-h6-size); line-height: var(--brix-h6-lh); l
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+
+/* ============================================================================
+   100% UI SCAN FIXES: COLOR-SCHEME, CONTAINER QUERIES, ZERO GRID BLOWOUT
+   ============================================================================ */
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+select,
+select option {
+  background-color: var(--brix-panel);
+  color: var(--brix-ink);
+}
+
+/* Prevent CSS Grid blowout on every card & grid child */
+.brix-main {
+  min-width: 0;
+  container-type: inline-size;
+  container-name: brixmain;
+}
+
+.brix-card,
+.brix-grid-2 > *,
+.brix-grid-3 > *,
+.brix-grid-4 > *,
+.brix-sites-grid > *,
+.brix-inner-row > * {
+  min-width: 0;
+}
+
+.brix-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.brix-topbar {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.brix-topbar__left,
+.brix-topbar__right {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.brix-rail__btn::after {
+  z-index: 90;
+}
+
+/* Container-Aware Responsive Grids (Adapts cleanly even when Left Subnav + Right AI Chat are both open!) */
+@container brixmain (max-width: 960px) {
+  .brix-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .brix-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .brix-graph-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@container brixmain (max-width: 680px) {
+  .brix-grid-2,
+  .brix-grid-3,
+  .brix-grid-4,
+  .brix-sites-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .brix-hero-banner {
+    grid-template-columns: 1fr !important;
+  }
+  .brix-search {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+}
