@@ -4309,3 +4309,38 @@ select {
   flex-wrap: wrap;
   padding: 10px 14px;
 }
+
+/* Photorealistic Campus Card Media Framing */
+.brix-site-card__thumb {
+  position: relative;
+  height: 148px;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.brix-site-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brix-site-card:hover .brix-site-card__img {
+  transform: scale(1.05);
+}
+
+.brix-site-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.04) 48%, rgba(0, 0, 0, 0.48) 100%);
+  pointer-events: none;
+}
+
+.brix-site-card__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}

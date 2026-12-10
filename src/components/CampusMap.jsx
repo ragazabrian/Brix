@@ -8,12 +8,12 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const CAMPUS_PINS = [
-  { id: "dfw-11", name: "DFW 11.034 · Dallas Hyperscale", city: "Irving, TX", coords: [32.8998, -97.0403], mw: "148 MW", spend: "$940M", pct: 94, status: "on-track", note: "Phase 1 ready · 6 deliveries today" },
-  { id: "iad-08", name: "IAD 08.112 · Ashburn Critical Core", city: "Ashburn, VA", coords: [39.0438, -77.4874], mw: "210 MW", spend: "$1.12B", pct: 62, status: "at-risk", note: "Data Center Alley · 2 active phases" },
-  { id: "cmh-05", name: "CMH 05.019 · Columbus AI Cluster", city: "New Albany, OH", coords: [40.0812, -82.8088], mw: "330 MW", spend: "$1.38B", pct: 38, status: "critical", note: "Steel delayed · Crane Gate 1 active" },
-  { id: "phx-03", name: "PHX 03.008 · Mesa Edge Facility", city: "Mesa, AZ", coords: [33.3652, -111.6713], mw: "120 MW", spend: "$620M", pct: 86, status: "on-track", note: "Mechanical fit-out · 97% OTD" },
-  { id: "pdx-02", name: "PDX 02.041 · Hillsboro Compute", city: "Hillsboro, OR", coords: [45.5428, -122.9195], mw: "180 MW", spend: "$510M", pct: 79, status: "on-track", note: "Substation energized · 2 deliveries" },
-  { id: "slc-04", name: "SLC 04.012 · Salt Lake Mega-Site", city: "West Jordan, UT", coords: [40.6097, -111.9391], mw: "280 MW", spend: "$780M", pct: 54, status: "at-risk", note: "CUP generator pad curing" }
+  { id: "dfw-11", name: "DFW 11.034 · Dallas Hyperscale", city: "Irving, TX", coords: [32.8998, -97.0403], mw: "148 MW", spend: "$940M", pct: 94, status: "on-track", note: "Phase 1 ready · 6 deliveries today", image: "./campuses/dallas-campus.jpg" },
+  { id: "iad-08", name: "IAD 08.112 · Ashburn Critical Core", city: "Ashburn, VA", coords: [39.0438, -77.4874], mw: "210 MW", spend: "$1.12B", pct: 62, status: "at-risk", note: "Data Center Alley · 2 active phases", image: "./campuses/ashburn-campus.jpg" },
+  { id: "cmh-05", name: "CMH 05.019 · Columbus AI Cluster", city: "New Albany, OH", coords: [40.0812, -82.8088], mw: "330 MW", spend: "$1.38B", pct: 38, status: "critical", note: "Steel delayed · Crane Gate 1 active", image: "./campuses/columbus-campus.jpg" },
+  { id: "phx-03", name: "PHX 03.008 · Mesa Edge Facility", city: "Mesa, AZ", coords: [33.3652, -111.6713], mw: "120 MW", spend: "$620M", pct: 86, status: "on-track", note: "Mechanical fit-out · 97% OTD", image: "./campuses/mesa-campus.jpg" },
+  { id: "pdx-02", name: "PDX 02.041 · Hillsboro Compute", city: "Hillsboro, OR", coords: [45.5428, -122.9195], mw: "180 MW", spend: "$510M", pct: 79, status: "on-track", note: "Substation energized · 2 deliveries", image: "./campuses/ashburn-campus.jpg" },
+  { id: "slc-04", name: "SLC 04.012 · Salt Lake Mega-Site", city: "West Jordan, UT", coords: [40.6097, -111.9391], mw: "280 MW", spend: "$780M", pct: 54, status: "at-risk", note: "CUP generator pad curing", image: "./campuses/mesa-campus.jpg" }
 ];
 
 const TILE_LAYERS = {
@@ -85,7 +85,8 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
 
       const marker = L.marker(pin.coords, { icon }).addTo(map);
       marker.bindPopup(
-        `<div style="font-family:inherit;min-width:190px">
+        `<div style="font-family:inherit;min-width:210px">
+          <img src="${pin.image}" alt="${pin.name}" style="width:100%;height:96px;object-fit:cover;border-radius:8px;margin-bottom:8px;display:block" />
           <div style="font-weight:700;font-size:13px;margin-bottom:2px">${pin.name}</div>
           <div style="font-size:11.5px;opacity:0.75;margin-bottom:6px">${pin.city} · ${pin.mw} · ${pin.spend}</div>
           <div style="font-size:12px"><strong>${pin.pct}% ready</strong> · ${pin.note}</div>
@@ -296,7 +297,14 @@ export default function CampusMap({ theme = "dark", onSelectCampus }) {
       <div ref={mapElRef} className="brix-leaflet-map" aria-label="Interactive global hyperscale campus map" />
 
       {activePin && (
-        <div className="brix-inner-row" style={{ flexWrap: "wrap", gap: 10 }}>
+        <div className="brix-inner-row" style={{ flexWrap: "wrap", gap: 12 }}>
+          {activePin.image && (
+            <img
+              src={activePin.image}
+              alt={activePin.name}
+              style={{ width: 92, height: 56, objectFit: "cover", borderRadius: 8, flexShrink: 0, border: "1px solid var(--brix-border)" }}
+            />
+          )}
           <div style={{ flex: "1 1 220px" }}>
             <strong style={{ fontSize: 13.5 }}>{activePin.name}</strong>
             <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>

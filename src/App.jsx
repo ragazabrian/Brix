@@ -160,11 +160,18 @@ const STORAGE_KEY = "brix_workspace_v1";
 const AUTH_STORAGE_KEY = "brix_auth_session_v1";
 const HIG_STORAGE_KEY = "brix_hig_prefs_v1";
 
+const CAMPUS_IMAGES = {
+  "dfw-11": "./campuses/dallas-campus.jpg",
+  "iad-08": "./campuses/ashburn-campus.jpg",
+  "cmh-05": "./campuses/columbus-campus.jpg",
+  "phx-03": "./campuses/mesa-campus.jpg"
+};
+
 const INITIAL_SITES = [
-  { id: "dfw-11", name: "Dallas Hyperscale Campus", loc: "Irving, TX · Phase 2 of 3", stage: "Electrical rough-in", pct: 71, deliv: "6 deliveries today", gates: "Gates A, B, C open", pm: "Brian Ragaza", status: "on-track" },
-  { id: "iad-08", name: "Ashburn Critical Core", loc: "Ashburn, VA · Phase 2", stage: "Commissioning", pct: 94, deliv: "3 deliveries today", gates: "Gate A open", pm: "Maya Chen", status: "at-risk" },
-  { id: "cmh-05", name: "Columbus AI Cluster", loc: "New Albany, OH · Hall C", stage: "Structure & envelope", pct: 38, deliv: "4 deliveries today", gates: "Gates 1, 2 open", pm: "Jordan Reyes", status: "critical" },
-  { id: "phx-03", name: "Mesa Edge Facility", loc: "Mesa, AZ · Hall B", stage: "Mechanical fit-out", pct: 86, deliv: "2 deliveries today", gates: "Gate North open", pm: "Ana Silva", status: "on-track" }
+  { id: "dfw-11", name: "Dallas Hyperscale Campus", loc: "Irving, TX · Phase 2 of 3", stage: "Electrical rough-in", pct: 71, deliv: "6 deliveries today", gates: "Gates A, B, C open", pm: "Brian Ragaza", status: "on-track", image: "./campuses/dallas-campus.jpg" },
+  { id: "iad-08", name: "Ashburn Critical Core", loc: "Ashburn, VA · Phase 2", stage: "Commissioning", pct: 94, deliv: "3 deliveries today", gates: "Gate A open", pm: "Maya Chen", status: "at-risk", image: "./campuses/ashburn-campus.jpg" },
+  { id: "cmh-05", name: "Columbus AI Cluster", loc: "New Albany, OH · Hall C", stage: "Structure & envelope", pct: 38, deliv: "4 deliveries today", gates: "Gates 1, 2 open", pm: "Jordan Reyes", status: "critical", image: "./campuses/columbus-campus.jpg" },
+  { id: "phx-03", name: "Mesa Edge Facility", loc: "Mesa, AZ · Hall B", stage: "Mechanical fit-out", pct: 86, deliv: "2 deliveries today", gates: "Gate North open", pm: "Ana Silva", status: "on-track", image: "./campuses/mesa-campus.jpg" }
 ];
 
 const INITIAL_MATERIAL_PASSES = [
@@ -2251,10 +2258,16 @@ export default function App() {
               </section>
 
               <div className="brix-sites-grid">
-                {sitesList.map((site) => (
+                {sitesList.map((site) => {
+                  const thumbSrc = site.image || CAMPUS_IMAGES[site.id] || "./campuses/dallas-campus.jpg";
+                  return (
                   <article key={site.id} className="brix-site-card">
                     <div className="brix-site-card__thumb">
-                      <StatusBadge status={site.status} />
+                      <img src={thumbSrc} alt={site.name} className="brix-site-card__img" loading="lazy" />
+                      <div className="brix-site-card__scrim" />
+                      <div className="brix-site-card__badge">
+                        <StatusBadge status={site.status} />
+                      </div>
                     </div>
                     <div>
                       <strong style={{ fontSize: 15 }}>{site.name}</strong>
@@ -2287,7 +2300,8 @@ export default function App() {
                       Open site
                     </button>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </>
           )}
