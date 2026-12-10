@@ -1879,3 +1879,69 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ============================================================================
+   DOCKED BRIX AI CHAT SUBNAV PANEL (SIDE-BY-SIDE WITH MAIN CANVAS)
+   ============================================================================ */
+.brix-shell.is-ai-docked {
+  grid-template-columns: 60px 340px minmax(0, 1fr);
+}
+
+.brix-subnav--chat {
+  padding: 14px 12px 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brix-subnav-chat__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.brix-subnav-chat__body:hover {
+  scrollbar-color: var(--brix-border-strong) transparent;
+}
+
+.brix-subnav-chat__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 14px;
+  background: var(--brix-surface-2);
+  border: 1px solid var(--brix-border-strong);
+}
+
+.brix-subnav-chat__foot input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--brix-ink);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+@media (max-width: 900px) {
+  .brix-shell.is-ai-docked {
+    grid-template-columns: 1fr;
+  }
+  .brix-subnav--chat {
+    position: fixed;
+    inset: 10px 10px 72px 10px;
+    z-index: 60;
+    height: auto;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+}

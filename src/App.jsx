@@ -794,7 +794,7 @@ export default function App() {
   };
 
   return (
-    <div className={`brix-shell ${subnavOpen ? "" : "is-subnav-collapsed"}`}>
+    <div className={`brix-shell ${aiOpen ? "is-ai-docked" : !subnavOpen ? "is-subnav-collapsed" : ""}`}>
       {/* Strictly Icon-Only Left Rail (Hugeicons, No Text Labels) */}
       <aside className="brix-rail" aria-label="Brix primary navigation">
         <a
@@ -803,6 +803,7 @@ export default function App() {
           aria-label="Brix Home"
           onClick={(e) => {
             e.preventDefault();
+            setAiOpen(false);
             setPage("home");
             setSubnavOpen(true);
           }}
@@ -812,7 +813,7 @@ export default function App() {
 
         <nav className="brix-rail__nav">
           {NAV_GROUPS.map((grp) => {
-            const isActive = activeGroup.id === grp.id;
+            const isActive = grp.isMascot ? (aiOpen || activeGroup.id === grp.id) : (!aiOpen && activeGroup.id === grp.id);
             return (
               <button
                 key={grp.id}
@@ -822,8 +823,14 @@ export default function App() {
                 data-tooltip={grp.label}
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => {
-                  setSubnavOpen(true);
-                  if (!isActive) setPage(grp.items[0].id);
+                  if (grp.isMascot) {
+                    setAiOpen((v) => !v);
+                    setSubnavOpen(true);
+                  } else {
+                    setAiOpen(false);
+                    setSubnavOpen(true);
+                    if (activeGroup.id !== grp.id) setPage(grp.items[0].id);
+                  }
                 }}
               >
                 {grp.isMascot ? (
@@ -858,8 +865,145 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Collapsible BetterGov-Style Sub-Navigation Panel */}
-      {subnavOpen && (
+      {/* Docked Brix AI Chat Subnav Panel (Same Shell & Aesthetic as Sub-Navigation) */}
+      {aiOpen ? (
+        <aside className="brix-subnav brix-subnav--chat" aria-label="Brix AI Chat">
+          <div className="brix-subnav__head" style={{ paddingBottom: 10, borderBottom: "1px solid var(--brix-border)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+              <img
+                src={
+                  aiBotState === "thinking"
+                    ? "./ai/bot-thinking.svg"
+                    : aiBotState === "done"
+                      ? "./ai/bot-done.svg"
+                      : "./ai/bot-idle.svg"
+                }
+                alt="Brix AI Mascot"
+                className={`bg-bot bg-bot--${aiBotState}`}
+                style={{ width: 32, height: 32, objectFit: "contain", flexShrink: 0 }}
+              />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <h2 className="brix-subnav__title">Brix AI</h2>
+                  <span className="brix-prov brix-prov--observed" style={{ textTransform: "capitalize", fontSize: 10.5, padding: "1px 6px" }}>
+                    {aiBotState}
+                  </span>
+                </div>
+                <div style={{ fontSize: 11, color: "var(--brix-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {currentPageTitle} · {filteredPdItems.length.toLocaleString()} pkgs
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="brix-subnav__collapse"
+              aria-label="Close Brix AI panel"
+              title="Back to menu"
+              onClick={() => setAiOpen(false)}
+            >
+              <HugeiconsIcon icon={SidebarLeft01Icon} size={17} strokeWidth={1.8} />
+            </button>
+          </div>
+
+          {/* Quick Brix AI Sub-Section Pills */}
+          <div style={{ display: "flex", gap: 5, flexWrap: "wrap", padding: "2px 2px 4px" }}>
+            {[
+              { id: "runs", label: "Runs" },
+              { id: "evals", label: "Evals v2" },
+              { id: "integrations", label: "Connectors" }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`brix-btn brix-btn--sm ${page === tab.id ? "brix-btn--primary" : "brix-btn--ghost"}`}
+                style={{ fontSize: 11.5, minHeight: 28, padding: "0 10px" }}
+                onClick={() => setPage(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="brix-subnav-chat__body">
+            <div className="brix-chat-chips">
+              {[
+                "Why did OFCI-EL-0001 slip?",
+                "Compare Vertiv vs Eaton",
+                "Check Gate B conflict",
+                "Summarize 1,000 packages"
+              ].map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  className="brix-btn brix-btn--ghost brix-btn--sm"
+                  style={{ fontSize: 11.5, minHeight: 28, padding: "0 10px" }}
+                  onClick={() => handleSendAi(prompt)}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+
+            {aiMessages.map((m, i) => (
+              <div key={i} className={`brix-chat-msg-row ${m.role === "user" ? "brix-chat-msg-row--user" : ""}`}>
+                {m.role === "ai" && (
+                  <img src="./ai/bot-done.svg" alt="" className="brix-chat-avatar" />
+                )}
+                <div className={`brix-msg ${m.role === "ai" ? "brix-msg--ai" : "brix-msg--user"}`}>
+                  {m.tag && (
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5, gap: 8 }}>
+                      <span className={`brix-prov brix-prov--${m.tag}`}>{m.tag}</span>
+                      <button
+                        type="button"
+                        style={{ background: "none", border: "none", color: "var(--brix-muted)", fontSize: 11, cursor: "pointer", padding: 0 }}
+                        onClick={() => {
+                          navigator.clipboard?.writeText(m.text);
+                          notify("Copied Brix AI response");
+                        }}
+                      >
+                        Copy
+                      </button>
+                    </div>
+                  )}
+                  <div style={{ fontSize: 13 }}>{m.text}</div>
+                </div>
+              </div>
+            ))}
+
+            {aiBotState === "thinking" && (
+              <div className="bg-beam-card" style={{ padding: 12, borderRadius: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <img src="./ai/bot-thinking.svg" alt="" className="brix-chat-avatar bg-bot bg-bot--thinking" />
+                    <span style={{ fontSize: 12.5, fontWeight: 500 }}>Querying live state...</span>
+                  </div>
+                  <div className="bg-voice-wave is-active" aria-hidden="true">
+                    <span /><span /><span /><span /><span />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <form
+            className="brix-subnav-chat__foot"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSendAi();
+            }}
+          >
+            <input
+              type="text"
+              placeholder="Ask Brix AI anything..."
+              value={aiInput}
+              onChange={(e) => setAiInput(e.target.value)}
+            />
+            <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm" aria-label="Send message" style={{ width: 34, height: 34, padding: 0 }}>
+              <HugeiconsIcon icon={SendIcon} size={14} strokeWidth={2} />
+            </button>
+          </form>
+        </aside>
+      ) : subnavOpen && (
         <aside className="brix-subnav" aria-label={`${activeGroup.label} sub-navigation`}>
           <div className="brix-subnav__head">
             <h2 className="brix-subnav__title">{activeGroup.label}</h2>
@@ -2515,132 +2659,6 @@ export default function App() {
           </div>
         </main>
       </div>
-
-      {/* BetterGov Design System AI Chat Drawer with 3-State Glossy Mascot */}
-      {aiOpen && (
-        <div
-          className="brix-drawer-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Talk to Brix AI"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setAiOpen(false);
-          }}
-        >
-          <div className="brix-drawer">
-            <div className="brix-drawer__head">
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <img
-                  src={
-                    aiBotState === "thinking"
-                      ? "./ai/bot-thinking.svg"
-                      : aiBotState === "done"
-                        ? "./ai/bot-done.svg"
-                        : "./ai/bot-idle.svg"
-                  }
-                  alt="Brix AI Mascot"
-                  className={`bg-bot bg-bot--${aiBotState}`}
-                  style={{ width: 42, height: 42, objectFit: "contain" }}
-                />
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <strong style={{ fontSize: 15.5 }}>Brix AI</strong>
-                    <span className="brix-prov brix-prov--observed" style={{ textTransform: "capitalize" }}>
-                      {aiBotState}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>
-                    Context · {currentPageTitle} · {filteredPdItems.length.toLocaleString()} pkgs
-                  </div>
-                </div>
-              </div>
-              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setAiOpen(false)} aria-label="Close">
-                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={2} />
-              </button>
-            </div>
-
-            <div className="brix-drawer__body">
-              {/* BetterGov Suggested Prompt Chips */}
-              <div className="brix-chat-chips">
-                {[
-                  "Why did OFCI-EL-0001 slip?",
-                  "Compare Vertiv vs Eaton",
-                  "Check Gate B conflict",
-                  "Summarize 1,000 packages"
-                ].map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    className="brix-btn brix-btn--ghost brix-btn--sm"
-                    onClick={() => handleSendAi(prompt)}
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-
-              {aiMessages.map((m, i) => (
-                <div key={i} className={`brix-chat-msg-row ${m.role === "user" ? "brix-chat-msg-row--user" : ""}`}>
-                  {m.role === "ai" && (
-                    <img src="./ai/bot-done.svg" alt="" className="brix-chat-avatar" />
-                  )}
-                  <div className={`brix-msg ${m.role === "ai" ? "brix-msg--ai" : "brix-msg--user"}`}>
-                    {m.tag && (
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, gap: 8 }}>
-                        <span className={`brix-prov brix-prov--${m.tag}`}>{m.tag}</span>
-                        <button
-                          type="button"
-                          style={{ background: "none", border: "none", color: "var(--brix-muted)", fontSize: 11, cursor: "pointer", padding: 0 }}
-                          onClick={() => {
-                            navigator.clipboard?.writeText(m.text);
-                            notify("Copied Brix AI response");
-                          }}
-                        >
-                          Copy
-                        </button>
-                      </div>
-                    )}
-                    <div>{m.text}</div>
-                  </div>
-                </div>
-              ))}
-
-              {/* BetterGov Animated Processing Beam + Voice Wave while Thinking */}
-              {aiBotState === "thinking" && (
-                <div className="bg-beam-card" style={{ padding: 14, borderRadius: 14 }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <img src="./ai/bot-thinking.svg" alt="" className="brix-chat-avatar bg-bot bg-bot--thinking" />
-                      <span style={{ fontSize: 13, fontWeight: 500 }}>Querying 1,000 OFCI records...</span>
-                    </div>
-                    <div className="bg-voice-wave is-active" aria-hidden="true">
-                      <span /><span /><span /><span /><span />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <form
-              className="brix-drawer__foot"
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSendAi();
-              }}
-            >
-              <input
-                type="text"
-                placeholder="Ask Brix AI or delegate a run..."
-                value={aiInput}
-                onChange={(e) => setAiInput(e.target.value)}
-              />
-              <button type="submit" className="brix-btn brix-btn--primary" aria-label="Send message">
-                <HugeiconsIcon icon={SendIcon} size={15} strokeWidth={1.9} />
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Delivery Detail & Interactive Site Plan Drawer (Figma 810:19568) */}
       {selectedDelivery && (
