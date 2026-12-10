@@ -1,9 +1,18 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import path from "path";
+
+const sfSymbolsPath = path.resolve(__dirname, "src/components/AppleSfSymbols.jsx");
 
 export default defineConfig({
   base: "./",
   plugins: [react()],
+  resolve: {
+    alias: {
+      "@hugeicons/react": sfSymbolsPath,
+      "@hugeicons/core-free-icons": sfSymbolsPath
+    }
+  },
   esbuild: {
     drop: ["console", "debugger"]
   },
@@ -15,7 +24,6 @@ export default defineConfig({
         manualChunks: {
           "vendor-react": ["react", "react-dom"],
           "vendor-motion": ["motion"],
-          "vendor-icons": ["@hugeicons/react", "@hugeicons/core-free-icons"],
           "vendor-3d": ["three"],
           "vendor-map": ["leaflet"]
         }
