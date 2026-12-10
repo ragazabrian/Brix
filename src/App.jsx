@@ -58,6 +58,7 @@ import ObsidianGraph from "./components/ObsidianGraph.jsx";
 import ExecutiveAnalytics from "./components/ExecutiveAnalytics.jsx";
 import EditableDatabase from "./components/EditableDatabase.jsx";
 import BrixLogin from "./components/BrixLogin.jsx";
+import RealQrCode from "./components/RealQrCode.jsx";
 import {
   AiEvalsView,
   BudgetsView,
@@ -2402,14 +2403,19 @@ export default function App() {
                         <strong className="tabular" style={{ fontSize: 18, letterSpacing: "0.06em" }}>{mp.otp}</strong>
                         <div style={{ fontSize: 11, color: "var(--brix-accent)", marginTop: 2 }}>{mp.stage}</div>
                       </div>
-                      <svg width="52" height="52" viewBox="0 0 28 28" aria-label={`QR Code for ${mp.id}`} style={{ background: "#fff", padding: 3, borderRadius: 6 }}>
-                        <rect x="2" y="2" width="7" height="7" fill="#111" /><rect x="4" y="4" width="3" height="3" fill="#fff" />
-                        <rect x="19" y="2" width="7" height="7" fill="#111" /><rect x="21" y="4" width="3" height="3" fill="#fff" />
-                        <rect x="2" y="19" width="7" height="7" fill="#111" /><rect x="4" y="21" width="3" height="3" fill="#fff" />
-                        <rect x="12" y="4" width="3" height="3" fill="#111" /><rect x="12" y="12" width="4" height="4" fill="#111" />
-                        <rect x="19" y="13" width="3" height="6" fill="#111" /><rect x="13" y="20" width="6" height="3" fill="#111" />
-                        <rect x="23" y="21" width="3" height="5" fill="#111" />
-                      </svg>
+                      <RealQrCode
+                        value={`https://ragazabrian.github.io/Brix/?gatePass=${encodeURIComponent(mp.id)}&otp=${encodeURIComponent(mp.otp)}&dir=${encodeURIComponent(mp.direction)}`}
+                        size={84}
+                        label={`Brix Gate Pass ${mp.id}`}
+                        onInspect={(url) => {
+                          if (!url) return;
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = `brix-gate-pass-${mp.id}.png`;
+                          a.click();
+                          notify(`Downloaded scannable QR PNG for ${mp.id}`);
+                        }}
+                      />
                     </div>
                     {mp.stage !== "Closed" && (
                       <button
