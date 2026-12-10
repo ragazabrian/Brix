@@ -7716,3 +7716,30 @@ p {
     padding: 4px;
   }
 }
+
+
+/* ==========================================================================
+   BetterGov & Apple Sovereign Blue Primary Button System (Zero Black CTAs)
+   ========================================================================== */
+.brix-btn--primary,
+.brix-agent-pill,
+.bg-chat-action.is-primary,
+.brix-login-submit.is-ready,
+.brix-login-shell[data-theme="light"] .brix-login-submit.is-ready,
+.brix-seg__btn.is-active,
+.bg-chip.is-active {
+  background: #296ef1 !important;
+  color: #ffffff !important;
+  border-color: #296ef1 !important;
+}
+
+.brix-btn--primary:hover:not(:disabled),
+.brix-agent-pill:hover,
+.bg-chat-action.is-primary:hover,
+.brix-login-submit.is-ready:hover,
+.brix-seg__btn.is-active:hover,
+.bg-chip.is-active:hover {
+  background: #1d5bd6 !important;
+  border-color: #1d5bd6 !important;
+  color: #ffffff !important;
+}
