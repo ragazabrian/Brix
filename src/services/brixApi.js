@@ -102,6 +102,80 @@ export function stopStudioVoice() {
   }
 }
 
+const VOICE_CFG_KEY = "brix_voice_provider_v1";
+
+export const VOICE_PROVIDERS = [
+  { id: "gemini", name: "Google Gemini Native Audio", model: "gemini-2.5-flash-preview-tts", placeholder: "AIza... (Google AI Studio API Key)", note: "Natural warm human pacing · Free tier in Google AI Studio" },
+  { id: "cartesia", name: "Cartesia Sonic-3", model: "sonic-3", placeholder: "sk_car_... (Cartesia API Key)", note: "Ultra-low latency (~40–90ms) conversational voice" },
+  { id: "openai", name: "OpenAI gpt-4o-mini-tts", model: "gpt-4o-mini-tts", placeholder: "sk-... (OpenAI API Key)", note: "Natural executive tone with steerable cadence" },
+  { id: "deepgram", name: "Deepgram Aura-2", model: "aura-2-thalia-en", placeholder: "Deepgram API Key", note: "Fast, clear enterprise human voice" },
+  { id: "elevenlabs", name: "ElevenLabs Flash v2.5", model: "eleven_flash_v2_5", placeholder: "xi-api-key (ElevenLabs)", note: "Studio lifelike voices · 10k free chars/month" },
+  { id: "kokoro", name: "Kokoro-82M (Free Self-Hosted)", model: "kokoro", placeholder: "https://your-kokoro-endpoint/v1/audio/speech", note: "Zero API cost · OpenAI-compatible TTS endpoint", isUrl: true },
+  { id: "browser", name: "Built-In Device Neural Voice", model: "speechSynthesis", placeholder: "", note: "Zero-key fallback using your OS Enhanced/Siri voices" }
+];
+
+export function getVoiceProviderConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(VOICE_CFG_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      return {
+        provider: saved.provider || "browser",
+        apiKey: saved.apiKey || localStorage.getItem("brix_elevenlabs_key") || "",
+        endpoint: saved.endpoint || ""
+      };
+    }
+    const legacyEleven = localStorage.getItem("brix_elevenlabs_key") || "";
+    if (legacyEleven) return { provider: "elevenlabs", apiKey: legacyEleven, endpoint: "" };
+  } catch { }
+  return { provider: "browser", apiKey: "", endpoint: "" };
+}
+
+export function saveVoiceProviderConfig(cfg) {
+  try {
+    localStorage.setItem(VOICE_CFG_KEY, JSON.stringify({
+      provider: cfg.provider || "browser",
+      apiKey: (cfg.apiKey || "").trim(),
+      endpoint: (cfg.endpoint || "").trim()
+    }));
+    if (cfg.provider === "elevenlabs" && cfg.apiKey?.trim()) {
+      localStorage.setItem("brix_elevenlabs_key", cfg.apiKey.trim());
+    }
+  } catch { }
+}
+
+function pcm16Base64ToWavBlob(b64, sampleRate = 24000) {
+  const bin = atob(b64);
+  const pcmLen = bin.length;
+  const buf = new ArrayBuffer(44 + pcmLen);
+  const view = new DataView(buf);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i += 1) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + pcmLen, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, pcmLen, true);
+  const bytes = new Uint8Array(buf, 44);
+  for (let i = 0; i < pcmLen; i += 1) bytes[i] = bin.charCodeAt(i);
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+async function playAudioBlob(blob, onEnd) {
+  const url = URL.createObjectURL(blob);
+  const audio = new Audio(url);
+  activeAudioEl = audio;
+  audio.onended = () => { URL.revokeObjectURL(url); activeAudioEl = null; onEnd?.(); };
+  audio.onerror = () => { URL.revokeObjectURL(url); activeAudioEl = null; onEnd?.(); };
+  await audio.play();
+}
+
 export async function speakStudioVoice(text, profileId = "rachel", onEnd) {
   stopStudioVoice();
   const clean = sanitizeText(text, 800);
@@ -110,31 +184,138 @@ export async function speakStudioVoice(text, profileId = "rachel", onEnd) {
     return { engine: "Idle" };
   }
   const profile = VOICE_PROFILES.find((p) => p.id === profileId) || VOICE_PROFILES[0];
+  const cfg = getVoiceProviderConfig();
 
-  // Optional live Brix Neural Voice API upgrade if user configured their own key locally
-  try {
-    const elevenKey = localStorage.getItem("brix_elevenlabs_key");
-    if (elevenKey && elevenKey.trim().length > 12) {
+  // 1. Google Gemini Native Audio TTS (gemini-2.5-flash-preview-tts)
+  if (cfg.provider === "gemini" && cfg.apiKey.length > 10) {
+    try {
+      const voiceName = profileId === "adam" ? "Charon" : profileId === "nova" ? "Aoede" : "Kore";
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: clean }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+            }
+          })
+        }
+      );
+      if (resp.ok) {
+        const data = await resp.json();
+        const part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+        if (part?.inlineData?.data) {
+          const mime = part.inlineData.mimeType || "audio/L16;rate=24000";
+          const rateMatch = mime.match(/rate=(\d+)/);
+          const blob = mime.includes("wav") || mime.includes("mpeg")
+            ? new Blob([Uint8Array.from(atob(part.inlineData.data), (c) => c.charCodeAt(0))], { type: mime })
+            : pcm16Base64ToWavBlob(part.inlineData.data, rateMatch ? Number(rateMatch[1]) : 24000);
+          await playAudioBlob(blob, onEnd);
+          return { engine: `Gemini Live (${voiceName})` };
+        }
+      }
+    } catch { }
+  }
+
+  // 2. Cartesia Sonic-3 (Ultra-low latency human conversational voice)
+  if (cfg.provider === "cartesia" && cfg.apiKey.length > 10) {
+    try {
+      const voiceId = profileId === "adam"
+        ? "a0e99841-438c-4a64-b679-ae501e7d6091"
+        : "79a125e8-cd45-4c13-8a67-188112f4dd22";
+      const resp = await fetch("https://api.cartesia.ai/tts/bytes", {
+        method: "POST",
+        headers: {
+          "X-API-Key": cfg.apiKey,
+          "Cartesia-Version": "2024-06-10",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model_id: "sonic-3",
+          transcript: clean,
+          voice: { mode: "id", id: voiceId },
+          output_format: { container: "mp3", bit_rate: 128000, sample_rate: 44100 }
+        })
+      });
+      if (resp.ok) {
+        await playAudioBlob(await resp.blob(), onEnd);
+        return { engine: "Cartesia Sonic-3" };
+      }
+    } catch { }
+  }
+
+  // 3. OpenAI gpt-4o-mini-tts (Steerable warm executive tone)
+  if (cfg.provider === "openai" && cfg.apiKey.length > 10) {
+    try {
+      const voice = profileId === "adam" ? "ash" : profileId === "nova" ? "coral" : "sage";
+      const resp = await fetch("https://api.openai.com/v1/audio/speech", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "gpt-4o-mini-tts",
+          voice,
+          input: clean,
+          instructions: "Speak warmly, clearly, and naturally like a calm senior construction program director."
+        })
+      });
+      if (resp.ok) {
+        await playAudioBlob(await resp.blob(), onEnd);
+        return { engine: `OpenAI TTS (${voice})` };
+      }
+    } catch { }
+  }
+
+  // 4. Deepgram Aura-2
+  if (cfg.provider === "deepgram" && cfg.apiKey.length > 10) {
+    try {
+      const model = profileId === "adam" ? "aura-2-apollo-en" : "aura-2-thalia-en";
+      const resp = await fetch(`https://api.deepgram.com/v1/speak?model=${model}`, {
+        method: "POST",
+        headers: { Authorization: `Token ${cfg.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean })
+      });
+      if (resp.ok) {
+        await playAudioBlob(await resp.blob(), onEnd);
+        return { engine: "Deepgram Aura-2" };
+      }
+    } catch { }
+  }
+
+  // 5. ElevenLabs Flash v2.5
+  if (cfg.provider === "elevenlabs" && cfg.apiKey.length > 10) {
+    try {
       const voiceId = profileId === "adam" ? "pNInz6obpgDQGcFmaJgB" : "21m00Tcm4TlvDq8ikWAM";
       const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
         method: "POST",
-        headers: { "xi-api-key": elevenKey.trim(), "Content-Type": "application/json" },
-        body: JSON.stringify({ text: clean, model_id: "eleven_turbo_v2_5" })
+        headers: { "xi-api-key": cfg.apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean, model_id: "eleven_flash_v2_5" })
       });
       if (resp.ok) {
-        const blob = await resp.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        activeAudioEl = audio;
-        audio.onended = () => { URL.revokeObjectURL(url); activeAudioEl = null; onEnd?.(); };
-        audio.onerror = () => { URL.revokeObjectURL(url); activeAudioEl = null; onEnd?.(); };
-        await audio.play();
-        return { engine: "Brix Neural Voice Turbo v2.5" };
+        await playAudioBlob(await resp.blob(), onEnd);
+        return { engine: "ElevenLabs Flash v2.5" };
       }
-    }
-  } catch { }
+    } catch { }
+  }
 
-  // Reliable Chrome/Safari Neural Web Speech Engine (with GC guard & resume fix)
+  // 6. Free Self-Hosted Kokoro-82M (OpenAI-compatible endpoint)
+  if (cfg.provider === "kokoro" && cfg.endpoint.startsWith("http")) {
+    try {
+      const resp = await fetch(cfg.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "kokoro", voice: profileId === "adam" ? "am_adam" : "af_heart", input: clean })
+      });
+      if (resp.ok) {
+        await playAudioBlob(await resp.blob(), onEnd);
+        return { engine: "Kokoro-82M Neural" };
+      }
+    } catch { }
+  }
+
+  // 7. Reliable Chrome/Safari Neural Web Speech Engine fallback
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     window.speechSynthesis.resume();

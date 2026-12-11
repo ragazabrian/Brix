@@ -20,6 +20,13 @@ import {
 import { BrixSwitch, PropertyList } from "./BrixPrimitives.jsx";
 import { loadSqlDatabase } from "../services/brixSqlEngine.js";
 import { sanitizeText } from "../services/security.js";
+import {
+  VOICE_PROVIDERS,
+  getVoiceProviderConfig,
+  saveVoiceProviderConfig,
+  speakStudioVoice,
+  stopStudioVoice
+} from "../services/brixApi.js";
 
 const SECTIONS = [
   { id: "account", label: "Account", icon: SparklesIcon },
@@ -57,6 +64,8 @@ export default function AppleSettingsModal({
   ]);
   const [inviteEmail, setInviteEmail] = useState("");
   const [diagResults, setDiagResults] = useState(null);
+  const [voiceCfg, setVoiceCfg] = useState(() => getVoiceProviderConfig());
+  const [testingVoice, setTestingVoice] = useState(false);
 
   function runLiveDiagnostics() {
     const t0 = performance.now();
@@ -471,48 +480,109 @@ export default function AppleSettingsModal({
             )}
 
             {/* 5. AI VOICE & API */}
-            {activeTab === "voice" && (
+            {activeTab === "voice" && (() => {
+              const activeProvider = VOICE_PROVIDERS.find((p) => p.id === voiceCfg.provider) || VOICE_PROVIDERS[0];
+              return (
               <>
-                <div className="brix-apple-label">Neural Voice Engine</div>
+                <div className="brix-apple-label">Human-Grade Voice Provider</div>
+                <div className="brix-apple-group" style={{ display: "flex", flexDirection: "column", gap: 6, padding: 10 }}>
+                  {VOICE_PROVIDERS.map((vp) => {
+                    const isSelected = voiceCfg.provider === vp.id;
+                    return (
+                      <button
+                        key={vp.id}
+                        type="button"
+                        className="brix-apple-row"
+                        style={{
+                          width: "100%",
+                          border: 0,
+                          borderRadius: 12,
+                          padding: "10px 12px",
+                          background: isSelected ? "rgba(41, 110, 241, 0.14)" : "transparent",
+                          color: "var(--brix-ink)",
+                          textAlign: "left",
+                          cursor: "pointer"
+                        }}
+                        onClick={() => {
+                          const next = { ...voiceCfg, provider: vp.id };
+                          setVoiceCfg(next);
+                          saveVoiceProviderConfig(next);
+                        }}
+                      >
+                        <div>
+                          <div className="brix-apple-row__title" style={{ color: isSelected ? "#296ef1" : undefined }}>{vp.name}</div>
+                          <div className="brix-apple-row__sub">{vp.note}</div>
+                        </div>
+                        {isSelected && <span className="brix-prov brix-prov--confirmed">Selected</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {activeProvider.id !== "browser" && (
+                  <>
+                    <div className="brix-apple-label">
+                      {activeProvider.isUrl ? `${activeProvider.name} Endpoint URL (Local Only)` : `${activeProvider.name} API Key (Stored Only in Browser)`}
+                    </div>
+                    <form
+                      className="brix-apple-group"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        saveVoiceProviderConfig(voiceCfg);
+                        if (voiceCfg.provider === "elevenlabs") setElevenKeyDraft?.(voiceCfg.apiKey);
+                        onNotify?.(`Saved ${activeProvider.name} voice configuration locally`);
+                      }}
+                    >
+                      <div className="brix-apple-row" style={{ gap: 8, flexWrap: "wrap" }}>
+                        <input
+                          type={activeProvider.isUrl ? "url" : "password"}
+                          placeholder={activeProvider.placeholder}
+                          value={activeProvider.isUrl ? voiceCfg.endpoint : voiceCfg.apiKey}
+                          onChange={(e) =>
+                            setVoiceCfg((prev) =>
+                              activeProvider.isUrl ? { ...prev, endpoint: e.target.value } : { ...prev, apiKey: e.target.value }
+                            )
+                          }
+                          style={{ flex: 1, minWidth: 180, minHeight: 34, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
+                        />
+                        <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Save</button>
+                      </div>
+                    </form>
+                  </>
+                )}
+
                 <div className="brix-apple-group">
                   <div className="brix-apple-row">
                     <div>
-                      <div className="brix-apple-row__title">Built-In Neural Studio Voice</div>
-                      <div className="brix-apple-row__sub">Free browser neural speech active by default (Rachel, Adam, Nova)</div>
+                      <div className="brix-apple-row__title">Test Active Voice</div>
+                      <div className="brix-apple-row__sub">Preview {activeProvider.name} ({activeProvider.model})</div>
                     </div>
-                    <span className="brix-prov brix-prov--confirmed">Active</span>
+                    <button
+                      type="button"
+                      className="brix-btn brix-btn--primary brix-btn--sm"
+                      onClick={async () => {
+                        if (testingVoice) {
+                          stopStudioVoice();
+                          setTestingVoice(false);
+                          return;
+                        }
+                        saveVoiceProviderConfig(voiceCfg);
+                        setTestingVoice(true);
+                        const res = await speakStudioVoice(
+                          "Hello Brian. Brix Live voice is active and ready across your global campuses.",
+                          "rachel",
+                          () => setTestingVoice(false)
+                        );
+                        onNotify?.(`Playing voice via ${res?.engine || activeProvider.name}`);
+                      }}
+                    >
+                      {testingVoice ? "Stop" : "Test Voice"}
+                    </button>
                   </div>
                 </div>
-
-                <div className="brix-apple-label">Optional Brix Neural Voice Turbo v2.5 Key (Local Only)</div>
-                <form
-                  className="brix-apple-group"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    try {
-                      if (elevenKeyDraft.trim()) {
-                        localStorage.setItem("brix_elevenlabs_key", elevenKeyDraft.trim());
-                        onNotify?.("Saved Brix Neural Voice Turbo v2.5 key locally (browser-only)");
-                      } else {
-                        localStorage.removeItem("brix_elevenlabs_key");
-                        onNotify?.("Cleared key; using free built-in Neural Studio Voice");
-                      }
-                    } catch { }
-                  }}
-                >
-                  <div className="brix-apple-row" style={{ gap: 8 }}>
-                    <input
-                      type="password"
-                      placeholder="xi-api-key (stored only in your browser)"
-                      value={elevenKeyDraft}
-                      onChange={(e) => setElevenKeyDraft(e.target.value)}
-                      style={{ flex: 1, minHeight: 34, padding: "0 10px", borderRadius: 8, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12 }}
-                    />
-                    <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Save key</button>
-                  </div>
-                </form>
               </>
-            )}
+              );
+            })()}
 
             {/* 6. SECURITY & PRIVACY */}
             {activeTab === "security" && (
