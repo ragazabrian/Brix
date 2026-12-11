@@ -11669,14 +11669,15 @@ svg.brix-infog-svg,
   background: #1d5bd6 !important;
 }
 
-.brix-overview-composer__bloom {
+.brix-overview-composer__bloom,
+.brix-subnav--chat .bg-composer__bloom {
   position: absolute;
   left: 4%;
   right: 4%;
   bottom: -14px;
   height: 34px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #f42b7b 0%, #c048e8 28%, #8b5cf6 52%, #22b8f0 78%, #38bdf8 100%);
+  background: linear-gradient(90deg, #1d5bd6 0%, #296ef1 30%, #3b82f6 55%, #38bdf8 80%, #60a5fa 100%) !important;
   background-size: 200% 100%;
   filter: blur(20px);
   opacity: 0.76;
