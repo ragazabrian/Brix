@@ -134,7 +134,7 @@ export default function ProjectManagementHub({ onNotify, onAskAi }) {
         <div>
           <h1 className="brix-page-h1" style={{ margin: 0 }}>Project Management &amp; Controls</h1>
           <p className="brix-card__sub" style={{ marginTop: 4 }}>
-            CPM Critical Path scheduling, Earned Value (EVM), Infrastructure LCCA/NPV, and Lean OEE powered by your indexed management textbooks.
+            Critical path scheduling, earned value forecasting, lifecycle cost modeling, and jobsite production flow.
           </p>
         </div>
         <button

@@ -335,9 +335,9 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
     <section className="brix-section-stack">
       <div className="brix-welcome-bar" style={{ paddingBottom: 6 }}>
         <div>
-          <h1 className="brix-page-h1">Cash Flow &amp; Enterprise Ops</h1>
+          <h1 className="brix-page-h1">Cash Flow &amp; Spend Forecast</h1>
           <p className="brix-card__sub" style={{ marginTop: 4 }}>
-            Smart PO-to-Milestone cash forecasting, project-agnostic vendor log routing, owner portal sharing, source-linked bid QA, and live release notes.
+            Track milestone cash commitments, map supplier schedules across campuses, share read-only owner portals, and monitor data feeds.
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

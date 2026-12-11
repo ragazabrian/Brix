@@ -139,9 +139,9 @@ export default function EngineeringStudio({ onAskAi, onNotify }) {
     <section className="brix-section-stack">
       <div className="brix-welcome-bar" style={{ paddingBottom: 6 }}>
         <div>
-          <h1 className="brix-page-h1">Engineering Computation Lab</h1>
+          <h1 className="brix-page-h1">Engineering Calculators</h1>
           <p className="brix-card__sub" style={{ marginTop: 4 }}>
-            Live multi-discipline physics, power, cooling, structural, fracture, traffic, BIM, and EVM calculators grounded in {ENGINEERING_CORPUS.length} integrated engineering textbooks ({totalMb} MB corpus).
+            Power, liquid cooling, structural, concrete, traffic, and BIM checks backed by {ENGINEERING_CORPUS.length} verified engineering reference volumes.
           </p>
         </div>
         <button

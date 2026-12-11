@@ -161,20 +161,20 @@ import {
 const NAV_GROUPS = [
   {
     id: "grp-home",
-    label: "Home",
+    label: "Workspace",
     icon: Home01Icon,
     items: [
       { id: "home", label: "Overview" },
-      { id: "sites", label: "Sites & 3D Twin", badge: "6" },
-      { id: "industry-suite", label: "Command Suite", badge: "4-in-1" },
-      { id: "dash-builder", label: "Dashboard Builder", badge: "AI" },
-      { id: "studio-docs", label: "Docs & Vault", badge: "New" },
-      { id: "comms-hub", label: "Messenger & Apps", badge: "Live" },
-      { id: "weather-cal", label: "Weather & Calendar", badge: "Live" },
-      { id: "sql-db", label: "SQL Database", badge: "SQL" },
-      { id: "issues", label: "Tickets & Sprints", badge: "BRX" },
-      { id: "pm-hub", label: "Project Management", badge: "CPM" },
-      { id: "safety-capture", label: "Safety & Capture", badge: "Live" }
+      { id: "sites", label: "Campuses & 3D" },
+      { id: "industry-suite", label: "Operations Suite" },
+      { id: "dash-builder", label: "Dashboard Builder" },
+      { id: "studio-docs", label: "Docs & File Vault" },
+      { id: "comms-hub", label: "Team Chat & Apps" },
+      { id: "weather-cal", label: "Weather & Calendar" },
+      { id: "sql-db", label: "SQL Database" },
+      { id: "issues", label: "Tickets & Sprints" },
+      { id: "pm-hub", label: "Project Management" },
+      { id: "safety-capture", label: "Safety & 360° Capture" }
     ]
   },
   {
@@ -182,36 +182,36 @@ const NAV_GROUPS = [
     label: "Supply Chain",
     icon: Layers01Icon,
     items: [
-      { id: "supply-chain", label: "Master P&D Log" },
-      { id: "cash-forecast", label: "Cash Flow & Ops", badge: "New" },
-      { id: "vendor-logs", label: "Vendor Diffs", badge: "3" },
-      { id: "last-mile", label: "Last-Mile Gates", badge: "3" },
-      { id: "material-passes", label: "Material QR", badge: "3" },
-      { id: "commissioning", label: "Commissioning", badge: "L1–L5" }
+      { id: "supply-chain", label: "Procurement Log" },
+      { id: "cash-forecast", label: "Cash Forecast" },
+      { id: "vendor-logs", label: "Vendor Updates" },
+      { id: "last-mile", label: "Site Deliveries" },
+      { id: "material-passes", label: "Gate Passes" },
+      { id: "commissioning", label: "Commissioning" }
     ]
   },
   {
     id: "grp-procure",
-    label: "Procure",
+    label: "Procurement",
     icon: Briefcase01Icon,
     items: [
-      { id: "procure", label: "Bid Leveling" },
-      { id: "budgets", label: "Budgets", badge: "6-Stg" },
-      { id: "rfi-outliers", label: "RFI & Outliers", badge: "±15%" },
-      { id: "decisions", label: "Decision Ledger", badge: "3" },
+      { id: "procure", label: "Bid Comparison" },
+      { id: "budgets", label: "Project Budgets" },
+      { id: "rfi-outliers", label: "RFIs & Cost Outliers" },
+      { id: "decisions", label: "Approval Log" },
       { id: "rfp-builder", label: "RFP Builder" },
-      { id: "directory", label: "OEM Directory", badge: "5" },
-      { id: "contract-risk", label: "Contract Risk", badge: "3" },
-      { id: "knowledge", label: "Knowledge Graph" }
+      { id: "directory", label: "Supplier Directory" },
+      { id: "contract-risk", label: "Contract Review" },
+      { id: "knowledge", label: "Standards & Specs" }
     ]
   },
   {
     id: "grp-meetings",
-    label: "Meetings",
+    label: "Field & Meetings",
     icon: Video01Icon,
     items: [
-      { id: "meetings", label: "Live Notetaker" },
-      { id: "field-chat", label: "Field Chat", badge: "3" }
+      { id: "meetings", label: "Meeting Notes" },
+      { id: "field-chat", label: "Field Crew Chat" }
     ]
   },
   {
@@ -219,10 +219,10 @@ const NAV_GROUPS = [
     label: "Analytics",
     icon: Chart01Icon,
     items: [
-      { id: "analytics", label: "KPI Analytics" },
-      { id: "engineering-lab", label: "Engineering Lab", badge: "14 Books" },
-      { id: "presentations", label: "Presentations", badge: "v2" },
-      { id: "carbon-lca", label: "Carbon & EPD" }
+      { id: "analytics", label: "Portfolio Analytics" },
+      { id: "engineering-lab", label: "Engineering Calc" },
+      { id: "presentations", label: "Executive Decks" },
+      { id: "carbon-lca", label: "Embodied Carbon" }
     ]
   },
   {
@@ -231,10 +231,10 @@ const NAV_GROUPS = [
     icon: SparklesIcon,
     isMascot: true,
     items: [
-      { id: "runs", label: "Autonomous Runs", badge: "2" },
-      { id: "evals", label: "AI Evals", badge: "v2" },
-      { id: "qa-uat", label: "QA & Outcomes", badge: "Gate" },
-      { id: "integrations", label: "Connectors", badge: "5" }
+      { id: "runs", label: "AI Workflows" },
+      { id: "evals", label: "AI Accuracy" },
+      { id: "qa-uat", label: "System Health" },
+      { id: "integrations", label: "Integrations" }
     ]
   }
 ];
@@ -1872,7 +1872,7 @@ export default function App() {
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <HugeiconsIcon icon={SlidersHorizontalIcon} size={22} color="var(--brix-accent)" strokeWidth={1.8} />
                     <div>
-                      <h2 className="brix-card__title">Live Schedule Simulation (Non-Destructive Sandbox)</h2>
+                      <h2 className="brix-card__title">What-If Schedule Simulator</h2>
                       <p className="brix-card__sub">
                         Drag lead-time shift on <strong>{simItem?.code}</strong> ({simItem?.name} · {simItem?.spec}) to preview P6 float.
                       </p>
@@ -1954,7 +1954,7 @@ export default function App() {
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
-                    <h2 className="brix-card__title">Vendor Log Change Review (Version N vs N-1)</h2>
+                    <h2 className="brix-card__title">Vendor Schedule Changes</h2>
                     <p className="brix-card__sub">
                       Changed rows only with highlighted cell diffs and P6 float impact. Select a row to inspect full PO-to-site chronology.
                     </p>
@@ -2181,7 +2181,7 @@ export default function App() {
             <section className="brix-card">
               <div className="brix-card__head">
                 <div>
-                  <h2 className="brix-card__title">Last-Mile Delivery &amp; Gate Schedule</h2>
+                  <h2 className="brix-card__title">Site Deliveries &amp; Gate Schedule</h2>
                   <p className="brix-card__sub">
                     Automated dock/crane conflict detection, interactive SVG site plan rerouting, and carrier SMS coordination.
                   </p>
@@ -2232,7 +2232,7 @@ export default function App() {
             <section className="brix-card">
               <div className="brix-card__head">
                 <div>
-                  <h2 className="brix-card__title">Material In / Out Gate Passes &amp; QR Verification</h2>
+                  <h2 className="brix-card__title">Gate Passes &amp; QR Check-In</h2>
                   <p className="brix-card__sub">
                     Track inbound and outbound equipment by floor level and returnable status with instant QR + 6-digit OTP gate check-in.
                   </p>
@@ -2309,7 +2309,7 @@ export default function App() {
             <section className="brix-card">
               <div className="brix-card__head">
                 <div>
-                  <h2 className="brix-card__title">Site Field Chat &amp; Crew Move Approvals</h2>
+                  <h2 className="brix-card__title">Field Crew Chat &amp; Approvals</h2>
                   <p className="brix-card__sub">Direct project channels with @mentions, read receipts, and one-tap field move approvals synced with the P&amp;D Log.</p>
                 </div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -2388,7 +2388,7 @@ export default function App() {
             <section className="brix-card">
               <div className="brix-card__head">
                 <div>
-                  <h2 className="brix-card__title">Jobsite Safety &amp; 360° Reality Capture</h2>
+                  <h2 className="brix-card__title">Jobsite Safety &amp; 360° Progress</h2>
                   <p className="brix-card__sub">
                     AI video analytics for PPE compliance, crane exclusion monitoring, and BIM-vs-Field progress verification.
                   </p>
@@ -2434,7 +2434,7 @@ export default function App() {
             <section className="brix-card">
               <div className="brix-card__head">
                 <div>
-                  <h2 className="brix-card__title">AI Contract Risk &amp; Scope Gap Analyzer</h2>
+                  <h2 className="brix-card__title">Contract Risk &amp; Scope Review</h2>
                   <p className="brix-card__sub">
                     Automated legal and commercial clause extraction flagging warranty traps, escalation clauses, and spec exceptions.
                   </p>
@@ -2500,7 +2500,7 @@ export default function App() {
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
-                    <h2 className="brix-card__title">Scope 3 Material EPD Ledger (A1–A3 Cradle-to-Gate)</h2>
+                    <h2 className="brix-card__title">Embodied Carbon &amp; Material EPDs</h2>
                     <p className="brix-card__sub">Automated Life Cycle Assessment tracking across high-impact structural and electrical OFCI packages.</p>
                   </div>
                   <button
@@ -2576,7 +2576,7 @@ export default function App() {
               <section className="brix-card">
               <div className="brix-card__head">
                 <div>
-                  <h2 className="brix-card__title">Bid Leveling &amp; Spec Reasoning Matrix</h2>
+                  <h2 className="brix-card__title">Supplier Bid Comparison</h2>
                   <p className="brix-card__sub">{BID_MATRIX.packageTitle} · Click any cell to inspect source passage provenance.</p>
                 </div>
                 <button
@@ -2659,7 +2659,7 @@ export default function App() {
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
-                    <h2 className="brix-card__title">Brix Knowledge Graph · Interactive Supply Network</h2>
+                    <h2 className="brix-card__title">Supply Chain Dependency Map</h2>
                     <p className="brix-card__sub">Live force-directed graph connecting Campuses, OFCI Packages, OEM Vendors, OCP Revisions, and Site Gates.</p>
                   </div>
                   <span className="brix-prov brix-prov--observed">20 Nodes · 31 Live Links</span>
@@ -2685,7 +2685,7 @@ export default function App() {
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
-                    <h2 className="brix-card__title">Live Equipment Lead Time Index (Q4 2026)</h2>
+                    <h2 className="brix-card__title">Equipment Lead Times</h2>
                     <p className="brix-card__sub">Market OEM lead-time benchmarks across hyperscale electrical, generation, and liquid cooling hardware.</p>
                   </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -2735,7 +2735,7 @@ export default function App() {
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
-                    <h2 className="brix-card__title">OCP Knowledge Graph &amp; Spec Revision Watch</h2>
+                    <h2 className="brix-card__title">Design Standards &amp; Spec Revisions</h2>
                     <p className="brix-card__sub">Revision-aware Open Compute Project standards linked to certified suppliers and active RFP packages.</p>
                   </div>
                 </div>
@@ -2772,7 +2772,7 @@ export default function App() {
             <section className="brix-card">
               <div className="brix-card__head">
                 <div>
-                  <h2 className="brix-card__title">Executive Meetings &amp; Action Extraction</h2>
+                  <h2 className="brix-card__title">Meeting Notes &amp; Action Items</h2>
                   <p className="brix-card__sub">Record OAC reviews, extract timestamped action items, and file them directly into the Master P&amp;D Log.</p>
                 </div>
                 <button
@@ -2917,7 +2917,7 @@ export default function App() {
               <section className="brix-card">
                 <div className="brix-card__head">
                   <div>
-                    <h2 className="brix-card__title">Autonomous Brix AI Runs</h2>
+                    <h2 className="brix-card__title">Automated AI Workflows</h2>
                     <p className="brix-card__sub">Trigger auditable supply-chain, schedule, and commissioning runs with human-in-the-loop approval gates.</p>
                   </div>
                   <button

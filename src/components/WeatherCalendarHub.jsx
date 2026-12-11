@@ -259,7 +259,7 @@ export default function WeatherCalendarHub({ onNotify }) {
           <div className="brix-ios27-cal__head">
             <div>
               <h2 className="brix-card__title" style={{ fontSize: 22 }}>{monthLabel}</h2>
-              <p className="brix-card__sub">Brix Atmospheric Ops Calendar · Milestones, Gate Windows &amp; Holidays</p>
+              <p className="brix-card__sub">Site Schedule, Gate Windows &amp; Regional Holidays</p>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => { setViewYear(clock.year); setViewMonth(clock.month); setSelectedDate(clock.isoToday); }}>
