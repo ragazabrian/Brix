@@ -13837,3 +13837,55 @@ svg.brix-infog-svg,
   flex-shrink: 0 !important;
   margin-bottom: 10px !important;
 }
+
+
+/* ==========================================================================
+   Unified Executive Dashboard Data Table System (Flush Zero-Gap Rows)
+   ========================================================================== */
+.brix-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 16px;
+}
+
+.brix-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.brix-table thead th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--brix-muted);
+  padding: 10px 14px;
+  background: var(--brix-surface-2);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .brix-table thead th {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brix-table tbody td {
+  padding: 11px 14px;
+  vertical-align: middle;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  color: var(--brix-ink);
+  line-height: 1.4;
+}
+
+[data-theme="dark"] .brix-table tbody td {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.brix-table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.brix-table tbody tr:hover {
+  background: rgba(41, 110, 241, 0.05);
+}

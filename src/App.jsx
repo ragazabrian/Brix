@@ -2214,130 +2214,198 @@ export default function App() {
 
           {/* ======================== 4. LAST-MILE DELIVERY & GATE SCHEDULING ======================== */}
           {page === "last-mile" && (
-            <section className="brix-card">
-              <div className="brix-card__head">
-                <div>
-                  <h2 className="brix-card__title">Site Deliveries &amp; Gate Schedule</h2>
-                  <p className="brix-card__sub">
-                    Automated dock/crane conflict detection, interactive SVG site plan rerouting, and carrier SMS coordination.
-                  </p>
-                </div>
-                <span className="brix-prov brix-prov--observed">Site Line Active · SMS / Voice</span>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {deliveries.map((d) => (
-                  <div key={d.id} className="brix-inner-row" style={{ flexWrap: "wrap", alignItems: "flex-start" }}>
-                    <div style={{ flex: "1 1 320px", display: "flex", flexDirection: "column", gap: 5 }}>
-                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                        <span className="brix-prov tabular">{d.slot}</span>
-                        <strong>{d.gate}</strong>
-                        <StatusBadge status={d.status} />
-                      </div>
-                      <div style={{ fontWeight: 600, fontSize: 14 }}>{d.code} · {d.item}</div>
-                      <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>
-                        Carrier: {d.carrier} · Unload: {d.equipment}
-                      </div>
-                      {d.conflict && (
-                        <div style={{ fontSize: 12.5, color: "var(--brix-risk)", fontWeight: 600 }}>
-                          Conflict detected: {d.conflict}
-                        </div>
-                      )}
+            <div className="brix-section-stack">
+              <div className="brix-grid-4">
+                {[
+                  { title: "Scheduled Deliveries", val: String(deliveries.length), sub: "Active gate windows today", status: "on-track" },
+                  { title: "Gate Conflicts", val: String(deliveries.filter((d) => d.conflict).length), sub: "Dock & crane overlap alerts", status: deliveries.some((d) => d.conflict) ? "critical" : "on-track" },
+                  { title: "Cleared Convoys", val: String(deliveries.filter((d) => !d.conflict).length), sub: "Ready for yard check-in", status: "on-track" },
+                  { title: "Carrier Dispatch", val: "SMS / Live", sub: "Automated gate rerouting", status: "on-track" }
+                ].map((m) => (
+                  <article key={m.title} className="brix-card">
+                    <div className="brix-card__head">
+                      <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--brix-muted)" }}>{m.title}</span>
+                      <StatusBadge status={m.status} />
                     </div>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                      <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setSelectedDelivery(d)}>
-                        Inspect Site Plan
-                      </button>
-                      {d.conflict ? (
-                        <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => resolveGateConflict(d.id)}>
-                          Move to Gate A
-                        </button>
-                      ) : (
-                        <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => sendGatePass(d)}>
-                          Send Gate Pass
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 28 }}>{m.val}</div>
+                    <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{m.sub}</div>
+                  </article>
                 ))}
               </div>
-            </section>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">Site Deliveries &amp; Gate Schedule</h2>
+                    <p className="brix-card__sub">
+                      Automated dock/crane conflict detection, interactive site plan rerouting, and carrier coordination.
+                    </p>
+                  </div>
+                  <span className="brix-prov brix-prov--observed">Site Line Active · SMS / Voice</span>
+                </div>
+                <div className="brix-table-wrap">
+                  <table className="brix-table">
+                    <thead>
+                      <tr>
+                        <th>Window</th>
+                        <th>Gate</th>
+                        <th>Package &amp; Equipment</th>
+                        <th>Carrier &amp; Rigging</th>
+                        <th>Status</th>
+                        <th style={{ textAlign: "right" }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {deliveries.map((d) => (
+                        <tr key={d.id}>
+                          <td className="tabular" style={{ whiteSpace: "nowrap", fontWeight: 500 }}>{d.slot}</td>
+                          <td style={{ whiteSpace: "nowrap", fontWeight: 500 }}>{d.gate}</td>
+                          <td>
+                            <div style={{ fontWeight: 500 }}>{d.code} · {d.item}</div>
+                            {d.conflict && (
+                              <div style={{ fontSize: 12, color: "var(--brix-risk)", marginTop: 2 }}>
+                                Conflict: {d.conflict}
+                              </div>
+                            )}
+                          </td>
+                          <td style={{ color: "var(--brix-muted)" }}>{d.carrier} · {d.equipment}</td>
+                          <td><StatusBadge status={d.status} /></td>
+                          <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                            <div style={{ display: "inline-flex", gap: 6 }}>
+                              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setSelectedDelivery(d)}>
+                                Site Plan
+                              </button>
+                              {d.conflict ? (
+                                <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => resolveGateConflict(d.id)}>
+                                  Move to Gate A
+                                </button>
+                              ) : (
+                                <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => sendGatePass(d)}>
+                                  Send Pass
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
           )}
 
           {/* ======================== 4b. MATERIAL IN/OUT PASSES & QR GATE CHECK ======================== */}
           {page === "material-passes" && (
-            <section className="brix-card">
-              <div className="brix-card__head">
-                <div>
-                  <h2 className="brix-card__title">Gate Passes &amp; QR Check-In</h2>
-                  <p className="brix-card__sub">
-                    Track inbound and outbound equipment by floor level and returnable status with instant QR + 6-digit OTP gate check-in.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="brix-btn brix-btn--primary brix-btn--sm"
-                  onClick={() => {
-                    const id = `MP-${2044 + materialPasses.length}`;
-                    const otp = `${Math.floor(100 + Math.random() * 899)}-${Math.floor(100 + Math.random() * 899)}`;
-                    setMaterialPasses((prev) => [
-                      { id, direction: "Inbound", item: "3.0 MW UPS Switchgear Cabinet #2", level: "Hall 4 · Electrical Room", returnable: "Non-Returnable", otp, status: "on-track", stage: "Issued" },
-                      ...prev
-                    ]);
-                    notify(`Issued QR Gate Pass ${id} (OTP ${otp})`);
-                  }}
-                >
-                  + Issue Material Pass
-                </button>
-              </div>
-              <div className="brix-grid-3">
-                {materialPasses.map((mp) => (
-                  <article key={mp.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 12 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                      <span className="brix-prov brix-prov--observed">{mp.id} · {mp.direction}</span>
-                      <StatusBadge status={mp.status} />
+            <div className="brix-section-stack">
+              <div className="brix-grid-4">
+                {[
+                  { title: "Total Gate Passes", val: String(materialPasses.length), sub: "Tracked with QR & OTP", status: "on-track" },
+                  { title: "Inbound Deliveries", val: String(materialPasses.filter((m) => m.direction === "Inbound").length), sub: "OFCI & MEP materials", status: "on-track" },
+                  { title: "Outbound / Returnable", val: String(materialPasses.filter((m) => m.direction === "Outbound").length), sub: "Rigging & yard equipment", status: "at-risk" },
+                  { title: "Verified at Gate", val: String(materialPasses.filter((m) => m.stage === "Closed").length), sub: "Signed off by security", status: "on-track" }
+                ].map((m) => (
+                  <article key={m.title} className="brix-card">
+                    <div className="brix-card__head">
+                      <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--brix-muted)" }}>{m.title}</span>
+                      <StatusBadge status={m.status} />
                     </div>
-                    <div>
-                      <strong style={{ fontSize: 14.5 }}>{mp.item}</strong>
-                      <div style={{ fontSize: 12.5, color: "var(--brix-muted)", marginTop: 2 }}>
-                        {mp.level} · {mp.returnable}
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 10, borderRadius: 10, background: "var(--brix-panel)", border: "1px solid var(--brix-border)" }}>
-                      <div>
-                        <div style={{ fontSize: 11, color: "var(--brix-muted)" }}>Gate OTP Code</div>
-                        <strong className="tabular" style={{ fontSize: 18, letterSpacing: "0.06em" }}>{mp.otp}</strong>
-                        <div style={{ fontSize: 11, color: "var(--brix-accent)", marginTop: 2 }}>{mp.stage}</div>
-                      </div>
-                      <RealQrCode
-                        value={`https://ragazabrian.github.io/Brix/?gatePass=${encodeURIComponent(mp.id)}&otp=${encodeURIComponent(mp.otp)}&dir=${encodeURIComponent(mp.direction)}`}
-                        size={84}
-                        label={`Brix Gate Pass ${mp.id}`}
-                        onInspect={(url) => {
-                          if (!url) return;
-                          const a = document.createElement("a");
-                          a.href = url;
-                          a.download = `brix-gate-pass-${mp.id}.png`;
-                          a.click();
-                          notify(`Downloaded scannable QR PNG for ${mp.id}`);
-                        }}
-                      />
-                    </div>
-                    {mp.stage !== "Closed" && (
-                      <button
-                        type="button"
-                        className="brix-btn brix-btn--ghost brix-btn--sm"
-                        onClick={() => {
-                          setMaterialPasses((prev) => prev.map((x) => (x.id === mp.id ? { ...x, status: "on-track", stage: "Closed" } : x)));
-                          notify(`Verified & closed gate pass ${mp.id}`);
-                        }}
-                      >
-                        Mark Verified at Gate
-                      </button>
-                    )}
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 28 }}>{m.val}</div>
+                    <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{m.sub}</div>
                   </article>
                 ))}
               </div>
-            </section>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">Gate Passes &amp; QR Check-In</h2>
+                    <p className="brix-card__sub">
+                      Track inbound and outbound equipment by floor level and returnable status with instant QR + 6-digit OTP gate check-in.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--primary brix-btn--sm"
+                    onClick={() => {
+                      const id = `MP-${2044 + materialPasses.length}`;
+                      const otp = `${Math.floor(100 + Math.random() * 899)}-${Math.floor(100 + Math.random() * 899)}`;
+                      setMaterialPasses((prev) => [
+                        { id, direction: "Inbound", item: "3.0 MW UPS Switchgear Cabinet #2", level: "Hall 4 · Electrical Room", returnable: "Non-Returnable", otp, status: "on-track", stage: "Issued" },
+                        ...prev
+                      ]);
+                      notify(`Issued QR Gate Pass ${id} (OTP ${otp})`);
+                    }}
+                  >
+                    + Issue Material Pass
+                  </button>
+                </div>
+                <div className="brix-table-wrap">
+                  <table className="brix-table">
+                    <thead>
+                      <tr>
+                        <th>Pass ID</th>
+                        <th>Equipment &amp; Floor Level</th>
+                        <th>Type</th>
+                        <th>Gate OTP</th>
+                        <th>QR Code</th>
+                        <th>Status</th>
+                        <th style={{ textAlign: "right" }}>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {materialPasses.map((mp) => (
+                        <tr key={mp.id}>
+                          <td className="tabular" style={{ whiteSpace: "nowrap", fontWeight: 500 }}>
+                            <div>{mp.id}</div>
+                            <span style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{mp.direction}</span>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 500 }}>{mp.item}</div>
+                            <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{mp.level}</div>
+                          </td>
+                          <td style={{ color: "var(--brix-muted)", whiteSpace: "nowrap" }}>{mp.returnable}</td>
+                          <td className="tabular" style={{ whiteSpace: "nowrap" }}>
+                            <strong style={{ fontSize: 14, letterSpacing: "0.04em" }}>{mp.otp}</strong>
+                            <div style={{ fontSize: 11, color: "var(--brix-accent)" }}>{mp.stage}</div>
+                          </td>
+                          <td>
+                            <RealQrCode
+                              value={`https://ragazabrian.github.io/Brix/?gatePass=${encodeURIComponent(mp.id)}&otp=${encodeURIComponent(mp.otp)}&dir=${encodeURIComponent(mp.direction)}`}
+                              size={52}
+                              label={`Brix Gate Pass ${mp.id}`}
+                              onInspect={(url) => {
+                                if (!url) return;
+                                const a = document.createElement("a");
+                                a.href = url;
+                                a.download = `brix-gate-pass-${mp.id}.png`;
+                                a.click();
+                                notify(`Downloaded scannable QR PNG for ${mp.id}`);
+                              }}
+                            />
+                          </td>
+                          <td><StatusBadge status={mp.status} /></td>
+                          <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                            {mp.stage !== "Closed" ? (
+                              <button
+                                type="button"
+                                className="brix-btn brix-btn--primary brix-btn--sm"
+                                onClick={() => {
+                                  setMaterialPasses((prev) => prev.map((x) => (x.id === mp.id ? { ...x, status: "on-track", stage: "Closed" } : x)));
+                                  notify(`Verified & closed gate pass ${mp.id}`);
+                                }}
+                              >
+                                Verify at Gate
+                              </button>
+                            ) : (
+                              <span style={{ fontSize: 12, color: "var(--brix-muted)" }}>Verified</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
           )}
 
           {/* ======================== 4c. SITE FIELD CHAT & MOVE APPROVALS ======================== */}
@@ -2421,96 +2489,160 @@ export default function App() {
 
           {/* ======================== 3c. JOBSITE SAFETY & REALITY CAPTURE ======================== */}
           {page === "safety-capture" && (
-            <section className="brix-card">
-              <div className="brix-card__head">
-                <div>
-                  <h2 className="brix-card__title">Jobsite Safety &amp; 360° Progress</h2>
-                  <p className="brix-card__sub">
-                    AI video analytics for PPE compliance, crane exclusion monitoring, and BIM-vs-Field progress verification.
-                  </p>
-                </div>
-                <span className="brix-prov brix-prov--confirmed">98.7% Portfolio PPE Compliance</span>
-              </div>
-              <div className="brix-grid-3">
-                {safetyZones.map((z) => (
-                  <article key={z.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                      <strong style={{ fontSize: 14 }}>{z.zone}</strong>
-                      <StatusBadge status={z.ack ? "on-track" : z.status} />
+            <div className="brix-section-stack">
+              <div className="brix-grid-4">
+                {[
+                  { title: "PPE Compliance", val: "98.7%", sub: "Portfolio computer vision", status: "on-track" },
+                  { title: "Monitored Zones", val: String(safetyZones.length), sub: "Active 360° & LiDAR feeds", status: "on-track" },
+                  { title: "Open Safety Alerts", val: String(safetyZones.filter((z) => z.alert && !z.ack).length), sub: "Pending supervisor dispatch", status: safetyZones.some((z) => z.alert && !z.ack) ? "critical" : "on-track" },
+                  { title: "Last 360° Sync", val: "9m ago", sub: "BIM vs field variance check", status: "on-track" }
+                ].map((m) => (
+                  <article key={m.title} className="brix-card">
+                    <div className="brix-card__head">
+                      <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--brix-muted)" }}>{m.title}</span>
+                      <StatusBadge status={m.status} />
                     </div>
-                    <div style={{ display: "flex", gap: 14, fontSize: 12.5 }}>
-                      <span>PPE: <strong className="tabular">{z.ppe}</strong></span>
-                      <span>BIM vs Field: <strong className="tabular">{z.bimDelta}</strong></span>
-                    </div>
-                    {z.alert && !z.ack ? (
-                      <>
-                        <div style={{ fontSize: 12.5, color: "var(--brix-risk)", fontWeight: 600 }}>{z.alert}</div>
-                        <button
-                          type="button"
-                          className="brix-btn brix-btn--primary brix-btn--sm"
-                          onClick={() => {
-                            setSafetyZones((prev) => prev.map((x) => (x.id === z.id ? { ...x, ack: true } : x)));
-                            notify(`Safety alert acknowledged for ${z.zone}`);
-                          }}
-                        >
-                          Acknowledge &amp; Dispatch Lead
-                        </button>
-                      </>
-                    ) : (
-                      <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>All visual checks cleared · 360° LiDAR synced 9m ago</div>
-                    )}
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 28 }}>{m.val}</div>
+                    <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{m.sub}</div>
                   </article>
                 ))}
               </div>
-            </section>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">Jobsite Safety &amp; 360° Progress</h2>
+                    <p className="brix-card__sub">
+                      Live PPE compliance telemetry, crane exclusion monitoring, and BIM-vs-Field progress verification.
+                    </p>
+                  </div>
+                  <span className="brix-prov brix-prov--confirmed">98.7% Portfolio PPE Compliance</span>
+                </div>
+                <div className="brix-table-wrap">
+                  <table className="brix-table">
+                    <thead>
+                      <tr>
+                        <th>Jobsite Zone</th>
+                        <th>PPE Score</th>
+                        <th>BIM vs Field</th>
+                        <th>Inspection / Alert</th>
+                        <th>Status</th>
+                        <th style={{ textAlign: "right" }}>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {safetyZones.map((z) => (
+                        <tr key={z.id}>
+                          <td style={{ fontWeight: 500 }}>{z.zone}</td>
+                          <td className="tabular" style={{ fontWeight: 500 }}>{z.ppe}</td>
+                          <td className="tabular">{z.bimDelta}</td>
+                          <td>
+                            {z.alert && !z.ack ? (
+                              <span style={{ color: "var(--brix-risk)", fontWeight: 500 }}>{z.alert}</span>
+                            ) : (
+                              <span style={{ color: "var(--brix-muted)" }}>All visual checks cleared · 360° LiDAR synced 9m ago</span>
+                            )}
+                          </td>
+                          <td><StatusBadge status={z.ack ? "on-track" : z.status} /></td>
+                          <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                            {z.alert && !z.ack ? (
+                              <button
+                                type="button"
+                                className="brix-btn brix-btn--primary brix-btn--sm"
+                                onClick={() => {
+                                  setSafetyZones((prev) => prev.map((x) => (x.id === z.id ? { ...x, ack: true } : x)));
+                                  notify(`Safety alert acknowledged for ${z.zone}`);
+                                }}
+                              >
+                                Acknowledge &amp; Dispatch
+                              </button>
+                            ) : (
+                              <span style={{ fontSize: 12, color: "var(--brix-muted)" }}>Cleared</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
           )}
 
           {/* ======================== 5b. AI CONTRACT & SCOPE RISK ANALYZER ======================== */}
           {page === "contract-risk" && (
-            <section className="brix-card">
-              <div className="brix-card__head">
-                <div>
-                  <h2 className="brix-card__title">Contract Risk &amp; Scope Review</h2>
-                  <p className="brix-card__sub">
-                    Automated legal and commercial clause extraction flagging warranty traps, escalation clauses, and spec exceptions.
-                  </p>
-                </div>
-                <span className="brix-prov brix-prov--observed">
-                  {contractClauses.filter((c) => !c.resolved).length} open redlines
-                </span>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {contractClauses.map((c) => (
-                  <div key={c.id} className="brix-inner-row" style={{ flexWrap: "wrap", alignItems: "flex-start" }}>
-                    <div style={{ flex: "1 1 340px", display: "flex", flexDirection: "column", gap: 6 }}>
-                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                        <strong>{c.pkg}</strong>
-                        <span className="brix-prov">{c.clause}</span>
-                        <StatusBadge status={c.resolved ? "on-track" : c.risk} />
-                      </div>
-                      <div style={{ fontSize: 13.5 }}><strong>Risk:</strong> {c.issue}</div>
-                      <div style={{ fontSize: 13, color: "var(--brix-accent)" }}><strong>Recommended Redline:</strong> {c.redline}</div>
+            <div className="brix-section-stack">
+              <div className="brix-grid-4">
+                {[
+                  { title: "Clauses Reviewed", val: String(contractClauses.length), sub: "Automated legal & scope scan", status: "on-track" },
+                  { title: "Open Redlines", val: String(contractClauses.filter((c) => !c.resolved).length), sub: "Awaiting commercial sign-off", status: contractClauses.some((c) => !c.resolved) ? "at-risk" : "on-track" },
+                  { title: "Resolved Clauses", val: String(contractClauses.filter((c) => c.resolved).length), sub: "Protected in final PO", status: "on-track" },
+                  { title: "Protected Exposure", val: "$1.84M", sub: "Warranty & escalation caps", status: "on-track" }
+                ].map((m) => (
+                  <article key={m.title} className="brix-card">
+                    <div className="brix-card__head">
+                      <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--brix-muted)" }}>{m.title}</span>
+                      <StatusBadge status={m.status} />
                     </div>
-                    <div>
-                      {c.resolved ? (
-                        <StatusBadge status="on-track" />
-                      ) : (
-                        <button
-                          type="button"
-                          className="brix-btn brix-btn--primary brix-btn--sm"
-                          onClick={() => {
-                            setContractClauses((prev) => prev.map((x) => (x.id === c.id ? { ...x, resolved: true } : x)));
-                            notify(`Applied redline for ${c.clause}`);
-                          }}
-                        >
-                          Accept Redline
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                    <div className="brix-kpi-val tabular" style={{ fontSize: 28 }}>{m.val}</div>
+                    <div style={{ fontSize: 12.5, color: "var(--brix-muted)" }}>{m.sub}</div>
+                  </article>
                 ))}
               </div>
-            </section>
+              <section className="brix-card">
+                <div className="brix-card__head">
+                  <div>
+                    <h2 className="brix-card__title">Contract Risk &amp; Scope Review</h2>
+                    <p className="brix-card__sub">
+                      Automated legal and commercial clause extraction flagging warranty traps, escalation clauses, and spec exceptions.
+                    </p>
+                  </div>
+                  <span className="brix-prov brix-prov--observed">
+                    {contractClauses.filter((c) => !c.resolved).length} open redlines
+                  </span>
+                </div>
+                <div className="brix-table-wrap">
+                  <table className="brix-table">
+                    <thead>
+                      <tr>
+                        <th>Package</th>
+                        <th>Clause</th>
+                        <th>Identified Risk</th>
+                        <th>Recommended Redline</th>
+                        <th>Status</th>
+                        <th style={{ textAlign: "right" }}>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {contractClauses.map((c) => (
+                        <tr key={c.id}>
+                          <td style={{ fontWeight: 500, whiteSpace: "nowrap" }}>{c.pkg}</td>
+                          <td className="tabular" style={{ whiteSpace: "nowrap" }}><span className="brix-prov">{c.clause}</span></td>
+                          <td>{c.issue}</td>
+                          <td style={{ color: "var(--brix-accent)" }}>{c.redline}</td>
+                          <td><StatusBadge status={c.resolved ? "on-track" : c.risk} /></td>
+                          <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                            {c.resolved ? (
+                              <span style={{ fontSize: 12, color: "var(--brix-muted)" }}>Applied</span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="brix-btn brix-btn--primary brix-btn--sm"
+                                onClick={() => {
+                                  setContractClauses((prev) => prev.map((x) => (x.id === c.id ? { ...x, resolved: true } : x)));
+                                  notify(`Applied redline for ${c.clause}`);
+                                }}
+                              >
+                                Accept Redline
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
           )}
 
           {/* ======================== 8b. EMBODIED CARBON & EPD LEDGER ======================== */}
