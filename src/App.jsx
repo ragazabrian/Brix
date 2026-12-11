@@ -74,6 +74,7 @@ const ObsidianGraph = lazy(() => import("./components/ObsidianGraph.jsx"));
 const ExecutiveAnalytics = lazy(() => import("./components/ExecutiveAnalytics.jsx"));
 const EditableDatabase = lazy(() => import("./components/EditableDatabase.jsx"));
 const AppleSettingsModal = lazy(() => import("./components/AppleSettingsModal.jsx"));
+const WhatsNewModal = lazy(() => import("./components/WhatsNewModal.jsx"));
 const InteractiveInfographics = lazy(() => import("./components/InteractiveInfographics.jsx"));
 const BrixStudioDocs = lazy(() => import("./components/BrixStudioDocs.jsx"));
 const BrixCommunicationsHub = lazy(() => import("./components/BrixCommunicationsHub.jsx"));
@@ -437,6 +438,10 @@ export default function App() {
 
   const [sitesList, setSitesList] = useState(() => savedWs.sitesList || INITIAL_SITES);
   const [active3dCampusId, setActive3dCampusId] = useState("dfw-11");
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [whatsNewSeen, setWhatsNewSeen] = useState(() => {
+    try { return localStorage.getItem("brix_whatsnew_seen_v26") === "1"; } catch { return false; }
+  });
   const [addSiteOpen, setAddSiteOpen] = useState(false);
   const [newSite, setNewSite] = useState({ name: "", loc: "", stage: "Site prep & earthwork", pm: "Brian Ragaza" });
 
@@ -1313,6 +1318,25 @@ export default function App() {
         </nav>
 
         <div className="brix-rail__foot">
+          <motion.button
+            type="button"
+            className={`brix-rail__btn ${whatsNewOpen ? "is-active" : ""}`}
+            onClick={() => {
+              setWhatsNewOpen((o) => !o);
+              if (!whatsNewSeen) {
+                setWhatsNewSeen(true);
+                try { localStorage.setItem("brix_whatsnew_seen_v26", "1"); } catch { }
+              }
+            }}
+            aria-label="What's New · Product Release Notes"
+            title="What's New"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.94 }}
+            transition={BRIX_SPRING.snappy}
+          >
+            <HugeiconsIcon icon={SparklesIcon} size={19} strokeWidth={1.75} />
+            {!whatsNewSeen && <span className="brix-rail__dot" aria-hidden="true" />}
+          </motion.button>
           <motion.button
             type="button"
             className="brix-rail__btn"
@@ -3478,6 +3502,16 @@ export default function App() {
 
       {/* Cross-Device Dynamic Island / Live Activity Delivery Pill (iOS, Android, macOS, Windows) */}
       <BrixLiveIsland onNavigate={setPage} onNotify={notify} />
+
+      {/* What's New · Product Release Notes Drawer (Launched from Left Nav Rail above Theme Toggle) */}
+      <Suspense fallback={null}>
+        <WhatsNewModal
+          open={whatsNewOpen}
+          onClose={() => setWhatsNewOpen(false)}
+          onNavigate={setPage}
+          onNotify={notify}
+        />
+      </Suspense>
 
       {/* Brix Studio Brix Desktop + Studio Two-Pane System Settings Window */}
       {profileOpen && (

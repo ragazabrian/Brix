@@ -413,7 +413,7 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
             { id: "cash", label: "Smart Cash Forecast" },
             { id: "vendor-maps", label: "Vendor Log Mapper" },
             { id: "owner-bid", label: "Owner Share & Bid QA" },
-            { id: "health-releases", label: "Data Health & What's New" }
+            { id: "health-releases", label: "Data Health" }
           ].map((t) => (
             <motion.button
               key={t.id}
@@ -900,77 +900,6 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* In-App What's New & Release Publisher */}
-          <div className="brix-card">
-            <div className="brix-card__head" style={{ flexWrap: "wrap", gap: 8 }}>
-              <div>
-                <h3 className="brix-card__title">What&apos;s New · Pod Release Notes</h3>
-                <p className="brix-card__sub">Outcome-focused updates scoped by pod and client rollout.</p>
-              </div>
-              <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                {["All", "Supply Chain", "Procurement", "Last-Mile Delivery"].map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    className={`bg-chip ${podFilter === p ? "is-active" : ""}`}
-                    style={{ fontSize: 11, padding: "4px 9px" }}
-                    onClick={() => setPodFilter(p)}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 280, overflowY: "auto" }}>
-              {releases
-                .filter((r) => podFilter === "All" || r.pod === podFilter)
-                .map((r) => (
-                  <div key={r.id} className="brix-inner-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%", alignItems: "center", gap: 8 }}>
-                      <span className="brix-prov brix-prov--observed">{r.pod} · {r.bucket}</span>
-                      <span className="tabular" style={{ fontSize: 11, color: "var(--brix-quiet)" }}>{r.date}</span>
-                    </div>
-                    <strong style={{ fontSize: 13 }}>{r.title}</strong>
-                    <p style={{ margin: 0, fontSize: 12.5, color: "var(--brix-muted)", lineHeight: 1.45 }}>{r.outcome}</p>
-                  </div>
-                ))}
-            </div>
-
-            <form onSubmit={handlePublishRelease} style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 10, borderTop: "1px solid var(--brix-border)" }}>
-              <strong style={{ fontSize: 12.5 }}>Publish In-App Release Note</strong>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <select
-                  value={releaseDraft.pod}
-                  onChange={(e) => setReleaseDraft((p) => ({ ...p, pod: e.target.value }))}
-                  style={{ padding: "6px 10px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
-                >
-                  <option value="Supply Chain">Supply Chain</option>
-                  <option value="Procurement">Procurement</option>
-                  <option value="Last-Mile Delivery">Last-Mile Delivery</option>
-                  <option value="Platform & AI">Platform &amp; AI</option>
-                </select>
-                <input
-                  type="text"
-                  placeholder="Release title..."
-                  value={releaseDraft.title}
-                  onChange={(e) => setReleaseDraft((p) => ({ ...p, title: e.target.value }))}
-                  style={{ flex: 1, minWidth: 160, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
-                />
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <input
-                  type="text"
-                  placeholder="Client outcome summary..."
-                  value={releaseDraft.outcome}
-                  onChange={(e) => setReleaseDraft((p) => ({ ...p, outcome: e.target.value }))}
-                  style={{ flex: 1, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--brix-border-strong)", background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
-                />
-                <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Publish</button>
-              </div>
-            </form>
           </div>
         </div>
       )}
