@@ -3,6 +3,7 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   BrixAccordion,
@@ -184,7 +185,7 @@ export function BudgetsView({ onDownload, onNotify }) {
         </div>
       </section>
 
-      {revTarget && (
+      {revTarget && typeof document !== "undefined" && createPortal(
         <div className="brix-drawer-backdrop" style={{ justifyContent: "center", alignItems: "center", padding: 16 }} onClick={(e) => { if (e.target === e.currentTarget) setRevTarget(null); }}>
           <form className="brix-card" style={{ maxWidth: 440, width: "100%" }} onSubmit={addRevision}>
             <div className="brix-card__head">
@@ -205,7 +206,8 @@ export function BudgetsView({ onDownload, onNotify }) {
               <button type="submit" className="brix-btn brix-btn--primary brix-btn--sm">Record Revision</button>
             </div>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -522,52 +524,57 @@ export function PresentationsView({ onDownload, onNotify }) {
         </div>
       </div>
 
-      <div className={presenting ? "brix-drawer-backdrop" : ""} style={presenting ? { justifyContent: "center", alignItems: "center", padding: 24 } : undefined}>
-        <div className="brix-card" style={{ width: "100%", maxWidth: presenting ? 920 : "none", minHeight: presenting ? 440 : 280, justifyContent: "space-between", background: themeBg }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span className="brix-prov brix-prov--observed">{cur.tag}</span>
-            <span className="brix-prov tabular">Slide {idx + 1} / {slides.length}</span>
-          </div>
+      {(() => {
+        const slideCanvas = (
+          <div className={presenting ? "brix-drawer-backdrop" : ""} style={presenting ? { justifyContent: "center", alignItems: "center", padding: 24 } : undefined}>
+            <div className="brix-card" style={{ width: "100%", maxWidth: presenting ? 920 : "none", minHeight: presenting ? 440 : 280, justifyContent: "space-between", background: themeBg }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span className="brix-prov brix-prov--observed">{cur.tag}</span>
+                <span className="brix-prov tabular">Slide {idx + 1} / {slides.length}</span>
+              </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 12, margin: "18px 0" }}>
-            <input
-              type="text"
-              value={cur.title}
-              onChange={(e) => updateSlide({ title: e.target.value })}
-              style={{ background: "transparent", border: "none", color: "var(--brix-ink)", fontSize: presenting ? 30 : 22, fontWeight: 500, letterSpacing: "-0.025em", outline: "none", fontFamily: "inherit" }}
-            />
-            <input
-              type="text"
-              value={cur.metric}
-              onChange={(e) => updateSlide({ metric: e.target.value })}
-              className="tabular"
-              style={{ background: "transparent", border: "none", color: "var(--brix-accent)", fontSize: presenting ? 22 : 17, fontWeight: 500, outline: "none", fontFamily: "inherit" }}
-            />
-            <textarea
-              rows={3}
-              value={cur.body}
-              onChange={(e) => updateSlide({ body: e.target.value })}
-              style={{ background: "transparent", border: "1px solid var(--brix-border)", borderRadius: 10, padding: 10, color: "var(--brix-muted)", fontSize: presenting ? 16 : 14, lineHeight: 1.55, outline: "none", fontFamily: "inherit", resize: "vertical" }}
-            />
-          </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 12, margin: "18px 0" }}>
+                <input
+                  type="text"
+                  value={cur.title}
+                  onChange={(e) => updateSlide({ title: e.target.value })}
+                  style={{ background: "transparent", border: "none", color: "var(--brix-ink)", fontSize: presenting ? 30 : 22, fontWeight: 500, letterSpacing: "-0.025em", outline: "none", fontFamily: "inherit" }}
+                />
+                <input
+                  type="text"
+                  value={cur.metric}
+                  onChange={(e) => updateSlide({ metric: e.target.value })}
+                  className="tabular"
+                  style={{ background: "transparent", border: "none", color: "var(--brix-accent)", fontSize: presenting ? 22 : 17, fontWeight: 500, outline: "none", fontFamily: "inherit" }}
+                />
+                <textarea
+                  rows={3}
+                  value={cur.body}
+                  onChange={(e) => updateSlide({ body: e.target.value })}
+                  style={{ background: "transparent", border: "1px solid var(--brix-border)", borderRadius: 10, padding: 10, color: "var(--brix-muted)", fontSize: presenting ? 16 : 14, lineHeight: 1.55, outline: "none", fontFamily: "inherit", resize: "vertical" }}
+                />
+              </div>
 
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-            <div style={{ display: "flex", gap: 6 }}>
-              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={idx === 0} onClick={() => setIdx((i) => Math.max(0, i - 1))}>
-                <HugeiconsIcon icon={ArrowLeft01Icon} size={14} /> Prev
-              </button>
-              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={idx >= slides.length - 1} onClick={() => setIdx((i) => Math.min(slides.length - 1, i + 1))}>
-                Next <HugeiconsIcon icon={ArrowRight01Icon} size={14} />
-              </button>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={idx === 0} onClick={() => setIdx((i) => Math.max(0, i - 1))}>
+                    <HugeiconsIcon icon={ArrowLeft01Icon} size={14} /> Prev
+                  </button>
+                  <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" disabled={idx >= slides.length - 1} onClick={() => setIdx((i) => Math.min(slides.length - 1, i + 1))}>
+                    Next <HugeiconsIcon icon={ArrowRight01Icon} size={14} />
+                  </button>
+                </div>
+                {presenting && (
+                  <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setPresenting(false)}>
+                    Exit Full Screen
+                  </button>
+                )}
+              </div>
             </div>
-            {presenting && (
-              <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setPresenting(false)}>
-                Exit Full Screen
-              </button>
-            )}
           </div>
-        </div>
-      </div>
+        );
+        return presenting && typeof document !== "undefined" ? createPortal(slideCanvas, document.body) : slideCanvas;
+      })()}
     </section>
   );
 }

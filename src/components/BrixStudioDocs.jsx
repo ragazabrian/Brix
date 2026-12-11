@@ -3,6 +3,7 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import FileTypeLogo from "./FileTypeLogo.jsx";
 import {
@@ -1663,8 +1664,8 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
         </div>
       )}
 
-      {/* Fullscreen Slides Presentation Mode */}
-      {presenting && (
+      {/* Fullscreen Slides Presentation Mode (portaled to document.body for full-viewport coverage) */}
+      {presenting && typeof document !== "undefined" && createPortal(
         <div className="brix-present-overlay">
           <div className={`brix-slide-canvas brix-slide-canvas--present brix-slide-theme--${activeSlide.theme}`}>
             <div style={{ fontSize: 13, letterSpacing: "0.08em", opacity: 0.72 }}>{activeSlide.kicker}</div>
@@ -1686,7 +1687,8 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
               <HugeiconsIcon icon={Cancel01Icon} size={13} /> Exit
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ===================== 4. BRIX VAULT (FULL-FEATURED AEC & PRODUCTION VAULT) ===================== */}

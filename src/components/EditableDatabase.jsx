@@ -3,6 +3,7 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { getProductImage } from "../utils/productImages.js";
 import {
@@ -1214,7 +1215,7 @@ export default function EditableDatabase({
       )}
 
       {/* ===================== NOTION-STYLE SIDE PEEK RECORD EDITOR ===================== */}
-      {peekItem && (
+      {peekItem && typeof document !== "undefined" && createPortal(
         <div
           className="brix-drawer-backdrop"
           role="dialog"
@@ -1345,11 +1346,12 @@ export default function EditableDatabase({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ===================== NOTION / MONDAY TEMPLATES GALLERY MODAL ===================== */}
-      {templatesOpen && (
+      {templatesOpen && typeof document !== "undefined" && createPortal(
         <div
           className="brix-drawer-backdrop"
           style={{ justifyContent: "center", alignItems: "center", padding: 16 }}
@@ -1427,7 +1429,8 @@ export default function EditableDatabase({
               <button type="submit" className="brix-btn brix-btn--ghost brix-btn--sm">Save Template</button>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );
