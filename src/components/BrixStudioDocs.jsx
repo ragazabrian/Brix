@@ -250,6 +250,9 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
   const [docFontSize, setDocFontSize] = useState(14);
   const [docAlign, setDocAlign] = useState("left");
   const [docZoom, setDocZoom] = useState(100);
+  const [docPreviewMode, setDocPreviewMode] = useState(false);
+  const [sheetTitle, setSheetTitle] = useState("DFW 11.034 · Enterprise OFCI & Cost Workbook");
+  const [deckTitle, setDeckTitle] = useState("Q4 2026 Hyperscale Executive Deck");
   const docTextareaRef = useRef(null);
 
   // 2. SHEETS (EXCEL) STATE
@@ -567,6 +570,14 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
             <button type="button" className="brix-office-rib-btn" onClick={() => insertDocSnippet("- Action item")}>• List</button>
             <button type="button" className="brix-office-rib-btn" onClick={() => insertDocSnippet("- [ ] Sign-off task")}>☑ Check</button>
             <button type="button" className="brix-office-rib-btn" onClick={() => insertDocSnippet("| Item | Owner | Status |\n| --- | --- | --- |\n| Switchgear | M. Reyes | Active |")}>⊞ Table</button>
+            <button
+              type="button"
+              className={`brix-office-rib-btn ${docPreviewMode ? "is-active" : ""}`}
+              style={{ marginLeft: "auto" }}
+              onClick={() => setDocPreviewMode((v) => !v)}
+            >
+              {docPreviewMode ? "Edit Mode" : "Preview"}
+            </button>
           </div>
 
           {/* Horizontal Inch Ruler */}
@@ -633,27 +644,71 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
               ))}
               <div style={{ fontSize: 11.5, color: "var(--brix-muted)", fontWeight: 500, marginTop: 12 }}>Outline</div>
               {docOutline.map((h, i) => (
-                <div key={i} className="brix-docs-outline-item" style={{ paddingLeft: h.level === 2 ? 12 : 4 }}>
+                <button
+                  key={i}
+                  type="button"
+                  className="brix-docs-outline-item"
+                  style={{ paddingLeft: h.level === 2 ? 12 : 4, border: 0, background: "transparent", textAlign: "left", width: "100%", cursor: "pointer", font: "inherit", color: "inherit" }}
+                  onClick={() => {
+                    setDocPreviewMode(false);
+                    const el = docTextareaRef.current;
+                    if (!el) return;
+                    const idx = activeDoc.content.indexOf(h.text);
+                    if (idx >= 0) {
+                      el.focus();
+                      el.setSelectionRange(idx, idx + h.text.length);
+                    }
+                  }}
+                >
                   {h.text}
-                </div>
+                </button>
               ))}
             </aside>
 
             <div className="brix-docs-desk">
               <div className="brix-docs-paper" style={{ transform: `scale(${docZoom / 100})`, transformOrigin: "top center" }}>
-                <textarea
-                  ref={docTextareaRef}
-                  className="brix-docs-editor"
-                  value={activeDoc.content}
-                  onChange={(e) => updateDoc({ content: e.target.value })}
-                  style={{ fontSize: docFontSize, textAlign: docAlign }}
-                />
+                {docPreviewMode ? (
+                  <div style={{ fontSize: docFontSize, textAlign: docAlign, lineHeight: 1.7, display: "flex", flexDirection: "column", gap: 8 }}>
+                    {(activeDoc.content || "").split("\n").map((line, li) => {
+                      if (line.startsWith("# ")) return <h1 key={li} style={{ margin: "6px 0 4px", fontSize: docFontSize + 10, fontWeight: 500 }}>{line.slice(2)}</h1>;
+                      if (line.startsWith("## ")) return <h2 key={li} style={{ margin: "10px 0 2px", fontSize: docFontSize + 5, fontWeight: 500 }}>{line.slice(3)}</h2>;
+                      if (line.startsWith("- [ ] ") || line.startsWith("- [x] ")) {
+                        const checked = line.startsWith("- [x] ");
+                        return (
+                          <label key={li} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => {
+                                const lines = activeDoc.content.split("\n");
+                                lines[li] = checked ? line.replace("- [x] ", "- [ ] ") : line.replace("- [ ] ", "- [x] ");
+                                updateDoc({ content: lines.join("\n") });
+                              }}
+                            />
+                            <span style={{ textDecoration: checked ? "line-through" : "none", opacity: checked ? 0.65 : 1 }}>{line.slice(6)}</span>
+                          </label>
+                        );
+                      }
+                      if (line.startsWith("- ")) return <div key={li} style={{ paddingLeft: 12 }}>• {line.slice(2)}</div>;
+                      if (!line.trim()) return <div key={li} style={{ height: 6 }} />;
+                      return <p key={li} style={{ margin: 0 }}>{line}</p>;
+                    })}
+                  </div>
+                ) : (
+                  <textarea
+                    ref={docTextareaRef}
+                    className="brix-docs-editor"
+                    value={activeDoc.content}
+                    onChange={(e) => updateDoc({ content: e.target.value })}
+                    style={{ fontSize: docFontSize, textAlign: docAlign }}
+                  />
+                )}
               </div>
             </div>
           </div>
 
           <div className="brix-office-statusbar">
-            <span>Page 1 of 1</span>
+            <span>Page 1 of 1 · ~{Math.max(1, Math.ceil(docWordCount / 220))} min read</span>
             <span className="tabular">{docWordCount} words · {activeDoc.content.length} characters</span>
           </div>
         </div>
@@ -666,7 +721,13 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
             <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
               <StudioAppLogo app="sheets" size={34} />
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: 15, fontWeight: 500 }}>DFW 11.034 · Enterprise OFCI &amp; Cost Workbook</div>
+                <input
+                  type="text"
+                  className="brix-office-doc-title"
+                  value={sheetTitle}
+                  onChange={(e) => setSheetTitle(e.target.value)}
+                  aria-label="Workbook title"
+                />
                 <div className="brix-office-menus">
                   {["File", "Home", "Insert", "Formulas", "Data", "Review", "View"].map((m) => (
                     <button
@@ -731,6 +792,13 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
             <button
               type="button"
               className="brix-office-rib-btn"
+              onClick={() => setCellAlign((p) => ({ ...p, [activeCellRef]: "center" }))}
+            >
+              Center
+            </button>
+            <button
+              type="button"
+              className="brix-office-rib-btn"
               onClick={() => setCellAlign((p) => ({ ...p, [activeCellRef]: "right" }))}
             >
               Right
@@ -749,6 +817,35 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
             >
               AVG
             </button>
+            <button
+              type="button"
+              className="brix-office-rib-btn"
+              onClick={() => updateSheetCell(selCell.r, selCell.c, `=MAX(${activeSheet.cols[selCell.c]}2:${activeSheet.cols[selCell.c]}${Math.max(2, selCell.r)})`)}
+            >
+              MAX
+            </button>
+            <button
+              type="button"
+              className="brix-office-rib-btn"
+              onClick={() => updateSheetCell(selCell.r, selCell.c, "")}
+            >
+              Clear Cell
+            </button>
+            {activeSheet.rows.length > 2 && selCell.r > 0 && (
+              <button
+                type="button"
+                className="brix-office-rib-btn"
+                onClick={() => {
+                  setWorkbook((prev) =>
+                    prev.map((sh) => (sh.id === activeSheet.id ? { ...sh, rows: sh.rows.filter((_, idx) => idx !== selCell.r) } : sh))
+                  );
+                  setSelCell((c) => ({ r: Math.max(0, c.r - 1), c: c.c }));
+                  onNotify?.(`Deleted row ${selCell.r + 1}`);
+                }}
+              >
+                Delete Row
+              </button>
+            )}
           </div>
 
           {/* Exact Excel Name Box + fx Formula Bar */}
@@ -843,10 +940,16 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
       {tab === "slides" && (
         <div className="brix-office-shell">
           <div className="brix-office-menubar">
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
               <StudioAppLogo app="slides" size={34} />
-              <div>
-                <div style={{ fontSize: 15, fontWeight: 500 }}>Q4 2026 Hyperscale Executive Deck</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <input
+                  type="text"
+                  className="brix-office-doc-title"
+                  value={deckTitle}
+                  onChange={(e) => setDeckTitle(e.target.value)}
+                  aria-label="Presentation deck title"
+                />
                 <div className="brix-office-menus">
                   {["File", "Edit", "View", "Insert", "Format", "Slide", "Arrange"].map((m) => (
                     <button
@@ -864,7 +967,7 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                         else if (m === "Insert") {
                           updateSlide({ bullets: [...(activeSlide.bullets || []), "New key executive takeaway"] });
                         } else if (m === "Format") {
-                          const themes = ["dark", "light", "blue"];
+                          const themes = ["obsidian", "cobalt", "light"];
                           const nextTheme = themes[(themes.indexOf(activeSlide.theme) + 1) % themes.length];
                           updateSlide({ theme: nextTheme });
                         } else if (m === "Slide") {
@@ -926,16 +1029,50 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
               <HugeiconsIcon icon={Copy01Icon} size={13} /> Duplicate
             </button>
             {slides.length > 1 && (
-              <button
-                type="button"
-                className="brix-office-rib-btn"
-                onClick={() => {
-                  setSlides((p) => p.filter((_, i) => i !== activeSlideIdx));
-                  setActiveSlideIdx((i) => Math.max(0, i - 1));
-                }}
-              >
-                <HugeiconsIcon icon={Delete02Icon} size={13} /> Delete
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="brix-office-rib-btn"
+                  disabled={activeSlideIdx === 0}
+                  onClick={() => {
+                    if (activeSlideIdx === 0) return;
+                    setSlides((p) => {
+                      const next = [...p];
+                      [next[activeSlideIdx - 1], next[activeSlideIdx]] = [next[activeSlideIdx], next[activeSlideIdx - 1]];
+                      return next;
+                    });
+                    setActiveSlideIdx((i) => i - 1);
+                  }}
+                >
+                  ↑ Move Up
+                </button>
+                <button
+                  type="button"
+                  className="brix-office-rib-btn"
+                  disabled={activeSlideIdx === slides.length - 1}
+                  onClick={() => {
+                    if (activeSlideIdx >= slides.length - 1) return;
+                    setSlides((p) => {
+                      const next = [...p];
+                      [next[activeSlideIdx + 1], next[activeSlideIdx]] = [next[activeSlideIdx], next[activeSlideIdx + 1]];
+                      return next;
+                    });
+                    setActiveSlideIdx((i) => i + 1);
+                  }}
+                >
+                  ↓ Move Down
+                </button>
+                <button
+                  type="button"
+                  className="brix-office-rib-btn"
+                  onClick={() => {
+                    setSlides((p) => p.filter((_, i) => i !== activeSlideIdx));
+                    setActiveSlideIdx((i) => Math.max(0, i - 1));
+                  }}
+                >
+                  <HugeiconsIcon icon={Delete02Icon} size={13} /> Delete
+                </button>
+              </>
             )}
           </div>
 
