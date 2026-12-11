@@ -12505,3 +12505,124 @@ svg.brix-infog-svg,
     display: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Authentic Apple Weather Sky Palette (Serene iOS/macOS Atmospheric Gradients)
+   Zero Cartoon Sun Orbs · Zero Spinning Rays · Crisp Apple Readability
+   ========================================================================== */
+.brix-apple-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.brix-apple-sky--sun {
+  background: linear-gradient(180deg, #1b5fa8 0%, #3282cf 48%, #5ea6e4 100%);
+}
+
+.brix-apple-sky--dusk {
+  background: linear-gradient(180deg, #1a4b8c 0%, #2f6db8 52%, #5c8ec9 100%);
+}
+
+.brix-apple-sky--partly-cloudy,
+.brix-apple-sky--fog {
+  background: linear-gradient(180deg, #3c658e 0%, #5a82a8 52%, #85a4c2 100%);
+}
+
+.brix-apple-sky--rain {
+  background: linear-gradient(180deg, #2b3a4a 0%, #415468 55%, #5b6f82 100%);
+}
+
+.brix-apple-sky--storm {
+  background: linear-gradient(180deg, #1c2536 0%, #2d3b52 55%, #465770 100%);
+}
+
+.brix-apple-sky--night {
+  background: linear-gradient(180deg, #0b132b 0%, #162447 55%, #233863 100%);
+}
+
+.brix-apple-sky--snow,
+.brix-apple-sky--alpine {
+  background: linear-gradient(180deg, #476c94 0%, #6b8eb3 54%, #95b2cf 100%);
+}
+
+.brix-apple-sky__zenith {
+  position: absolute;
+  top: -35%;
+  right: -12%;
+  width: 75%;
+  height: 95%;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 248, 225, 0.1) 38%, rgba(255, 255, 255, 0) 70%);
+}
+
+.brix-apple-sky__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 65% 32% at 22% 18%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(ellipse 58% 28% at 78% 36%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 74%);
+  animation: brixVeilDrift 38s ease-in-out infinite alternate;
+}
+
+.brix-apple-sky__stars {
+  position: absolute;
+  inset: 0;
+}
+
+.brix-apple-sky__star {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  animation: brixStarTwinkle 4.2s ease-in-out infinite;
+}
+
+.brix-apple-sky__rain {
+  position: absolute;
+  inset: -20px 0 0;
+}
+
+.brix-apple-sky__drop {
+  position: absolute;
+  top: -24px;
+  width: 1px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(226, 238, 252, 0.8) 100%);
+  transform: rotate(10deg);
+  animation: brixRainFall 0.75s linear infinite;
+}
+
+.brix-apple-sky__flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 68% 18%, rgba(224, 242, 254, 0.28) 0%, transparent 65%);
+  opacity: 0;
+  animation: brixLightningFlash 11s ease-in-out infinite;
+}
+
+.brix-apple-sky__snow {
+  position: absolute;
+  inset: -12px 0 0;
+}
+
+.brix-apple-sky__flake {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  animation: brixSnowFall 6s ease-in-out infinite;
+}
+
+@keyframes brixVeilDrift {
+  0% { transform: translateX(-3%); }
+  100% { transform: translateX(3%); }
+}
+
+.brix-ios27-weather > *:not(.brix-apple-sky),
+.brix-widget--weather > *:not(.brix-apple-sky) {
+  position: relative;
+  z-index: 2;
+}
