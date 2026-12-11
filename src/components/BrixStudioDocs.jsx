@@ -195,6 +195,50 @@ function evalFormula(raw, rows, depth = 0) {
   return s;
 }
 
+function StudioAppLogo({ app = "docs", size = 24 }) {
+  if (app === "docs") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="#296ef1" />
+        <path d="M10 8h8l4 4v12a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z" fill="#ffffff" fillOpacity="0.96" />
+        <path d="M18 8v4h4" fill="#93c5fd" />
+        <rect x="11" y="15" width="10" height="1.8" rx="0.9" fill="#296ef1" />
+        <rect x="11" y="18.6" width="10" height="1.8" rx="0.9" fill="#296ef1" />
+        <rect x="11" y="22.2" width="6.5" height="1.8" rx="0.9" fill="#60a5fa" />
+      </svg>
+    );
+  }
+  if (app === "sheets") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="#00a859" />
+        <rect x="7" y="8" width="18" height="16" rx="2.5" fill="#ffffff" fillOpacity="0.96" />
+        <rect x="7" y="8" width="18" height="4.5" rx="2" fill="#86efac" />
+        <line x1="7" y1="16" x2="25" y2="16" stroke="#00a859" strokeWidth="1.5" />
+        <line x1="7" y1="20" x2="25" y2="20" stroke="#00a859" strokeWidth="1.5" />
+        <line x1="14" y1="12.5" x2="14" y2="24" stroke="#00a859" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+  if (app === "slides") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="#f59e0b" />
+        <rect x="6.5" y="9" width="19" height="14" rx="2.5" fill="#ffffff" fillOpacity="0.96" />
+        <polygon points="14,12.5 20,16 14,19.5" fill="#f59e0b" />
+      </svg>
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="#4f46e5" />
+      <path d="M16 6.8 24 10v6.2c0 4.6-3.3 7.9-8 9.2-4.7-1.3-8-4.6-8-9.2V10l8-3.2Z" fill="#ffffff" fillOpacity="0.96" />
+      <circle cx="16" cy="15.8" r="3.4" fill="none" stroke="#4f46e5" strokeWidth="1.8" />
+      <circle cx="16" cy="15.8" r="1.2" fill="#296ef1" />
+    </svg>
+  );
+}
+
 export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
   const [tab, setTab] = useState("docs"); // "docs" | "sheets" | "slides" | "vault"
 
@@ -229,6 +273,9 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
     try { const raw = localStorage.getItem(VAULT_KEY); return raw ? JSON.parse(raw) : INITIAL_VAULT_FILES; } catch { return INITIAL_VAULT_FILES; }
   });
   const [branchFilter, setBranchFilter] = useState("All");
+  const [vaultQuery, setVaultQuery] = useState("");
+  const [selectedVaultId, setSelectedVaultId] = useState(null);
+  const [docQuery, setDocQuery] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -346,25 +393,55 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
     if (!arr.length) return;
     const mapped = arr.map((f, idx) => {
       const cls = classifyFile(f.name);
-      return { id: `vf-${Date.now()}-${idx}`, name: f.name, size: f.size, branch: cls.branch, phase: cls.phase, badge: cls.badge, updated: "Just now", preview: `${cls.branch} · ${cls.phase} deliverable` };
+      return { id: `vf-${Date.now()}-${idx}`, name: f.name, size: f.size, branch: cls.branch, phase: cls.phase, badge: cls.badge, rev: 1, updated: "Just now", preview: `${cls.branch} · ${cls.phase} deliverable` };
     });
     setVaultFiles((prev) => [...mapped, ...prev]);
+    if (mapped[0]) setSelectedVaultId(mapped[0].id);
     onNotify?.(`Imported ${mapped.length} file${mapped.length > 1 ? "s" : ""} into Vault`);
   }
 
+  function updateVaultFile(id, patch) {
+    setVaultFiles((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch, updated: "Just now" } : f)));
+  }
+
+  function deleteVaultFile(id) {
+    const target = vaultFiles.find((f) => f.id === id);
+    setVaultFiles((prev) => prev.filter((f) => f.id !== id));
+    if (selectedVaultId === id) setSelectedVaultId(null);
+    if (target) onNotify?.(`Removed ${target.name} from Vault`);
+  }
+
+  function exportVaultManifestCsv() {
+    const header = "Filename,Branch,Phase,Revision,Size,Updated";
+    const rows = visibleVault.map((f) =>
+      [f.name, f.branch, f.phase || "Delivery", `Rev ${f.rev || 1}`, formatBytes(f.size), f.updated]
+        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .join(",")
+    );
+    onDownload?.("brix-vault-transmittal-manifest.csv", [header, ...rows].join("\n"), "text/csv;charset=utf-8");
+    onNotify?.(`Exported Vault manifest (${visibleVault.length} deliverables)`);
+  }
+
   const branches = ["All", "Architecture & BIM", "Structural & MEP", "Civil, Survey & LiDAR", "Schedule & Controls", "Design & Pre-Prod", "Post-Prod & Reality Capture", "Commercial & BoQ"];
-  const visibleVault = vaultFiles.filter((f) => branchFilter === "All" || f.branch === branchFilter);
+  const visibleVault = vaultFiles.filter((f) => {
+    const matchBranch = branchFilter === "All" || f.branch === branchFilter;
+    const q = vaultQuery.trim().toLowerCase();
+    const matchQuery = !q || f.name.toLowerCase().includes(q) || f.branch.toLowerCase().includes(q) || (f.preview || "").toLowerCase().includes(q);
+    return matchBranch && matchQuery;
+  });
+  const selectedVaultFile = vaultFiles.find((f) => f.id === selectedVaultId) || null;
+  const visibleDocs = docs.filter((d) => !docQuery.trim() || d.title.toLowerCase().includes(docQuery.trim().toLowerCase()));
 
   return (
     <section className="brix-section-stack">
-      {/* Suite App Switcher Bar */}
+      {/* Suite App Switcher Bar with Branded Brix App Logos */}
       <div className="brix-office-switcher">
         <div className="brix-board-tabs" role="tablist">
           {[
-            { id: "docs", label: "Brix Docs", color: "#296ef1" },
-            { id: "sheets", label: "Brix Sheets", color: "#00a859" },
-            { id: "slides", label: "Brix Slides", color: "#f59e0b" },
-            { id: "vault", label: `AEC File Vault (${vaultFiles.length})`, color: "#6366f1" }
+            { id: "docs", label: "Brix Docs" },
+            { id: "sheets", label: "Brix Sheets" },
+            { id: "slides", label: "Brix Slides" },
+            { id: "vault", label: `Brix Vault (${vaultFiles.length})` }
           ].map((t) => (
             <button
               key={t.id}
@@ -372,10 +449,11 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
               role="tab"
               aria-selected={tab === t.id}
               className={`brix-board-tab ${tab === t.id ? "is-active" : ""}`}
+              style={{ display: "inline-flex", alignItems: "center", gap: 7 }}
               onClick={() => setTab(t.id)}
             >
-              <span className="brix-office-dot" style={{ background: t.color }} />
-              {t.label}
+              <StudioAppLogo app={t.id} size={18} />
+              <span>{t.label}</span>
             </button>
           ))}
         </div>
@@ -394,9 +472,7 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
           {/* App Top Bar: Doc Icon + Editable Title + Menu Bar + Share */}
           <div className="brix-office-menubar">
             <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
-              <span className="brix-office-appbadge" style={{ background: "#296ef1" }}>
-                <HugeiconsIcon icon={File01Icon} size={16} color="#fff" />
-              </span>
+              <StudioAppLogo app="docs" size={34} />
               <div style={{ minWidth: 0, flex: 1 }}>
                 <input
                   type="text"
@@ -439,6 +515,16 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
               </div>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
+              <button
+                type="button"
+                className="brix-btn brix-btn--ghost brix-btn--sm"
+                onClick={() => {
+                  window.print?.();
+                  onNotify?.("Opened print / PDF export dialog");
+                }}
+              >
+                Print / PDF
+              </button>
               <button
                 type="button"
                 className="brix-btn brix-btn--ghost brix-btn--sm"
@@ -508,15 +594,42 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                   <HugeiconsIcon icon={Add01Icon} size={13} />
                 </button>
               </div>
-              {docs.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  className={`brix-docs-nav-item ${d.id === activeDoc.id ? "is-active" : ""}`}
-                  onClick={() => setActiveDocId(d.id)}
-                >
-                  {d.title}
-                </button>
+              <input
+                type="search"
+                value={docQuery}
+                onChange={(e) => setDocQuery(e.target.value)}
+                placeholder="Filter docs..."
+                aria-label="Filter documents"
+                style={{ width: "100%", height: 30, padding: "0 10px", borderRadius: 10, border: 0, background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 12, marginTop: 6, marginBottom: 4 }}
+              />
+              {visibleDocs.map((d) => (
+                <div key={d.id} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  <button
+                    type="button"
+                    className={`brix-docs-nav-item ${d.id === activeDoc.id ? "is-active" : ""}`}
+                    style={{ flex: 1 }}
+                    onClick={() => setActiveDocId(d.id)}
+                  >
+                    {d.title}
+                  </button>
+                  {docs.length > 1 && (
+                    <button
+                      type="button"
+                      className="brix-office-rib-btn"
+                      style={{ width: 24, height: 24, padding: 0 }}
+                      title={`Delete ${d.title}`}
+                      aria-label={`Delete ${d.title}`}
+                      onClick={() => {
+                        const remaining = docs.filter((x) => x.id !== d.id);
+                        setDocs(remaining);
+                        if (activeDocId === d.id && remaining[0]) setActiveDocId(remaining[0].id);
+                        onNotify?.(`Deleted "${d.title}"`);
+                      }}
+                    >
+                      <HugeiconsIcon icon={Cancel01Icon} size={11} />
+                    </button>
+                  )}
+                </div>
               ))}
               <div style={{ fontSize: 11.5, color: "var(--brix-muted)", fontWeight: 500, marginTop: 12 }}>Outline</div>
               {docOutline.map((h, i) => (
@@ -551,9 +664,7 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
         <div className="brix-office-shell">
           <div className="brix-office-menubar">
             <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
-              <span className="brix-office-appbadge" style={{ background: "#00a859" }}>
-                <HugeiconsIcon icon={Chart01Icon} size={16} color="#fff" />
-              </span>
+              <StudioAppLogo app="sheets" size={34} />
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontSize: 15, fontWeight: 500 }}>DFW 11.034 · Enterprise OFCI &amp; Cost Workbook</div>
                 <div className="brix-office-menus">
@@ -564,18 +675,18 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                       className="brix-office-menu-btn"
                       onClick={() => {
                         if (m === "File") exportSheetCsv();
-                        else if (m === "Home") setActiveCell({ r: 0, c: 0 });
+                        else if (m === "Home") setSelCell({ r: 0, c: 0 });
                         else if (m === "Insert") addSheetRow();
                         else if (m === "Formulas") {
                           const rIdx = activeSheet.rows.length;
                           addSheetRow();
-                          setActiveCell({ r: rIdx, c: 0 });
+                          setSelCell({ r: rIdx, c: 0 });
                           onNotify?.("Inserted formula-ready row · type =SUM(...) or =AVG(...)");
                         } else if (m === "Data") {
-                          setSheets((prev) =>
+                          setWorkbook((prev) =>
                             prev.map((s) =>
                               s.id === activeSheet.id
-                                ? { ...s, rows: [...s.rows].sort((a, b) => String(a[0] || "").localeCompare(String(b[0] || ""))) }
+                                ? { ...s, rows: [s.rows[0], ...s.rows.slice(1).sort((a, b) => String(a[0] || "").localeCompare(String(b[0] || "")))] }
                                 : s
                             )
                           );
@@ -583,8 +694,8 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                         } else if (m === "Review") {
                           onNotify?.(`Sheet audit · ${activeSheet.rows.length} rows × ${activeSheet.cols.length} cols verified`);
                         } else if (m === "View") {
-                          const idx = sheets.findIndex((s) => s.id === activeSheet.id);
-                          setActiveSheetId(sheets[(idx + 1) % sheets.length].id);
+                          const idx = workbook.findIndex((s) => s.id === activeSheet.id);
+                          setActiveSheetId(workbook[(idx + 1) % workbook.length].id);
                         }
                       }}
                     >
@@ -733,9 +844,7 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
         <div className="brix-office-shell">
           <div className="brix-office-menubar">
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <span className="brix-office-appbadge" style={{ background: "#f59e0b" }}>
-                <HugeiconsIcon icon={PlayIcon} size={14} color="#fff" />
-              </span>
+              <StudioAppLogo app="slides" size={34} />
               <div>
                 <div style={{ fontSize: 15, fontWeight: 500 }}>Q4 2026 Hyperscale Executive Deck</div>
                 <div className="brix-office-menus">
@@ -930,59 +1039,191 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
         </div>
       )}
 
-      {/* ===================== 4. UNIVERSAL AEC FILE VAULT ===================== */}
+      {/* ===================== 4. BRIX VAULT (FULL-FEATURED AEC & PRODUCTION VAULT) ===================== */}
       {tab === "vault" && (
-        <div className="brix-card">
-          <div className="brix-card__head">
-            <div>
-              <h2 className="brix-card__title">Universal AEC, BIM, CAD &amp; Production Vault</h2>
-              <p className="brix-card__sub">Drag and drop `.rvt`, `.ifc`, `.dwg`, `.etabs`, `.xer`, `.e57`, `.glb`, `.pdf`, `.xlsx`, or `.mp4` deliverables.</p>
+        <div className="brix-office-shell">
+          <div className="brix-office-menubar">
+            <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
+              <StudioAppLogo app="vault" size={34} />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontSize: 15, fontWeight: 500 }}>Brix Vault · Universal AEC, BIM, CAD &amp; Production Repository</div>
+                <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>
+                  {vaultFiles.length} controlled deliverables · Auto-classified by discipline with instant transmittals
+                </div>
+              </div>
             </div>
-            <div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <input ref={fileInputRef} type="file" multiple accept={ACCEPTED_EXTENSIONS} hidden onChange={(e) => ingestFiles(e.target.files)} />
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={exportVaultManifestCsv}>
+                Export Manifest CSV
+              </button>
               <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => fileInputRef.current?.click()}>
                 <HugeiconsIcon icon={Add01Icon} size={13} /> Import Files
               </button>
             </div>
           </div>
 
-          <div
-            className={`brix-dropzone ${dragOver ? "is-over" : ""}`}
-            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={(e) => { e.preventDefault(); setDragOver(false); ingestFiles(e.dataTransfer.files); }}
-            onClick={() => fileInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                fileInputRef.current?.click();
-              }
-            }}
-            role="button"
-            tabIndex={0}
-          >
-            Drop construction, BIM, structural, MEP, or media files here to auto-classify by branch.
-          </div>
+          <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+            <div
+              className={`brix-dropzone ${dragOver ? "is-over" : ""}`}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => { e.preventDefault(); setDragOver(false); ingestFiles(e.dataTransfer.files); }}
+              onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              role="button"
+              tabIndex={0}
+            >
+              Drop construction, BIM (`.rvt`, `.ifc`), CAD (`.dwg`), structural, MEP, schedule (`.xer`), or media files here to auto-classify into Brix Vault.
+            </div>
 
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {branches.map((b) => (
-              <button key={b} type="button" className={`brix-btn brix-btn--sm ${branchFilter === b ? "brix-btn--primary" : "brix-btn--ghost"}`} onClick={() => setBranchFilter(b)}>
-                {b}
-              </button>
-            ))}
-          </div>
+            <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {branches.map((b) => (
+                  <button key={b} type="button" className={`brix-btn brix-btn--sm ${branchFilter === b ? "brix-btn--primary" : "brix-btn--ghost"}`} onClick={() => setBranchFilter(b)}>
+                    {b}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                value={vaultQuery}
+                onChange={(e) => setVaultQuery(e.target.value)}
+                placeholder="Search Vault deliverables..."
+                aria-label="Search Vault deliverables"
+                style={{ minWidth: 220, height: 34, padding: "0 12px", borderRadius: 999, border: 0, background: "var(--brix-surface-2)", color: "var(--brix-ink)", font: "inherit", fontSize: 13 }}
+              />
+            </div>
 
-          <div className="brix-grid-2">
-            {visibleVault.map((f) => (
-              <div key={f.id} className="brix-inner-row" style={{ alignItems: "flex-start", gap: 12 }}>
-                <FileTypeLogo filename={f.name} size={38} />
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</div>
-                  <div style={{ fontSize: 12, color: "var(--brix-muted)", marginTop: 2 }}>{f.branch} · {formatBytes(f.size)} · {f.updated}</div>
-                  <div style={{ fontSize: 12, color: "var(--brix-quiet)", marginTop: 4 }}>{f.preview}</div>
+            {/* Interactive File Inspector Drawer (Rename · Reclassify · Bump Rev · Download · Share · AI Review · Delete) */}
+            {selectedVaultFile && (
+              <div className="brix-inner-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 12, padding: 16, background: "var(--brix-surface-2)", borderRadius: 18 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
+                    <FileTypeLogo filename={selectedVaultFile.name} size={42} />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <input
+                        type="text"
+                        value={selectedVaultFile.name}
+                        aria-label="Rename Vault file"
+                        onChange={(e) => updateVaultFile(selectedVaultFile.id, { name: e.target.value })}
+                        style={{ width: "100%", border: 0, background: "var(--brix-surface)", color: "var(--brix-ink)", borderRadius: 10, padding: "6px 10px", font: "inherit", fontSize: 14, fontWeight: 500 }}
+                      />
+                      <div style={{ fontSize: 12, color: "var(--brix-muted)", marginTop: 4 }}>
+                        Rev {selectedVaultFile.rev || 1} · {formatBytes(selectedVaultFile.size)} · Updated {selectedVaultFile.updated}
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" className="brix-office-rib-btn" onClick={() => setSelectedVaultId(null)} aria-label="Close file inspector">
+                    <HugeiconsIcon icon={Cancel01Icon} size={14} />
+                  </button>
+                </div>
+
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <select
+                    value={selectedVaultFile.branch}
+                    aria-label="Reassign discipline branch"
+                    onChange={(e) => {
+                      updateVaultFile(selectedVaultFile.id, { branch: e.target.value });
+                      onNotify?.(`Moved ${selectedVaultFile.name} to ${e.target.value}`);
+                    }}
+                    style={{ height: 32, padding: "0 10px", borderRadius: 10, border: 0, background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
+                  >
+                    {branches.filter((b) => b !== "All").map((b) => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--ghost brix-btn--sm"
+                    onClick={() => {
+                      const nextRev = (selectedVaultFile.rev || 1) + 1;
+                      updateVaultFile(selectedVaultFile.id, { rev: nextRev });
+                      onNotify?.(`Bumped ${selectedVaultFile.name} to Rev ${nextRev}`);
+                    }}
+                  >
+                    Bump to Rev {(selectedVaultFile.rev || 1) + 1}
+                  </button>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--ghost brix-btn--sm"
+                    onClick={() => {
+                      const url = `https://ragazabrian.github.io/Brix/?vault=${encodeURIComponent(selectedVaultFile.id)}`;
+                      navigator.clipboard?.writeText(url).catch(() => {});
+                      onNotify?.(`Copied secure Vault link for ${selectedVaultFile.name}`);
+                    }}
+                  >
+                    <HugeiconsIcon icon={Share01Icon} size={13} /> Copy Link
+                  </button>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--ghost brix-btn--sm"
+                    onClick={() => {
+                      const manifest = `Brix Vault Controlled Deliverable\nFile: ${selectedVaultFile.name}\nDiscipline: ${selectedVaultFile.branch}\nRevision: Rev ${selectedVaultFile.rev || 1}\nSize: ${formatBytes(selectedVaultFile.size)}\nNotes: ${selectedVaultFile.preview || "Verified"}\n`;
+                      onDownload?.(`${selectedVaultFile.name}.txt`, manifest, "text/plain;charset=utf-8");
+                      onNotify?.(`Downloaded ${selectedVaultFile.name}`);
+                    }}
+                  >
+                    Download
+                  </button>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--primary brix-btn--sm"
+                    onClick={() => onAskAi?.(`Audit Vault deliverable ${selectedVaultFile.name} (${selectedVaultFile.branch}, Rev ${selectedVaultFile.rev || 1}) for clashes and submittal readiness.`)}
+                  >
+                    <HugeiconsIcon icon={SparklesIcon} size={13} /> AI Audit
+                  </button>
+                  <button
+                    type="button"
+                    className="brix-btn brix-btn--danger brix-btn--sm"
+                    onClick={() => deleteVaultFile(selectedVaultFile.id)}
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
-            ))}
+            )}
+
+            <div className="brix-grid-2">
+              {visibleVault.map((f) => {
+                const isSelected = f.id === selectedVaultId;
+                return (
+                  <div
+                    key={f.id}
+                    className="brix-inner-row"
+                    style={{
+                      alignItems: "flex-start",
+                      gap: 12,
+                      cursor: "pointer",
+                      outline: isSelected ? "2px solid #296ef1" : "none",
+                      borderRadius: 16
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedVaultId(isSelected ? null : f.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedVaultId(isSelected ? null : f.id);
+                      }
+                    }}
+                  >
+                    <FileTypeLogo filename={f.name} size={38} />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</div>
+                        <span className="brix-prov tabular" style={{ fontSize: 10.5 }}>Rev {f.rev || 1}</span>
+                      </div>
+                      <div style={{ fontSize: 12, color: "var(--brix-muted)", marginTop: 2 }}>{f.branch} · {formatBytes(f.size)} · {f.updated}</div>
+                      <div style={{ fontSize: 12, color: "var(--brix-quiet)", marginTop: 4 }}>{f.preview}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
