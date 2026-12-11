@@ -13889,3 +13889,175 @@ svg.brix-infog-svg,
 .brix-table tbody tr:hover {
   background: rgba(41, 110, 241, 0.05);
 }
+
+
+/* ==========================================================================
+   Complete All-Breakpoint Responsive Matrix (Desktop · Tablet · Mobile 320px+)
+   ========================================================================== */
+html,
+body,
+#root {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+.brix-main,
+.brix-content,
+.brix-section-stack,
+.brix-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Laptop & Tablet Landscape (769px – 1180px) */
+@media (max-width: 1180px) and (min-width: 769px) {
+  .brix-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .brix-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .brix-sites-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .brix-shell {
+    grid-template-columns: 52px 206px minmax(0, 1fr) !important;
+  }
+
+  .brix-shell.is-ai-docked {
+    grid-template-columns: 52px 196px minmax(0, 1fr) 332px !important;
+  }
+
+  .brix-shell.is-subnav-collapsed.is-ai-docked {
+    grid-template-columns: 52px minmax(0, 1fr) 332px !important;
+  }
+
+  .brix-peek-sheet--side {
+    width: min(560px, 78vw) !important;
+  }
+}
+
+/* Tablet Portrait & Large Phones (<= 768px) */
+@media (max-width: 768px) {
+  .brix-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .brix-grid-3,
+  .brix-grid-2,
+  .brix-sites-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .brix-card {
+    padding: 16px !important;
+    border-radius: 22px !important;
+  }
+
+  .brix-card__head {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 10px;
+  }
+
+  .brix-welcome-bar {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 10px;
+  }
+
+  .brix-page-h1 {
+    font-size: 24px !important;
+  }
+
+  .brix-table-wrap {
+    margin: 0 -4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .brix-table thead th,
+  .brix-table tbody td {
+    padding: 9px 10px !important;
+    font-size: 12px !important;
+  }
+
+  .brix-office-menubar {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+  }
+
+  .brix-office-ribbon {
+    margin: 0 8px 8px !important;
+    padding: 6px 8px !important;
+  }
+
+  .brix-office-dropdown {
+    min-width: 196px;
+    max-width: calc(100vw - 32px);
+  }
+
+  .brix-breadcrumb {
+    padding: 6px 0 10px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .brix-breadcrumb__menu {
+    min-width: 220px !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .brix-peek-sheet--side,
+  .brix-peek-sheet--center,
+  .brix-peek-sheet--full {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+  }
+
+  .brix-gemini-live__orb {
+    width: 108px;
+    height: 108px;
+  }
+
+  .brix-gemini-live__core {
+    width: 80px;
+    height: 80px;
+  }
+
+  .brix-weather2col__campuses {
+    max-width: 100% !important;
+  }
+}
+
+/* Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+  .brix-grid-4 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .brix-weather2col__temp {
+    font-size: 50px !important;
+  }
+
+  .brix-widget--weather-2col .brix-widget-weather__metrics {
+    grid-template-columns: 1fr !important;
+  }
+
+  .brix-overview-chatbar {
+    height: 48px !important;
+    padding: 5px 6px 5px 12px !important;
+  }
+
+  .brix-overview-chatbar input {
+    font-size: 13.5px !important;
+  }
+}
