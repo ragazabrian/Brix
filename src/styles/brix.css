@@ -13546,3 +13546,27 @@ svg.brix-infog-svg,
   gap: 9px !important;
   white-space: nowrap;
 }
+
+
+/* ==========================================================================
+   Remove Rectangular Focus Box Inside Pill Chat Input (Move Focus to Pill)
+   ========================================================================== */
+.brix-overview-chatbar input,
+.brix-overview-chatbar input:focus,
+.brix-overview-chatbar input:focus-visible,
+.bg-chat-bar input,
+.bg-chat-bar input:focus,
+.bg-chat-bar input:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+.brix-overview-composer:focus-within {
+  box-shadow: 0 0 0 2px rgba(41, 110, 241, 0.32), 0 4px 20px rgba(41, 110, 241, 0.12) !important;
+}
+
+.brix-subnav--chat .bg-chat-bar:focus-within {
+  box-shadow: 0 0 0 2px rgba(41, 110, 241, 0.34) !important;
+}
