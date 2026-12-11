@@ -4,6 +4,7 @@
  */
 import React, { useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { getProductImage } from "../utils/productImages.js";
 import {
   Add01Icon,
   ArrowDown01Icon,
@@ -952,7 +953,23 @@ export default function EditableDatabase({
                                   </td>
                                 );
                               }
-                              if (col.key === "name") return <td key={col.key}>{renderEditableCell(item, "name", rowIdx, { bold: true })}</td>;
+                              if (col.key === "name") {
+                                return (
+                                  <td key={col.key}>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                      <img
+                                        src={getProductImage(item)}
+                                        alt={item.name}
+                                        loading="lazy"
+                                        style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", flexShrink: 0 }}
+                                      />
+                                      <div style={{ flex: 1, minWidth: 0 }}>
+                                        {renderEditableCell(item, "name", rowIdx, { bold: true })}
+                                      </div>
+                                    </div>
+                                  </td>
+                                );
+                              }
                               if (col.key === "needBy") return <td key={col.key}>{renderEditableCell(item, "needBy", rowIdx, { type: "date", tabular: true })}</td>;
                               if (col.key === "floatDays") return <td key={col.key}>{renderEditableCell(item, "floatDays", rowIdx, { type: "number", tabular: true, bold: true })}</td>;
                               if (col.key === "value") return <td key={col.key}>{renderEditableCell(item, "value", rowIdx, { tabular: true })}</td>;
@@ -1218,6 +1235,11 @@ export default function EditableDatabase({
               </button>
             </div>
             <div className="brix-drawer__body">
+              <img
+                src={getProductImage(peekItem)}
+                alt={peekItem.name}
+                style={{ width: "100%", height: 172, objectFit: "cover", borderRadius: 16, marginBottom: 14, display: "block" }}
+              />
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {[
                   { key: "name", label: "Equipment Name", type: "text" },

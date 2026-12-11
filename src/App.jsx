@@ -2511,7 +2511,24 @@ export default function App() {
 
           {/* ======================== 5. PROCURE ======================== */}
           {page === "procure" && (
-            <section className="brix-card">
+            <div className="brix-section-stack">
+              <div className="brix-grid-4">
+                {[
+                  { title: "3.0 MW MV Switchgear", sub: "VoltaGrid Power · OFCI-EL-0001", img: "./products/mv-switchgear.jpg" },
+                  { title: "1.5 MW BX-200 Liquid CDU", sub: "CryoCore Systems · OFCI-LC-0003", img: "./products/liquid-cdu.jpg" },
+                  { title: "2,200T Adiabatic Chiller", sub: "Aether Thermal · OFCI-ME-0002", img: "./products/adiabatic-chiller.jpg" },
+                  { title: "3.25 MW Tier-4F Generator", sub: "IronPeak Gen · OFCI-GN-0008", img: "./products/standby-generator.jpg" }
+                ].map((prod) => (
+                  <article key={prod.title} className="brix-card" style={{ padding: 0, overflow: "hidden", gap: 0 }}>
+                    <img src={prod.img} alt={prod.title} loading="lazy" style={{ width: "100%", height: 142, objectFit: "cover", display: "block" }} />
+                    <div style={{ padding: "12px 14px" }}>
+                      <div style={{ fontSize: 13.5, fontWeight: 500 }}>{prod.title}</div>
+                      <div style={{ fontSize: 11.5, color: "var(--brix-muted)", marginTop: 2 }}>{prod.sub}</div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <section className="brix-card">
               <div className="brix-card__head">
                 <div>
                   <h2 className="brix-card__title">Bid Leveling &amp; Spec Reasoning Matrix</h2>
@@ -2587,7 +2604,8 @@ export default function App() {
                   </button>
                 </div>
               )}
-            </section>
+              </section>
+            </div>
           )}
 
           {/* ======================== 6. LEAD TIME INDEX & OBSIDIAN KNOWLEDGE GRAPH ======================== */}

@@ -9,6 +9,7 @@ import IosWeatherIcon from "./IosWeatherIcon.jsx";
 import WeatherSkyBackdrop from "./WeatherSkyBackdrop.jsx";
 import { useRealTimeClock } from "../hooks/useRealTimeClock.js";
 import { WEATHER_CAMPUSES, useLiveCampusWeather } from "../services/liveWeatherService.js";
+import { getProductImage } from "../utils/productImages.js";
 
 const BuildingTwin3D = lazy(() => import("./BuildingTwin3D.jsx"));
 import {
@@ -690,9 +691,17 @@ export default function AgentsWorkspace({
           <div className="brix-hcard-list">
             {watchlist.map((item) => (
               <button key={item.id} type="button" className="brix-hcard-row" onClick={() => onNavigate?.("supply-chain")}>
-                <div style={{ minWidth: 0 }}>
-                  <div className="brix-hcard-row__title">{item.code} · {item.name}</div>
-                  <div className="brix-hcard-row__meta">{item.vendor} · {item.project}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                  <img
+                    src={getProductImage(item)}
+                    alt={item.name}
+                    loading="lazy"
+                    style={{ width: 38, height: 38, borderRadius: 10, objectFit: "cover", flexShrink: 0 }}
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="brix-hcard-row__title">{item.code} · {item.name}</div>
+                    <div className="brix-hcard-row__meta">{item.vendor} · {item.project}</div>
+                  </div>
                 </div>
                 <span className={`brix-status brix-status--${item.status}`}>{item.floatDays}d</span>
               </button>
