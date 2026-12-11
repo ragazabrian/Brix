@@ -272,3 +272,95 @@ describe("Brix 14-Book Engineering Computation Kernel", () => {
     expect(bim.coolingClass).toContain("Liquid");
   });
 });
+
+describe("Brix 100% Full-Scan Enterprise Integrity Gates", () => {
+  const walkSrc = (dir) => {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory() && entry.name !== "__tests__") out.push(...walkSrc(full));
+      else if (entry.name.endsWith(".js") || entry.name.endsWith(".jsx")) out.push(full);
+    }
+    return out;
+  };
+
+  it("verifies zero broken onNavigate or targetPage targets across all source files", () => {
+    const appSrc = fs.readFileSync(path.join(process.cwd(), "src/App.jsx"), "utf8");
+    const rendered = new Set([...appSrc.matchAll(/\bpage\s*===\s*["']([a-z0-9-]+)["']/g)].map((m) => m[1]));
+    expect(rendered.size).toBeGreaterThanOrEqual(36);
+
+    const broken = [];
+    for (const file of walkSrc(path.join(process.cwd(), "src"))) {
+      const txt = fs.readFileSync(file, "utf8");
+      for (const m of txt.matchAll(/(?:onNavigate\??\.?\(|navigateTo\(|targetPage:\s*)["']([a-z0-9-]+)["']/g)) {
+        if (!rendered.has(m[1])) broken.push(`${m[1]} (${file})`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it("verifies 100% of @hugeicons/core-free-icons imports are exported by AppleSfSymbols", () => {
+    const sfSrc = fs.readFileSync(path.join(process.cwd(), "src/components/AppleSfSymbols.jsx"), "utf8");
+    const exported = new Set([...sfSrc.matchAll(/export const (\w+)/g)].map((m) => m[1]));
+    const missing = [];
+    for (const file of walkSrc(path.join(process.cwd(), "src"))) {
+      const txt = fs.readFileSync(file, "utf8");
+      for (const m of txt.matchAll(/import\s*\{([^}]+)\}\s*from\s*["']@hugeicons\/core-free-icons["']/g)) {
+        for (const raw of m[1].split(",")) {
+          const name = raw.trim().split(/\s+as\s+/)[0];
+          if (name && !exported.has(name)) missing.push(`${name} (${file})`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("verifies every referenced campus, product, and icon asset exists in public/", () => {
+    const missing = [];
+    for (const file of walkSrc(path.join(process.cwd(), "src"))) {
+      const txt = fs.readFileSync(file, "utf8");
+      for (const m of txt.matchAll(/["'`]((?:\.?\/)?(?:products|campuses|icons)\/[a-zA-Z0-9._-]+)["'`]/g)) {
+        const rel = m[1].replace(/^\.?\//, "");
+        try {
+          fs.readFileSync(path.join(process.cwd(), "public", rel));
+        } catch {
+          missing.push(m[1]);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("verifies zero em-dashes, zero localhost URLs, and balanced CSS braces", () => {
+    const emDashHits = [];
+    const localhostHits = [];
+    for (const file of walkSrc(path.join(process.cwd(), "src"))) {
+      const txt = fs.readFileSync(file, "utf8");
+      if (txt.includes("\u2014") || txt.includes("&mdash;")) emDashHits.push(file);
+      if (/localhost:\d+|127\.0\.0\.1/.test(txt)) localhostHits.push(file);
+    }
+    expect(emDashHits).toEqual([]);
+    expect(localhostHits).toEqual([]);
+
+    const css = fs.readFileSync(path.join(process.cwd(), "src/styles/brix.css"), "utf8");
+    let depth = 0;
+    for (let i = 0; i < css.length; i++) {
+      if (css[i] === "{") depth++;
+      else if (css[i] === "}") depth--;
+      expect(depth).toBeGreaterThanOrEqual(0);
+    }
+    expect(depth).toBe(0);
+  });
+
+  it("verifies 100% keyboard onKeyDown accessibility on all role=button elements", () => {
+    const missingKb = [];
+    for (const file of walkSrc(path.join(process.cwd(), "src"))) {
+      const txt = fs.readFileSync(file, "utf8");
+      for (const m of txt.matchAll(/role=["']button["']/g)) {
+        const snippet = txt.slice(Math.max(0, m.index - 260), Math.min(txt.length, m.index + 420));
+        if (!snippet.includes("onKeyDown")) missingKb.push(file);
+      }
+    }
+    expect(missingKb).toEqual([]);
+  });
+});

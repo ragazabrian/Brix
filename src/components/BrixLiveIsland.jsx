@@ -101,7 +101,7 @@ export default function BrixLiveIsland({ onNavigate, onNotify }) {
       if (perm === "granted") {
         setNotifGranted(true);
         new Notification(`Brix Live Activity · ${current.badge}`, {
-          body: `${current.title} — Arriving in ${fmtCountdown(remainingSec)} (OTP ${current.otp})`,
+          body: `${current.title} · Arriving in ${fmtCountdown(remainingSec)} (OTP ${current.otp})`,
           icon: "./icons/icon-192.png",
           badge: "./icons/icon-192.png"
         });

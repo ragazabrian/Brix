@@ -190,7 +190,10 @@ export default function DesignSystemsCatalog({ onNotify, onNavigate }) {
                       type="button"
                       className="brix-proplist__copy"
                       style={{ fontSize: 11, gap: 4, padding: "2px 6px" }}
-                      onClick={() => onNotify?.(`Copied ${c.name} token (${c.token})`)}
+                      onClick={() => {
+                        navigator.clipboard?.writeText(c.token).catch(() => {});
+                        onNotify?.(`Copied ${c.name} token (${c.token})`);
+                      }}
                     >
                       <code>{c.token}</code>
                     </button>

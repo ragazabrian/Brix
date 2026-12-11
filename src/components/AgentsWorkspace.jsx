@@ -212,6 +212,15 @@ export default function AgentsWorkspace({
     onNotify?.(`Added task to ${tab.label}`);
   }
 
+  function onCardKey(fn) {
+    return (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fn();
+      }
+    };
+  }
+
   function handleSubmitPrompt(e) {
     e.preventDefault();
     const text = prompt.trim();
@@ -290,6 +299,7 @@ export default function AgentsWorkspace({
           transition={BRIX_SPRING.snappy}
           className={`brix-agent-card brix-hcard brix-widget--weather brix-widget--weather-2col brix-ios27-weather--${liveW.sky || "sun"}`}
           onClick={() => onNavigate?.("weather-cal")}
+          onKeyDown={onCardKey(() => onNavigate?.("weather-cal"))}
           role="button"
           tabIndex={0}
         >
@@ -500,6 +510,7 @@ export default function AgentsWorkspace({
           transition={BRIX_SPRING.snappy}
           className="brix-agent-card brix-hcard brix-widget--calendar"
           onClick={() => onNavigate?.("weather-cal")}
+          onKeyDown={onCardKey(() => onNavigate?.("weather-cal"))}
           role="button"
           tabIndex={0}
         >
@@ -541,6 +552,7 @@ export default function AgentsWorkspace({
               transition={BRIX_SPRING.snappy}
               className="brix-agent-card brix-hcard"
               onClick={() => onNavigate?.("last-mile")}
+              onKeyDown={onCardKey(() => onNavigate?.("last-mile"))}
               role="button"
               tabIndex={0}
             >
@@ -612,6 +624,7 @@ export default function AgentsWorkspace({
           transition={BRIX_SPRING.snappy}
           className="brix-agent-card brix-hcard"
           onClick={() => onNavigate?.("sites")}
+          onKeyDown={onCardKey(() => onNavigate?.("sites"))}
           role="button"
           tabIndex={0}
         >
@@ -644,6 +657,7 @@ export default function AgentsWorkspace({
           transition={BRIX_SPRING.snappy}
           className="brix-agent-card brix-hcard"
           onClick={() => onNavigate?.("cash-forecast")}
+          onKeyDown={onCardKey(() => onNavigate?.("cash-forecast"))}
           role="button"
           tabIndex={0}
         >
@@ -704,6 +718,7 @@ export default function AgentsWorkspace({
           whileHover={{ y: -4 }}
           className="brix-agent-card brix-hcard"
           onClick={() => onNavigate?.("analytics")}
+          onKeyDown={onCardKey(() => onNavigate?.("analytics"))}
           role="button"
           tabIndex={0}
         >
@@ -737,6 +752,7 @@ export default function AgentsWorkspace({
           whileHover={{ y: -4 }}
           className="brix-agent-card brix-hcard"
           onClick={() => onNavigate?.("supply-chain")}
+          onKeyDown={onCardKey(() => onNavigate?.("supply-chain"))}
           role="button"
           tabIndex={0}
         >

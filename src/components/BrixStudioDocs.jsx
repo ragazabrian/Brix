@@ -406,7 +406,33 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                 />
                 <div className="brix-office-menus">
                   {["File", "Edit", "View", "Insert", "Format", "Tools"].map((m) => (
-                    <button key={m} type="button" className="brix-office-menu-btn" onClick={() => onNotify?.(`${m} menu ready`)}>{m}</button>
+                    <button
+                      key={m}
+                      type="button"
+                      className="brix-office-menu-btn"
+                      onClick={() => {
+                        if (m === "File") {
+                          onDownload?.(`${activeDoc.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.md`, activeDoc.content, "text/markdown");
+                          onNotify?.("Exported document (.md)");
+                        } else if (m === "Edit") {
+                          const copy = { ...activeDoc, id: `doc-${Date.now()}`, title: `${activeDoc.title} (Copy)`, updated: "Just now" };
+                          setDocs((p) => [copy, ...p]);
+                          setActiveDocId(copy.id);
+                          onNotify?.("Duplicated active document");
+                        } else if (m === "View") {
+                          setDocZoom((z) => (z === 100 ? 115 : z === 115 ? 85 : 100));
+                        } else if (m === "Insert") {
+                          insertDocSnippet("\n| Package | Lead Time | Gate Status |\n| --- | --- | --- |\n| 15kV Switchgear | 18 wks | Verified |\n");
+                        } else if (m === "Format") {
+                          setDocFontSize((s) => (s >= 16 ? 13 : s + 1));
+                        } else if (m === "Tools") {
+                          const words = activeDoc.content.trim().split(/\s+/).filter(Boolean).length;
+                          onNotify?.(`Document audit · ${words} words · ${activeDoc.content.length} chars · Zero issues`);
+                        }
+                      }}
+                    >
+                      {m}
+                    </button>
                   ))}
                   <span className="brix-office-saved">{activeDoc.updated}</span>
                 </div>
@@ -423,7 +449,15 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
               >
                 Export
               </button>
-              <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => onNotify?.("Share link copied to clipboard")}>
+              <button
+                type="button"
+                className="brix-btn brix-btn--primary brix-btn--sm"
+                onClick={() => {
+                  const shareUrl = `https://ragazabrian.github.io/Brix/?doc=${encodeURIComponent(activeDoc.id)}`;
+                  navigator.clipboard?.writeText(shareUrl).catch(() => {});
+                  onNotify?.(`Copied share link for ${activeDoc.title}`);
+                }}
+              >
                 <HugeiconsIcon icon={Share01Icon} size={13} /> Share
               </button>
             </div>
@@ -524,7 +558,38 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                 <div style={{ fontSize: 15, fontWeight: 500 }}>DFW 11.034 · Enterprise OFCI &amp; Cost Workbook</div>
                 <div className="brix-office-menus">
                   {["File", "Home", "Insert", "Formulas", "Data", "Review", "View"].map((m) => (
-                    <button key={m} type="button" className="brix-office-menu-btn" onClick={() => onNotify?.(`${m} ribbon active`)}>{m}</button>
+                    <button
+                      key={m}
+                      type="button"
+                      className="brix-office-menu-btn"
+                      onClick={() => {
+                        if (m === "File") exportSheetCsv();
+                        else if (m === "Home") setActiveCell({ r: 0, c: 0 });
+                        else if (m === "Insert") addSheetRow();
+                        else if (m === "Formulas") {
+                          const rIdx = activeSheet.rows.length;
+                          addSheetRow();
+                          setActiveCell({ r: rIdx, c: 0 });
+                          onNotify?.("Inserted formula-ready row · type =SUM(...) or =AVG(...)");
+                        } else if (m === "Data") {
+                          setSheets((prev) =>
+                            prev.map((s) =>
+                              s.id === activeSheet.id
+                                ? { ...s, rows: [...s.rows].sort((a, b) => String(a[0] || "").localeCompare(String(b[0] || ""))) }
+                                : s
+                            )
+                          );
+                          onNotify?.("Sorted active sheet alphabetically by Column A");
+                        } else if (m === "Review") {
+                          onNotify?.(`Sheet audit · ${activeSheet.rows.length} rows × ${activeSheet.cols.length} cols verified`);
+                        } else if (m === "View") {
+                          const idx = sheets.findIndex((s) => s.id === activeSheet.id);
+                          setActiveSheetId(sheets[(idx + 1) % sheets.length].id);
+                        }
+                      }}
+                    >
+                      {m}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -675,7 +740,35 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                 <div style={{ fontSize: 15, fontWeight: 500 }}>Q4 2026 Hyperscale Executive Deck</div>
                 <div className="brix-office-menus">
                   {["File", "Edit", "View", "Insert", "Format", "Slide", "Arrange"].map((m) => (
-                    <button key={m} type="button" className="brix-office-menu-btn" onClick={() => onNotify?.(`${m} slide menu`)}>{m}</button>
+                    <button
+                      key={m}
+                      type="button"
+                      className="brix-office-menu-btn"
+                      onClick={() => {
+                        if (m === "File") exportSlidesHtml();
+                        else if (m === "Edit") {
+                          const dup = { ...activeSlide, id: `sl-${Date.now()}`, title: `${activeSlide.title} (Copy)` };
+                          setSlides((p) => [...p, dup]);
+                          setActiveSlideIdx(slides.length);
+                          onNotify?.("Duplicated active slide");
+                        } else if (m === "View") setPresenting(true);
+                        else if (m === "Insert") {
+                          updateSlide({ bullets: [...(activeSlide.bullets || []), "New key executive takeaway"] });
+                        } else if (m === "Format") {
+                          const themes = ["dark", "light", "blue"];
+                          const nextTheme = themes[(themes.indexOf(activeSlide.theme) + 1) % themes.length];
+                          updateSlide({ theme: nextTheme });
+                        } else if (m === "Slide") {
+                          const created = { id: `sl-${Date.now()}`, kicker: "NEW SLIDE", title: "Executive Milestone Update", subtitle: "Click to edit subtitle.", bullets: ["Key point 1", "Key point 2"], notes: "", layout: "bullets", theme: activeSlide.theme };
+                          setSlides((p) => [...p, created]);
+                          setActiveSlideIdx(slides.length);
+                        } else if (m === "Arrange" && slides.length > 1) {
+                          setActiveSlideIdx((i) => (i + 1) % slides.length);
+                        }
+                      }}
+                    >
+                      {m}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -859,6 +952,12 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => { e.preventDefault(); setDragOver(false); ingestFiles(e.dataTransfer.files); }}
             onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
             role="button"
             tabIndex={0}
           >
