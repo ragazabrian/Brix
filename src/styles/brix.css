@@ -13411,3 +13411,95 @@ svg.brix-infog-svg,
   margin: 4px 6px;
   background: var(--brix-border);
 }
+
+
+/* ==========================================================================
+   What's New Filter Pills Fix (Zero Clipping) + Dedicated Create Screen
+   ========================================================================== */
+.brix-whatsnew-head {
+  flex-shrink: 0 !important;
+  padding: 18px 18px 10px !important;
+}
+
+.brix-whatsnew-filters {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 4px 18px 14px !important;
+  overflow: visible !important;
+}
+
+.brix-whatsnew-chip {
+  height: 30px !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.brix-whatsnew-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.brix-whatsnew-create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 18px 18px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.brix-whatsnew-field-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.brix-whatsnew-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.brix-whatsnew-field > span {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--brix-muted);
+}
+
+.brix-whatsnew-field input,
+.brix-whatsnew-field select,
+.brix-whatsnew-field textarea {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--brix-surface-2);
+  color: var(--brix-ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 9px 12px;
+  outline: none;
+}
+
+.brix-whatsnew-field input:focus,
+.brix-whatsnew-field select:focus,
+.brix-whatsnew-field textarea:focus {
+  box-shadow: 0 0 0 2px rgba(41, 110, 241, 0.35);
+}
+
+.brix-whatsnew-create-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 6px;
+  margin-top: auto;
+}
