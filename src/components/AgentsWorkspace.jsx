@@ -764,9 +764,9 @@ export default function AgentsWorkspace({
       </motion.div>
       </AnimatePresence>
 
-      {/* Fixed-Bottom Supply Chain Agent Chat Composer with Brix Bot Gradient Glow */}
-      <form className="brix-agents-composer brix-agents-composer--bot-gradient" onSubmit={handleSubmitPrompt}>
-        <div className="brix-agents-composer__row">
+      {/* Fixed-Bottom VoiceBeam Chat Composer (Centered 680px Card + Anchored Ambient Bottom Bloom) */}
+      <form className="brix-overview-composer" onSubmit={handleSubmitPrompt}>
+        <div className="brix-overview-chatbar">
           <motion.img
             src="./ai/bot-idle.svg"
             alt="Brix AI"
@@ -776,30 +776,28 @@ export default function AgentsWorkspace({
           />
           <input
             type="text"
-            className="brix-agents-composer__input"
             placeholder={tab.placeholder}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             aria-label={tab.placeholder}
           />
-          <div className="brix-agents-composer__tools">
-            <button type="button" className="brix-agents-tool-btn" onClick={() => onNavigate?.("knowledge")} aria-label="Attach knowledge">
-              <HugeiconsIcon icon={File01Icon} size={15} strokeWidth={1.8} />
-            </button>
-            <button type="button" className="brix-agents-tool-btn" onClick={() => onAskAi?.("Give me a spoken executive briefing for DFW 11.034.")} aria-label="Voice prompt">
-              <HugeiconsIcon icon={Mic01Icon} size={15} strokeWidth={1.8} />
-            </button>
-            <motion.button
-              type="submit"
-              whileHover={{ scale: 1.06 }}
-              whileTap={{ scale: 0.92 }}
-              className="brix-agents-send brix-agents-send--bot-gradient"
-              aria-label="Send to agent"
-            >
-              <HugeiconsIcon icon={ArrowUp01Icon} size={16} strokeWidth={2.3} />
-            </motion.button>
-          </div>
+          <button type="button" className="brix-overview-chataction" onClick={() => onNavigate?.("knowledge")} aria-label="Attach knowledge">
+            <HugeiconsIcon icon={File01Icon} size={16} strokeWidth={1.8} />
+          </button>
+          <button type="button" className="brix-overview-chataction" onClick={() => onAskAi?.("Give me a spoken executive briefing for DFW 11.034.")} aria-label="Voice prompt">
+            <HugeiconsIcon icon={Mic01Icon} size={16} strokeWidth={1.8} />
+          </button>
+          <motion.button
+            type="submit"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.93 }}
+            className="brix-overview-chataction is-primary"
+            aria-label="Send to agent"
+          >
+            <HugeiconsIcon icon={ArrowUp01Icon} size={16} strokeWidth={2.2} />
+          </motion.button>
         </div>
+        <div className="brix-overview-composer__bloom" aria-hidden="true" />
       </form>
     </section>
   );
