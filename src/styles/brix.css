@@ -7266,21 +7266,27 @@ body {
 }
 
 /* Zero heavy bold anywhere: headers use SemiBold (600) or Medium (500) */
-h1, .brix-greeting__title, .brix-page-h1 {
+h1,
+.brix-greeting__title,
+.brix-page-h1 {
   font-weight: 600 !important;
   letter-spacing: -0.028em;
   line-height: 1.12;
   color: var(--brix-ink);
 }
 
-h2, .brix-page-h2 {
+h2,
+.brix-page-h2 {
   font-weight: 600 !important;
   letter-spacing: -0.022em;
   line-height: 1.2;
   color: var(--brix-ink);
 }
 
-h3, h4, h5, h6,
+h3,
+h4,
+h5,
+h6,
 .brix-card__title,
 .brix-subnav__title,
 .brix-agent-card__title {
@@ -7290,7 +7296,8 @@ h3, h4, h5, h6,
   color: var(--brix-ink);
 }
 
-strong, b {
+strong,
+b {
   font-weight: 500 !important;
 }
 
@@ -7590,9 +7597,17 @@ p {
 }
 
 @keyframes brixBotGradientFlow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 .brix-agents-composer__row {
@@ -8157,6 +8172,7 @@ tr.is-row-drop-target td {
 }
 
 @media (max-width: 1020px) {
+
   .brix-channels-shell,
   .brix-channels-shell.has-thread-open {
     grid-template-columns: 1fr;
@@ -8849,6 +8865,7 @@ body,
 
 /* Phones (<= 640px) */
 @media (max-width: 640px) {
+
   .brix-grid-4,
   .brix-grid-3,
   .brix-grid-2 {
@@ -9552,6 +9569,7 @@ body,
 }
 
 @media (max-width: 720px) {
+
   .brix-peek-backdrop--side,
   .brix-peek-backdrop--center,
   .brix-peek-backdrop--full {
@@ -9585,7 +9603,7 @@ body,
   isolation: isolate;
 }
 
-.brix-ios27-weather > *:not(.brix-sky-bg) {
+.brix-ios27-weather>*:not(.brix-sky-bg) {
   position: relative;
   z-index: 2;
 }
@@ -9653,11 +9671,9 @@ body,
   width: 440px;
   height: 440px;
   border-radius: 50%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 255, 255, 0.14) 0deg 10deg,
-    rgba(255, 255, 255, 0) 10deg 30deg
-  );
+  background: repeating-conic-gradient(from 0deg,
+      rgba(255, 255, 255, 0.14) 0deg 10deg,
+      rgba(255, 255, 255, 0) 10deg 30deg);
   mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 0%, transparent 68%);
   -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 0%, transparent 68%);
   animation: brixSunRotate 46s linear infinite;
@@ -9778,43 +9794,99 @@ body,
 }
 
 @keyframes brixSunPulse {
-  0%, 100% { transform: scale(1); opacity: 0.88; }
-  50% { transform: scale(1.08); opacity: 1; }
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.88;
+  }
+
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
 }
 
 @keyframes brixSunRotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes brixStarTwinkle {
-  0%, 100% { opacity: 0.28; transform: scale(0.85); }
-  50% { opacity: 0.98; transform: scale(1.2); }
+
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 0.98;
+    transform: scale(1.2);
+  }
 }
 
 @keyframes brixCloudDrift {
-  0% { transform: translateX(-18%); }
-  50% { transform: translateX(22%); }
-  100% { transform: translateX(-18%); }
+  0% {
+    transform: translateX(-18%);
+  }
+
+  50% {
+    transform: translateX(22%);
+  }
+
+  100% {
+    transform: translateX(-18%);
+  }
 }
 
 @keyframes brixRainFall {
-  0% { transform: translate3d(0, -30px, 0) rotate(12deg); }
-  100% { transform: translate3d(-48px, 460px, 0) rotate(12deg); }
+  0% {
+    transform: translate3d(0, -30px, 0) rotate(12deg);
+  }
+
+  100% {
+    transform: translate3d(-48px, 460px, 0) rotate(12deg);
+  }
 }
 
 @keyframes brixSnowFall {
-  0% { transform: translate3d(0, -16px, 0); }
-  50% { transform: translate3d(18px, 210px, 0); }
-  100% { transform: translate3d(-12px, 440px, 0); }
+  0% {
+    transform: translate3d(0, -16px, 0);
+  }
+
+  50% {
+    transform: translate3d(18px, 210px, 0);
+  }
+
+  100% {
+    transform: translate3d(-12px, 440px, 0);
+  }
 }
 
 @keyframes brixLightningFlash {
-  0%, 88%, 92%, 95%, 100% { opacity: 0; }
-  89%, 93% { opacity: 0.78; }
+
+  0%,
+  88%,
+  92%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+
+  89%,
+  93% {
+    opacity: 0.78;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .brix-sky-sun-glow,
   .brix-sky-sun-rays,
   .brix-sky-star,
@@ -9896,6 +9968,7 @@ body,
 }
 
 @media (max-width: 768px) {
+
   .brix-section-stack,
   .brix-view-stage {
     gap: 20px !important;
@@ -10217,6 +10290,7 @@ body,
 }
 
 @media (hover: hover) {
+
   .brix-btn:hover:not(:disabled),
   .brix-ios27-pill:hover,
   .brix-hscroll-btn:hover,
@@ -10272,6 +10346,7 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .brix-btn,
   .brix-seg__btn,
   .brix-rail__btn,
@@ -10414,6 +10489,7 @@ svg.brix-infog-svg,
 
 /* ---------- BREAKPOINT 3: MOBILE PHONES (<= 768px) ---------- */
 @media (max-width: 768px) {
+
   .brix-grid-2,
   .brix-grid-3,
   .brix-grid-4,
@@ -10651,7 +10727,7 @@ svg.brix-infog-svg,
     flex-direction: column !important;
   }
 
-  .brix-hcard--span2 > *,
+  .brix-hcard--span2>*,
   .brix-hcard--span2 .brix-3d-stage {
     width: 100% !important;
     height: 100% !important;
@@ -10717,35 +10793,42 @@ svg.brix-infog-svg,
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.42) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.42) 50%,
+      transparent 100%);
   animation: brixSkelShimmer 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 [data-theme="dark"] .brix-skel::after {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.08) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.08) 50%,
+      transparent 100%);
 }
 
 @keyframes brixSkelShimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 @keyframes brixRouteSweep {
-  0% { background-position: 100% 0; }
-  100% { background-position: -100% 0; }
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .brix-skel::after,
   .brix-route-bar {
     animation: none !important;
@@ -10788,7 +10871,7 @@ svg.brix-infog-svg,
   overflow: hidden;
 }
 
-.brix-board-velocity__bar > div {
+.brix-board-velocity__bar>div {
   height: 100%;
   border-radius: 999px;
   transition: width 0.25s ease;
@@ -11418,7 +11501,7 @@ svg.brix-infog-svg,
   display: inline-block;
 }
 
-.brix-island__mini-bar > span {
+.brix-island__mini-bar>span {
   display: block;
   height: 100%;
   border-radius: 999px;
@@ -11686,9 +11769,19 @@ svg.brix-infog-svg,
 }
 
 @keyframes brixBloomFlow {
-  0% { background-position: 0% 50%; opacity: 0.68; }
-  50% { opacity: 0.88; }
-  100% { background-position: 100% 50%; opacity: 0.72; }
+  0% {
+    background-position: 0% 50%;
+    opacity: 0.68;
+  }
+
+  50% {
+    opacity: 0.88;
+  }
+
+  100% {
+    background-position: 100% 50%;
+    opacity: 0.72;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -12367,6 +12460,7 @@ svg.brix-infog-svg,
 }
 
 @media (max-width: 820px) {
+
   .brix-docs-body,
   .brix-slides-body {
     grid-template-columns: 1fr;
@@ -12500,6 +12594,7 @@ svg.brix-infog-svg,
    Dynamic Island: Mobile / Phone Only (<= 768px); Hidden on Desktop
    ========================================================================== */
 @media (min-width: 769px) {
+
   .brix-island-anchor,
   .brix-island-restore {
     display: none !important;
@@ -12625,4 +12720,69 @@ svg.brix-infog-svg,
 .brix-widget--weather > *:not(.brix-apple-sky) {
   position: relative;
   z-index: 2;
+}
+
+
+/* ==========================================================================
+   Overview Floating Chat Pill: Sleek Single-Surface Centered Bar (Zero Double-Box)
+   ========================================================================== */
+.brix-content.is-home-overview {
+  padding: 14px 24px 16px !important;
+  gap: 14px !important;
+}
+
+.brix-overview-composer {
+  position: relative !important;
+  flex-shrink: 0 !important;
+  align-self: center !important;
+  width: min(640px, 100%) !important;
+  max-width: 640px !important;
+  margin: 4px auto 0 !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  background: var(--brix-surface) !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  box-shadow: 0 2px 18px rgba(15, 23, 42, 0.06) !important;
+}
+
+[data-theme="dark"] .brix-overview-composer {
+  background: #1d1d1f !important;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.34) !important;
+}
+
+.brix-overview-chatbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 7px 8px 7px 14px !important;
+  background: transparent !important;
+  border-radius: 9999px !important;
+}
+
+.brix-overview-chatbar input {
+  font-size: 14.5px !important;
+  height: 38px !important;
+}
+
+.brix-overview-chataction {
+  width: 38px !important;
+  height: 38px !important;
+  background: var(--brix-surface-2) !important;
+}
+
+[data-theme="dark"] .brix-overview-chataction {
+  background: #2c2c2e !important;
+}
+
+.brix-overview-composer__bloom {
+  left: 10% !important;
+  right: 10% !important;
+  bottom: -16px !important;
+  height: 24px !important;
+  filter: blur(16px) !important;
+  opacity: 0.62 !important;
 }
