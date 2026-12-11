@@ -1343,17 +1343,17 @@
 }
 
 .bg-voice-wave.is-active span:nth-child(1) {
-  background: var(--bg-blue);
+  background: #296ef1;
   animation: bgWave 0.7s ease-in-out infinite 0.0s;
 }
 
 .bg-voice-wave.is-active span:nth-child(2) {
-  background: #ffffff;
+  background: #60a5fa;
   animation: bgWave 0.6s ease-in-out infinite 0.1s;
 }
 
 .bg-voice-wave.is-active span:nth-child(3) {
-  background: var(--bg-yellow);
+  background: #38bdf8;
   animation: bgWave 0.75s ease-in-out infinite 0.2s;
 }
 
@@ -1363,17 +1363,17 @@
 }
 
 .bg-voice-wave.is-active span:nth-child(5) {
-  background: var(--bg-red);
+  background: #3b82f6;
   animation: bgWave 0.7s ease-in-out infinite 0.05s;
 }
 
 .bg-voice-wave.is-active span:nth-child(6) {
-  background: var(--bg-blue);
+  background: #296ef1;
   animation: bgWave 0.58s ease-in-out infinite 0.25s;
 }
 
 .bg-voice-wave.is-active span:nth-child(7) {
-  background: #ffffff;
+  background: #93c5fd;
   animation: bgWave 0.68s ease-in-out infinite 0.12s;
 }
 
@@ -3057,9 +3057,9 @@
   bottom: -24px;
   height: calc(24px + var(--vg-level) * 56px);
   border-radius: 9999px;
-  background: linear-gradient(90deg, var(--bg-blue), var(--bg-yellow), var(--bg-red));
+  background: linear-gradient(90deg, #1d5bd6 0%, #296ef1 38%, #3b82f6 68%, #38bdf8 100%);
   filter: blur(22px);
-  opacity: calc(0.25 + var(--vg-level) * 0.6);
+  opacity: calc(0.28 + var(--vg-level) * 0.58);
   transition: height 140ms ease, opacity 140ms ease;
   pointer-events: none;
 }
