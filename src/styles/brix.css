@@ -13771,3 +13771,47 @@ svg.brix-infog-svg,
   pointer-events: none;
   transition: height 180ms ease;
 }
+
+
+/* ==========================================================================
+   Flush Zero-Spacing Table Rows in Sprints & Tickets (Monday Precision Grid)
+   ========================================================================== */
+.brix-mtable {
+  gap: 0 !important;
+}
+
+.brix-mtable__head,
+.brix-mtable__row,
+.brix-mtable__summary {
+  gap: 0 !important;
+}
+
+.brix-mtable__row {
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] .brix-mtable__row {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.brix-mtable__row .brix-mcell--fill,
+.brix-mcolor-btn {
+  border-radius: 0 !important;
+}
+
+.brix-msub-block {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  padding: 4px 12px 6px 44px !important;
+  gap: 0 !important;
+}
+
+.brix-msub-row {
+  border-radius: 0 !important;
+  margin: 0 !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="dark"] .brix-msub-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}

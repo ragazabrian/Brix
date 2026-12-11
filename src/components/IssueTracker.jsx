@@ -28,7 +28,7 @@ import { BRIX_SPRING } from "../utils/brixMotion.js";
 import FileTypeLogo from "./FileTypeLogo.jsx";
 import { isoOffsetDays } from "../hooks/useRealTimeClock.js";
 
-const ISSUES_KEY = "brix_issues_v1";
+const ISSUES_KEY = "brix_issues_v2";
 
 const STATUS_META = [
   { id: "Done", label: "Done", bg: "#00c875" },
