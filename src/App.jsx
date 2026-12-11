@@ -64,6 +64,7 @@ import BrixLogin from "./components/BrixLogin.jsx";
 import RealQrCode from "./components/RealQrCode.jsx";
 import AgentsWorkspace from "./components/AgentsWorkspace.jsx";
 import ConnectorLogo from "./components/ConnectorLogo.jsx";
+import BrixLiveIsland from "./components/BrixLiveIsland.jsx";
 import { useRealTimeClock } from "./hooks/useRealTimeClock.js";
 
 // Route-Level Code-Split Lazy Modules (Each page loads in its own independent JS chunk)
@@ -306,7 +307,14 @@ function StatusBadge({ status }) {
 
 export default function App() {
   const clock = useRealTimeClock(1000);
-  const [page, setPageState] = useState("home");
+  const [page, setPageState] = useState(() => {
+    try {
+      const v = new URLSearchParams(window.location.search).get("view");
+      return v || "home";
+    } catch {
+      return "home";
+    }
+  });
   const [navHistory, setNavHistory] = useState({ stack: ["home"], idx: 0 });
   const [crumbMenu, setCrumbMenu] = useState(null); // "group" | "campus" | null
   const [contentScrolled, setContentScrolled] = useState(false);
@@ -3444,6 +3452,9 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Cross-Device Dynamic Island / Live Activity Delivery Pill (iOS, Android, macOS, Windows) */}
+      <BrixLiveIsland onNavigate={setPage} onNotify={notify} />
 
       {/* Brix Studio Brix Desktop + Studio Two-Pane System Settings Window */}
       {profileOpen && (

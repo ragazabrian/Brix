@@ -1,12 +1,40 @@
 {
   "name": "Brix · Hyperscale Infrastructure & Supply Chain OS",
   "short_name": "Brix OS",
-  "description": "AI-native construction supply chain, 3D Digital Twin, OFCI procurement, and real-time field messaging.",
+  "description": "AI-native construction supply chain, 3D Digital Twin, OFCI procurement, live delivery tracking, and real-time field messaging.",
   "start_url": "./",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
   "background_color": "#000000",
   "theme_color": "#000000",
   "orientation": "any",
+  "categories": ["business", "productivity", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Live Deliveries & Gates",
+      "short_name": "Deliveries",
+      "url": "./?view=last-mile",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Weather & Ops Calendar",
+      "short_name": "Weather",
+      "url": "./?view=weather-cal",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Sprints & Tickets",
+      "short_name": "Sprints",
+      "url": "./?view=issues",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "3D Campus Twins",
+      "short_name": "3D Sites",
+      "url": "./?view=sites",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
   "icons": [
     {
       "src": "./icons/icon-192.png",
