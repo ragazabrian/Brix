@@ -13525,3 +13525,24 @@ svg.brix-infog-svg,
 .brix-3d-canvas {
   overflow: hidden !important;
 }
+
+
+/* ==========================================================================
+   All Campuses Dropdown Alignment & Z-Index Fix (Above 3D Twin & Map)
+   ========================================================================== */
+.brix-breadcrumb__menu {
+  z-index: 160 !important;
+  min-width: 268px !important;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18) !important;
+}
+
+[data-theme="dark"] .brix-breadcrumb__menu {
+  background: #242426 !important;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.58) !important;
+}
+
+.brix-breadcrumb__menu-item {
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  white-space: nowrap;
+}

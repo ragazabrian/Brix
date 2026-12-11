@@ -1816,10 +1816,15 @@ export default function App() {
                         type="button"
                         role="menuitem"
                         className={`brix-breadcrumb__menu-item ${projectId === p.id ? "is-active" : ""}`}
-                        onClick={() => { setProjectId(p.id); setPdPage(1); setCrumbMenu(null); }}
+                        onClick={() => {
+                          setProjectId(p.id);
+                          setActive3dCampusId(p.id);
+                          setPdPage(1);
+                          setCrumbMenu(null);
+                        }}
                       >
                         <CircleFlag country={p.country || "US"} size={15} />
-                        <span>{p.code} · {p.location}</span>
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.code} · {p.location}</span>
                       </button>
                     ))}
                   </div>
@@ -2071,6 +2076,11 @@ export default function App() {
                     <p className="brix-card__sub">{sitesList.length} active sites · $4.48B committed · Live OFCI energization readiness</p>
                   </div>
                   <div style={{ display: "flex", gap: 8 }}>
+                    {projectId !== "all" && (
+                      <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => setProjectId("all")}>
+                        Show All Campuses
+                      </button>
+                    )}
                     <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setAddSiteOpen(true)}>
                       + Add site
                     </button>
@@ -2111,7 +2121,12 @@ export default function App() {
               </section>
 
               <div className="brix-sites-grid">
-                {sitesList.map((site) => {
+                {(projectId === "all"
+                  ? sitesList
+                  : sitesList.filter((s) => s.id === projectId).length
+                    ? sitesList.filter((s) => s.id === projectId)
+                    : sitesList
+                ).map((site) => {
                   const thumbSrc = site.image || CAMPUS_IMAGES[site.id] || "./campuses/dallas-campus.jpg";
                   return (
                   <article key={site.id} className="brix-site-card">
