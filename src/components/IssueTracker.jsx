@@ -3,6 +3,7 @@
  * Copyright (c) 2026 Brian Jess Ragaza. All Rights Reserved.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -972,12 +973,13 @@ export default function IssueTracker({ onNotify, onAskAi }) {
       </AnimatePresence>
 
       {/* ===================== EDITORIAL RECORD PAGE PEEK (SIDE / CENTER / FULL PAGE) ===================== */}
-      <AnimatePresence>
-        {activeIssue && (
-          <div
-            className={`brix-peek-backdrop brix-peek-backdrop--${peekMode}`}
-            onClick={(e) => { if (e.target === e.currentTarget) setActiveIssueId(null); }}
-          >
+      {typeof document !== "undefined" && createPortal(
+        <AnimatePresence>
+          {activeIssue && (
+            <div
+              className={`brix-peek-backdrop brix-peek-backdrop--${peekMode}`}
+              onClick={(e) => { if (e.target === e.currentTarget) setActiveIssueId(null); }}
+            >
             <motion.aside
               key={`brix-peek-${peekMode}`}
               className={`brix-peek-sheet brix-peek-sheet--${peekMode}`}
@@ -1337,8 +1339,10 @@ export default function IssueTracker({ onNotify, onAskAi }) {
               </div>
             </motion.aside>
           </div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </section>
   );
 }

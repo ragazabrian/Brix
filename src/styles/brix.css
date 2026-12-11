@@ -13815,3 +13815,25 @@ svg.brix-infog-svg,
 [data-theme="dark"] .brix-msub-row {
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
+
+
+/* ==========================================================================
+   Full-Viewport Portal Ticket Peek Backdrop + Unclipped Title Input
+   ========================================================================== */
+.brix-peek-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 220 !important;
+  background: rgba(15, 23, 42, 0.34) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+.brix-peek-title-input {
+  min-height: 54px !important;
+  line-height: 1.3 !important;
+  flex-shrink: 0 !important;
+  margin-bottom: 10px !important;
+}
