@@ -32,6 +32,9 @@ import {
   computeTrafficLogistics,
   searchEngineeringCorpus
 } from "../services/engineeringEngine.js";
+import { VOICE_PROVIDERS } from "../services/brixApi.js";
+import { WEATHER_CAMPUSES } from "../services/liveWeatherService.js";
+import { inferCountryCode } from "../components/CircleFlag.jsx";
 
 describe("Brix Relational SQL Engine (CSP-Safe Zero-Eval)", () => {
   it("lists seeded tables and queries campuses with WHERE and ORDER BY", () => {
@@ -364,5 +367,72 @@ describe("Brix 100% Full-Scan Enterprise Integrity Gates", () => {
       }
     }
     expect(missingKb).toEqual([]);
+  });
+
+  it("verifies all 7 human-grade Voice API providers and pure Sovereign Blue voice glow styling", () => {
+    const ids = VOICE_PROVIDERS.map((p) => p.id);
+    expect(ids).toEqual(expect.arrayContaining(["gemini", "cartesia", "openai", "deepgram", "elevenlabs", "kokoro", "browser"]));
+    const compCss = fs.readFileSync(path.join(process.cwd(), "src/styles/components.css"), "utf8");
+    const voiceBarBlock = compCss.slice(compCss.indexOf(".bg-voice-glow-bar"), compCss.indexOf(".bg-voice-glow-bar") + 450);
+    expect(voiceBarBlock).not.toMatch(/--bg-yellow|--bg-red/);
+    expect(voiceBarBlock).toContain("#296ef1");
+  });
+
+  it("verifies global construction weather hubs (PH, SG, JP, AE, GB, DE, AU, US) and CircleFlag country inference", () => {
+    expect(WEATHER_CAMPUSES.length).toBeGreaterThanOrEqual(16);
+    const countries = new Set(WEATHER_CAMPUSES.map((c) => c.country));
+    for (const cc of ["PH", "US", "SG", "JP", "AE", "SA", "GB", "DE", "IN", "AU"]) {
+      expect(countries.has(cc)).toBe(true);
+    }
+    expect(inferCountryCode("Santa Rosa, Laguna, PH")).toBe("PH");
+    expect(inferCountryCode("Jurong West, SG")).toBe("SG");
+    expect(inferCountryCode("Inzai, Tokyo, JP")).toBe("JP");
+    expect(inferCountryCode("Dubai South, UAE")).toBe("AE");
+  });
+
+  it("verifies Office Suite logos, dropdown menus, Import/Export, and Vault File Inspector", () => {
+    const studio = fs.readFileSync(path.join(process.cwd(), "src/components/BrixStudioDocs.jsx"), "utf8");
+    expect(studio).toContain("function StudioAppLogo");
+    expect(studio).toContain("function OfficeMenuBar");
+    expect(studio).toContain("handleImportDoc");
+    expect(studio).toContain("handleImportSheet");
+    expect(studio).toContain("handleImportSlides");
+    expect(studio).toContain("exportVaultManifestCsv");
+    expect(studio).toContain("Find & Replace");
+  });
+
+  it("verifies 3D Show/Hide UI eye toggle, What's New dedicated create screen, and portaled full-viewport ticket peek", () => {
+    const twin = fs.readFileSync(path.join(process.cwd(), "src/components/BuildingTwin3D.jsx"), "utf8");
+    expect(twin).toContain("defaultHudVisible");
+    expect(twin).toContain("Hide UI");
+    expect(twin).toContain("Show UI");
+
+    const wn = fs.readFileSync(path.join(process.cwd(), "src/components/WhatsNewModal.jsx"), "utf8");
+    expect(wn).toContain("Publish Release Note");
+    expect(wn).not.toContain("brix-whatsnew-badge");
+
+    const tracker = fs.readFileSync(path.join(process.cwd(), "src/components/IssueTracker.jsx"), "utf8");
+    expect(tracker).toContain("createPortal");
+    expect(tracker).toContain("document.body");
+    expect(tracker).toContain('brix_issues_v2');
+  });
+
+  it("verifies Gemini-Live Talking Mode, silent Text Chat default, hidden Dynamic Island, and KPI+Table dashboards", () => {
+    const appSrc = fs.readFileSync(path.join(process.cwd(), "src/App.jsx"), "utf8");
+    expect(appSrc).toContain("const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(false)");
+    expect(appSrc).toContain("brix-gemini-live");
+    expect(appSrc).toContain("{false && <BrixLiveIsland");
+    expect(appSrc).toContain("Site Deliveries &amp; Gate Schedule");
+    expect(appSrc).toContain("Gate Passes &amp; QR Check-In");
+    expect(appSrc).toContain("Contract Risk &amp; Scope Review");
+  });
+
+  it("verifies all-breakpoint responsive media queries (1180px tablet, 768px mobile, 480px compact)", () => {
+    const css = fs.readFileSync(path.join(process.cwd(), "src/styles/brix.css"), "utf8");
+    expect(css).toContain("@media (max-width: 1180px) and (min-width: 769px)");
+    expect(css).toContain("@media (max-width: 768px)");
+    expect(css).toContain("@media (max-width: 480px)");
+    expect(css).toContain(".brix-table thead th");
+    expect(css).toContain(".brix-peek-backdrop");
   });
 });
