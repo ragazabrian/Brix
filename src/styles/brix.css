@@ -11695,3 +11695,68 @@ svg.brix-infog-svg,
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   First-Column 2-Column-Wide Weather Showcase Widget (Zero Overlap)
+   ========================================================================== */
+@media (min-width: 769px) {
+  .brix-widget--weather-2col {
+    grid-column: 1 / span 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 20px 22px !important;
+  }
+}
+
+.brix-weather2col__grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.95fr) minmax(0, 1.35fr);
+  gap: 18px;
+  align-items: center;
+  height: 100%;
+}
+
+.brix-weather2col__left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brix-weather2col__right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brix-widget--weather-2col .brix-widget-weather__strip {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 16px;
+}
+
+.brix-widget--weather-2col .brix-widget-weather__metric {
+  padding: 9px 10px;
+  border-radius: 14px;
+}
+
+.brix-widget--weather-2col .brix-widget-weather__metric strong {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  .brix-widget--weather-2col {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+
+  .brix-weather2col__grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
