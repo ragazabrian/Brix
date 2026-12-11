@@ -84,6 +84,7 @@ const SqlDatabaseStudio = lazy(() => import("./components/SqlDatabaseStudio.jsx"
 const IssueTracker = lazy(() => import("./components/IssueTracker.jsx"));
 const BrixCashFlowHub = lazy(() => import("./components/BrixCashFlowHub.jsx"));
 const EngineeringStudio = lazy(() => import("./components/EngineeringStudio.jsx"));
+const ProjectManagementHub = lazy(() => import("./components/ProjectManagementHub.jsx"));
 const AiEvalsView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.AiEvalsView })));
 const BudgetsView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.BudgetsView })));
 const CommissioningView = lazy(() => import("./components/NotionModules.jsx").then((m) => ({ default: m.CommissioningView })));
@@ -170,6 +171,7 @@ const NAV_GROUPS = [
       { id: "weather-cal", label: "Weather & Calendar", badge: "Live" },
       { id: "sql-db", label: "SQL Database", badge: "SQL" },
       { id: "issues", label: "Tickets & Sprints", badge: "BRX" },
+      { id: "pm-hub", label: "Project Management", badge: "CPM" },
       { id: "safety-capture", label: "Safety & Capture", badge: "Live" }
     ]
   },
@@ -2980,6 +2982,9 @@ export default function App() {
 
           {page === "engineering-lab" && (
             <EngineeringStudio onNotify={notify} onAskAi={handleSendAi} />
+          )}
+          {page === "pm-hub" && (
+            <ProjectManagementHub onNotify={notify} onAskAi={handleSendAi} />
           )}
 
           {page === "qa-uat" && <QaUatView onNotify={notify} higPrefs={higPrefs} setHigPrefs={setHigPrefs} onNavigate={setPage} />}
