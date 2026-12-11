@@ -281,6 +281,9 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
   const [docQuery, setDocQuery] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef(null);
+  const docImportRef = useRef(null);
+  const sheetImportRef = useRef(null);
+  const slidesImportRef = useRef(null);
 
   useEffect(() => { try { localStorage.setItem(DOCS_KEY, JSON.stringify(docs)); } catch { } }, [docs]);
   useEffect(() => { try { localStorage.setItem(SHEETS_KEY, JSON.stringify(workbook)); } catch { } }, [workbook]);
@@ -386,9 +389,124 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
   }
 
   function exportSlidesHtml() {
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Brix Slides Deck</title><style>body{font-family:Inter,sans-serif;background:#0b0c10;color:#fff;margin:0;padding:32px}section{max-width:960px;margin:0 auto 28px;padding:48px;border-radius:20px;background:#14161f}h1{font-size:36px;margin:8px 0}ul{line-height:1.8;font-size:18px}</style></head><body>${slides.map((s) => `<section><small>${s.kicker}</small><h1>${s.title}</h1><p>${s.subtitle}</p><ul>${s.bullets.map((b) => `<li>${b}</li>`).join("")}</ul></section>`).join("")}</body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${deckTitle}</title><style>body{font-family:Inter,sans-serif;background:#0b0c10;color:#fff;margin:0;padding:32px}section{max-width:960px;margin:0 auto 28px;padding:48px;border-radius:20px;background:#14161f}h1{font-size:36px;margin:8px 0}ul{line-height:1.8;font-size:18px}</style></head><body>${slides.map((s) => `<section><small>${s.kicker}</small><h1>${s.title}</h1><p>${s.subtitle}</p><ul>${s.bullets.map((b) => `<li>${b}</li>`).join("")}</ul></section>`).join("")}</body></html>`;
     onDownload?.("brix-executive-deck.html", html, "text/html;charset=utf-8");
     onNotify?.("Exported presentation deck (.html)");
+  }
+
+  function exportSlidesJson() {
+    onDownload?.("brix-executive-deck.json", JSON.stringify({ title: deckTitle, slides }, null, 2), "application/json;charset=utf-8");
+    onNotify?.("Exported presentation deck (.json)");
+  }
+
+  function handleImportDoc(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      const title = file.name.replace(/\.[^.]+$/, "");
+      const created = { id: `doc-${Date.now()}`, title, updated: "Imported just now", content: text };
+      setDocs((prev) => [created, ...prev]);
+      setActiveDocId(created.id);
+      onNotify?.(`Imported "${file.name}" into Brix Docs`);
+    };
+    reader.readAsText(file);
+  }
+
+  function parseCsvRows(rawText) {
+    const lines = rawText.replace(/\r\n/g, "\n").split("\n").filter((l) => l.trim().length > 0);
+    return lines.map((line) => {
+      const cells = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i += 1; }
+        else if (ch === '"') inQuotes = !inQuotes;
+        else if ((ch === "," || ch === "\t") && !inQuotes) { cells.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+      cells.push(cur.trim());
+      return cells;
+    });
+  }
+
+  function handleImportSheet(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      let rows = [];
+      if (file.name.toLowerCase().endsWith(".json")) {
+        try {
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed) && parsed.length && typeof parsed[0] === "object") {
+            const keys = Object.keys(parsed[0]);
+            rows = [keys, ...parsed.map((obj) => keys.map((k) => String(obj[k] ?? "")))];
+          }
+        } catch { }
+      }
+      if (!rows.length) rows = parseCsvRows(text);
+      if (!rows.length) return;
+      const maxCols = Math.max(4, ...rows.map((r) => r.length));
+      const cols = Array.from({ length: maxCols }, (_, i) => String.fromCharCode(65 + (i % 26)));
+      const normalized = rows.map((r) => Array.from({ length: maxCols }, (_, i) => r[i] ?? ""));
+      const created = { id: `sh-${Date.now()}`, name: file.name.replace(/\.[^.]+$/, "").slice(0, 22), cols, rows: normalized };
+      setWorkbook((prev) => [...prev, created]);
+      setActiveSheetId(created.id);
+      setSelCell({ r: 0, c: 0 });
+      onNotify?.(`Imported "${file.name}" (${normalized.length} rows) into Brix Sheets`);
+    };
+    reader.readAsText(file);
+  }
+
+  function handleImportSlides(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      let imported = [];
+      if (file.name.toLowerCase().endsWith(".json")) {
+        try {
+          const parsed = JSON.parse(text);
+          const arr = Array.isArray(parsed) ? parsed : parsed?.slides;
+          if (Array.isArray(arr) && arr.length) {
+            imported = arr.map((s, idx) => ({
+              id: `sl-imp-${Date.now()}-${idx}`,
+              kicker: s.kicker || `SLIDE ${idx + 1}`,
+              title: s.title || "Imported Slide",
+              subtitle: s.subtitle || "",
+              bullets: Array.isArray(s.bullets) ? s.bullets : [],
+              notes: s.notes || "",
+              layout: "bullets",
+              theme: ["obsidian", "cobalt", "light"].includes(s.theme) ? s.theme : "obsidian"
+            }));
+          }
+        } catch { }
+      }
+      if (!imported.length) {
+        const sections = text.split(/^#{1,2}\s+/m).filter((s) => s.trim());
+        imported = sections.map((sec, idx) => {
+          const lines = sec.split("\n").map((l) => l.trim()).filter(Boolean);
+          return {
+            id: `sl-imp-${Date.now()}-${idx}`,
+            kicker: `IMPORTED · ${idx + 1}`,
+            title: lines[0] || `Slide ${idx + 1}`,
+            subtitle: lines[1]?.startsWith("-") ? "" : (lines[1] || ""),
+            bullets: lines.filter((l) => l.startsWith("-")).map((l) => l.replace(/^-\s*/, "")),
+            notes: "",
+            layout: "bullets",
+            theme: idx % 2 === 0 ? "obsidian" : "cobalt"
+          };
+        });
+      }
+      if (!imported.length) return;
+      setSlides(imported);
+      setActiveSlideIdx(0);
+      setDeckTitle(file.name.replace(/\.[^.]+$/, ""));
+      onNotify?.(`Imported ${imported.length} slides from "${file.name}"`);
+    };
+    reader.readAsText(file);
   }
 
   function ingestFiles(fileList) {
@@ -517,7 +635,11 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                 </div>
               </div>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input ref={docImportRef} type="file" accept=".md,.txt,.html,.json" hidden onChange={(e) => { handleImportDoc(e.target.files?.[0]); e.target.value = ""; }} />
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => docImportRef.current?.click()}>
+                Import
+              </button>
               <button
                 type="button"
                 className="brix-btn brix-btn--ghost brix-btn--sm"
@@ -536,7 +658,18 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                   onNotify?.("Exported document (.md)");
                 }}
               >
-                Export
+                Export .MD
+              </button>
+              <button
+                type="button"
+                className="brix-btn brix-btn--ghost brix-btn--sm"
+                onClick={() => {
+                  const docHtml = `<!doctype html><html><head><meta charset="utf-8"><title>${activeDoc.title}</title></head><body style="font-family:Inter,Arial,sans-serif;line-height:1.6;padding:32px;white-space:pre-wrap;">${activeDoc.content.replace(/</g, "&lt;")}</body></html>`;
+                  onDownload?.(`${activeDoc.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.doc`, docHtml, "application/msword");
+                  onNotify?.("Exported Word-compatible document (.doc)");
+                }}
+              >
+                Export .DOC
               </button>
               <button
                 type="button"
@@ -766,9 +899,21 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                 </div>
               </div>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input ref={sheetImportRef} type="file" accept=".csv,.tsv,.txt,.json" hidden onChange={(e) => { handleImportSheet(e.target.files?.[0]); e.target.value = ""; }} />
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => sheetImportRef.current?.click()}>Import CSV</button>
               <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={addSheetRow}>+ Row</button>
               <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={addSheetColumn}>+ Col</button>
+              <button
+                type="button"
+                className="brix-btn brix-btn--ghost brix-btn--sm"
+                onClick={() => {
+                  onDownload?.(`${activeSheet.name.toLowerCase().replace(/\s+/g, "-")}.json`, JSON.stringify(activeSheet, null, 2), "application/json;charset=utf-8");
+                  onNotify?.(`Exported ${activeSheet.name}.json`);
+                }}
+              >
+                Export JSON
+              </button>
               <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={exportSheetCsv}>Export CSV</button>
             </div>
           </div>
@@ -986,6 +1131,10 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
               </div>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input ref={slidesImportRef} type="file" accept=".json,.md,.txt" hidden onChange={(e) => { handleImportSlides(e.target.files?.[0]); e.target.value = ""; }} />
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={() => slidesImportRef.current?.click()}>
+                Import
+              </button>
               <button
                 type="button"
                 className="brix-btn brix-btn--ghost brix-btn--sm"
@@ -997,7 +1146,8 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
               >
                 <HugeiconsIcon icon={Add01Icon} size={13} /> New Slide
               </button>
-              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={exportSlidesHtml}>Export</button>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={exportSlidesHtml}>Export HTML</button>
+              <button type="button" className="brix-btn brix-btn--ghost brix-btn--sm" onClick={exportSlidesJson}>Export JSON</button>
               <button type="button" className="brix-btn brix-btn--primary brix-btn--sm" onClick={() => setPresenting(true)}>
                 <HugeiconsIcon icon={PlayIcon} size={13} /> Present
               </button>
