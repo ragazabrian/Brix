@@ -515,8 +515,9 @@ export default function App() {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiInput, setAiInput] = useState("");
   const [aiBotState, setAiBotState] = useState("idle");
+  const [liveVoiceMode, setLiveVoiceMode] = useState(false);
   const [micListening, setMicListening] = useState(false);
-  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true);
+  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(false);
   const [aiSpeaking, setAiSpeaking] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
   const [voiceLevel, setVoiceLevel] = useState(0.45);
@@ -536,6 +537,25 @@ export default function App() {
     }
   ]);
 
+  const exitLiveVoiceMode = () => {
+    stopStudioVoice();
+    setAiSpeaking(false);
+    try { recognitionRef.current?.stop(); } catch { }
+    recognitionRef.current = null;
+    setMicListening(false);
+    setInterimTranscript("");
+    setVoiceReplyEnabled(false);
+    setLiveVoiceMode(false);
+  };
+
+  const enterLiveVoiceMode = () => {
+    setLiveVoiceMode(true);
+    setVoiceReplyEnabled(true);
+    if (!micListening && !aiSpeaking) {
+      toggleVoiceMic();
+    }
+  };
+
   const toggleVoiceMic = () => {
     // Stop active speech or active recognition cleanly
     if (aiSpeaking) {
@@ -550,6 +570,7 @@ export default function App() {
       return;
     }
 
+    setLiveVoiceMode(true);
     setVoiceReplyEnabled(true);
     setInterimTranscript("");
     setMicListening(true);
@@ -1149,7 +1170,7 @@ export default function App() {
     const durationSec = Math.max(0.4, (performance.now() - t0) / 1000).toFixed(1);
     setLiveThinkingSteps([]);
 
-    if (forceSpeak || voiceReplyEnabled) {
+    if (forceSpeak || liveVoiceMode) {
       setAiSpeaking(true);
       speakStudioVoice(aiReply.text, voiceProfileId, () => setAiSpeaking(false));
     }
@@ -3152,24 +3173,132 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              className="brix-subnav__collapse"
-              aria-label="Close Brix AI panel"
-              title="Close Brix AI"
-              onClick={() => setAiOpen(false)}
-            >
-              <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={1.9} />
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <button
+                type="button"
+                className={`brix-live-pill ${liveVoiceMode ? "is-live" : ""}`}
+                onClick={() => (liveVoiceMode ? exitLiveVoiceMode() : enterLiveVoiceMode())}
+                aria-pressed={liveVoiceMode}
+                title={liveVoiceMode ? "Switch back to text chat" : "Start Brix Live talking mode"}
+              >
+                <span className="brix-live-pill__waves" aria-hidden="true">
+                  <span /><span /><span />
+                </span>
+                <span>{liveVoiceMode ? "Chat" : "Live"}</span>
+              </button>
+              <button
+                type="button"
+                className="brix-subnav__collapse"
+                aria-label="Close Brix AI panel"
+                title="Close Brix AI"
+                onClick={() => {
+                  exitLiveVoiceMode();
+                  setAiOpen(false);
+                }}
+              >
+                <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={1.9} />
+              </button>
+            </div>
           </div>
 
+          {liveVoiceMode ? (
+            <div className="brix-gemini-live" style={{ "--vg-level": micListening ? voiceLevel : aiSpeaking ? 0.78 : 0.25 }}>
+              <div className="brix-gemini-live__stage">
+                <div className={`brix-gemini-live__orb ${aiSpeaking ? "is-speaking" : micListening ? "is-listening" : ""}`}>
+                  <div className="brix-gemini-live__ring brix-gemini-live__ring--1" />
+                  <div className="brix-gemini-live__ring brix-gemini-live__ring--2" />
+                  <div className="brix-gemini-live__core">
+                    <div className={`bg-voice-wave ${micListening || aiSpeaking ? "is-active" : ""}`} style={{ background: "transparent", padding: 0 }}>
+                      <span /><span /><span /><span /><span />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="brix-gemini-live__status">
+                  {micListening
+                    ? "Listening..."
+                    : aiBotState === "thinking"
+                      ? "Thinking..."
+                      : aiSpeaking
+                        ? "Brix Live is speaking"
+                        : "Tap the mic to speak"}
+                </div>
+
+                <p className="brix-gemini-live__caption">
+                  {interimTranscript
+                    ? `"${interimTranscript}"`
+                    : (aiMessages[aiMessages.length - 1]?.text || "Ask anything about your campuses, deliveries, or schedules.")}
+                </p>
+
+                {!micListening && !aiSpeaking && aiBotState !== "thinking" && (
+                  <div className="brix-gemini-live__prompts">
+                    {[
+                      "Why did OFCI-EL-0001 slip?",
+                      "Check Gate B conflict",
+                      "Status of Manila & DFW"
+                    ].map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        className="bg-chip"
+                        style={{ fontSize: 11.5, padding: "5px 11px" }}
+                        onClick={() => handleSendAi(p, true)}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="brix-gemini-live__dock">
+                <button
+                  type="button"
+                  className={`brix-gemini-live__btn ${micListening ? "is-active" : ""}`}
+                  onClick={toggleVoiceMic}
+                  aria-label={micListening ? "Mute microphone" : "Speak to Brix Live"}
+                  title={micListening ? "Mute mic" : "Speak"}
+                >
+                  <HugeiconsIcon icon={Mic01Icon} size={20} strokeWidth={1.9} />
+                </button>
+                <button
+                  type="button"
+                  className="brix-gemini-live__btn"
+                  onClick={() => {
+                    if (aiSpeaking) {
+                      stopStudioVoice();
+                      setAiSpeaking(false);
+                    } else if (aiMessages[aiMessages.length - 1]?.text) {
+                      setAiSpeaking(true);
+                      speakStudioVoice(aiMessages[aiMessages.length - 1].text, voiceProfileId, () => setAiSpeaking(false));
+                    }
+                  }}
+                  aria-label={aiSpeaking ? "Pause speaking" : "Replay last response"}
+                  title={aiSpeaking ? "Pause" : "Replay"}
+                >
+                  <span style={{ fontSize: 13, fontWeight: 500 }}>{aiSpeaking ? "❚❚" : "▶"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="brix-gemini-live__btn is-end"
+                  onClick={exitLiveVoiceMode}
+                  aria-label="End Brix Live session"
+                  title="End Live"
+                >
+                  <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={2} />
+                </button>
+              </div>
+              <div className="brix-gemini-live__aura" aria-hidden="true" />
+            </div>
+          ) : (
+            <>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 2 }}>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {[
-                { id: "runs", label: "Runs" },
-                { id: "evals", label: "Evals v2" },
-                { id: "qa-uat", label: "QA & Outcomes" },
-                { id: "integrations", label: "Connectors" }
+                { id: "runs", label: "Workflows" },
+                { id: "evals", label: "Accuracy" },
+                { id: "qa-uat", label: "Health" },
+                { id: "integrations", label: "Integrations" }
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -3182,20 +3311,6 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              className={`bg-chip ${voiceReplyEnabled ? "is-active" : ""}`}
-              style={{ fontSize: 11, padding: "4px 9px" }}
-              onClick={() => {
-                if (aiSpeaking) {
-                  stopStudioVoice();
-                  setAiSpeaking(false);
-                }
-                setVoiceReplyEnabled((v) => !v);
-              }}
-            >
-              {aiSpeaking ? "Stop Voice" : voiceReplyEnabled ? "Voice: On" : "Voice: Muted"}
-            </button>
           </div>
 
           <div style={{ position: "relative", zIndex: 2 }}>
@@ -3204,36 +3319,10 @@ export default function App() {
               <div className={`bg-step-indicator__seg ${aiBotState !== "idle" || aiMessages.length > 1 ? "is-done" : ""}`} />
               <div className={`bg-step-indicator__seg ${aiBotState === "done" ? "is-done" : ""}`} />
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: "var(--brix-muted)", fontWeight: 600 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: "var(--brix-muted)", fontWeight: 500 }}>
               <span>Indexed</span><span>Grounded</span><span>Verified</span>
             </div>
           </div>
-
-          <AnimatePresence>
-          {(micListening || aiSpeaking) && (
-            <motion.div
-              key="brix-voice-card"
-              className="bg-voice-glow-card"
-              style={{ padding: 12, position: "relative", zIndex: 2, "--vg-level": micListening ? voiceLevel : 0.72 }}
-              initial={{ opacity: 0, y: -10, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.96 }}
-              transition={BRIX_SPRING.snappy}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-                <span style={{ fontSize: 12, fontWeight: 600 }}>
-                  {micListening
-                    ? (interimTranscript ? `"${interimTranscript}"` : "Listening... speak now")
-                    : "Brix Voice Agent speaking..."}
-                </span>
-                <div className="bg-voice-wave is-active" aria-label="Voice waveform">
-                  <span /><span /><span /><span /><span />
-                </div>
-              </div>
-              <div className="bg-voice-glow-bar" aria-hidden="true" />
-            </motion.div>
-          )}
-          </AnimatePresence>
 
           <div className="bg-chat-thread brix-subnav-chat__body" aria-live="polite" style={{ position: "relative", zIndex: 2 }}>
             <AnimatePresence initial={false}>
@@ -3400,9 +3489,10 @@ export default function App() {
             />
             <button
               type="button"
-              className={`bg-chat-action ${micListening ? "is-listening" : ""}`}
-              aria-label="Voice input"
-              onClick={toggleVoiceMic}
+              className="bg-chat-action"
+              aria-label="Start Live Voice Mode"
+              title="Brix Live Talking Mode"
+              onClick={enterLiveVoiceMode}
             >
               <HugeiconsIcon icon={Mic01Icon} size={16} strokeWidth={2} />
             </button>
@@ -3416,6 +3506,8 @@ export default function App() {
           </form>
 
           <div className="bg-composer__bloom" aria-hidden="true" />
+            </>
+          )}
         </motion.aside>
       )}
       </AnimatePresence>
