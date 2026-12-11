@@ -166,6 +166,7 @@ export default function AgentsWorkspace({
   const clock = useRealTimeClock(1000);
   const { weatherMap } = useLiveCampusWeather(300000);
   const [activeTabId, setActiveTabId] = useState("for-you");
+  const [activeConvoyIdx, setActiveConvoyIdx] = useState(0);
   const [prompt, setPrompt] = useState("");
   const railRef = useRef(null);
   const activeWeatherCampus = WEATHER_CAMPUSES.find((c) => c.id === active3dCampusId) || WEATHER_CAMPUSES[0];
@@ -500,54 +501,83 @@ export default function AgentsWorkspace({
           </div>
         </motion.article>
 
-        {/* WIDGET B2: Live Last-Mile Delivery & Gate Tracking Card */}
-        <motion.article
-          variants={STAGGER_CARD}
-          whileHover={{ y: -4 }}
-          whileTap={{ scale: 0.985 }}
-          transition={BRIX_SPRING.snappy}
-          className="brix-agent-card brix-hcard"
-          onClick={() => onNavigate?.("last-mile")}
-          role="button"
-          tabIndex={0}
-        >
-          <div className="brix-agent-side-card__head">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span className="brix-island-dot" style={{ background: "#00c875" }} />
-              <span>Last-Mile Delivery</span>
-            </span>
-            <span className="brix-prov brix-prov--observed tabular">
-              ETA {14 - (clock.now.getMinutes() % 5)}m {String(59 - clock.now.getSeconds()).padStart(2, "0")}s
-            </span>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <img
-              src={getProductImage("MV Switchgear 4000A Busway")}
-              alt="4000A Busway Convoy"
-              loading="lazy"
-              style={{ width: 44, height: 44, borderRadius: 12, objectFit: "cover", flexShrink: 0 }}
-            />
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                Barnhart · 4000A Busway
+        {/* WIDGET B2: Live Last-Mile Delivery & Gate Tracking Card (Desktop & Mobile Overview Card) */}
+        {(() => {
+          const convoys = [
+            { badge: "DFW Gate A", title: "Barnhart · 4000A Busway", route: "Irving Hub → DFW Gate A · OTP 482-910", img: getProductImage("MV Switchgear 4000A Busway"), pct: 74, mins: 14, color: "#00c875" },
+            { badge: "Hall 4 Lift", title: "60t Crane Exclusion Window", route: "Wind 11 mph · OSHA Lift Clear · Gate B", img: getProductImage("Adiabatic Chiller"), pct: 48, mins: 25, color: "#296ef1" },
+            { badge: "IAD Convoy", title: "CryoCore BX-200 CDU Freight", route: "Dulles → IAD Dock 2 · OTP 915-204", img: getProductImage("BX-200 Liquid Cooling CDU"), pct: 36, mins: 34, color: "#fdab3d" }
+          ];
+          const cv = convoys[activeConvoyIdx] || convoys[0];
+          return (
+            <motion.article
+              variants={STAGGER_CARD}
+              whileHover={{ y: -4 }}
+              transition={BRIX_SPRING.snappy}
+              className="brix-agent-card brix-hcard"
+              onClick={() => onNavigate?.("last-mile")}
+              role="button"
+              tabIndex={0}
+            >
+              <div className="brix-agent-side-card__head">
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <span className="brix-island-dot" style={{ background: cv.color }} />
+                  <span>Last-Mile Delivery</span>
+                </span>
+                <span className="brix-prov brix-prov--observed tabular">
+                  ETA {Math.max(1, cv.mins - (clock.now.getMinutes() % 5))}m {String(59 - clock.now.getSeconds()).padStart(2, "0")}s
+                </span>
               </div>
-              <div style={{ fontSize: 11.5, color: "var(--brix-muted)", marginTop: 2 }}>
-                Irving Hub → DFW Gate A · OTP 482-910
-              </div>
-            </div>
-          </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <div style={{ height: 6, borderRadius: 999, background: "rgba(0, 200, 117, 0.16)", overflow: "hidden" }}>
-              <div style={{ width: "74%", height: "100%", borderRadius: 999, background: "#00c875" }} />
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--brix-muted)" }}>
-              <span>3 Active Convoys · 1 Rerouted</span>
-              <span style={{ color: "#296ef1", fontWeight: 500 }}>Track Gates →</span>
-            </div>
-          </div>
-        </motion.article>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <img
+                  src={cv.img}
+                  alt={cv.title}
+                  loading="lazy"
+                  style={{ width: 44, height: 44, borderRadius: 12, objectFit: "cover", flexShrink: 0 }}
+                />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {cv.title}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: "var(--brix-muted)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {cv.route}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ height: 6, borderRadius: 999, background: `${cv.color}28`, overflow: "hidden" }}>
+                  <div style={{ width: `${cv.pct}%`, height: "100%", borderRadius: 999, background: cv.color, transition: "width 0.25s ease" }} />
+                </div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                  <div style={{ display: "flex", gap: 4 }}>
+                    {convoys.map((c, idx) => (
+                      <button
+                        key={c.badge}
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setActiveConvoyIdx(idx); }}
+                        style={{
+                          border: 0,
+                          borderRadius: 999,
+                          padding: "3px 8px",
+                          fontSize: 10.5,
+                          fontFamily: "inherit",
+                          cursor: "pointer",
+                          background: idx === activeConvoyIdx ? "#296ef1" : "var(--brix-surface-2)",
+                          color: idx === activeConvoyIdx ? "#ffffff" : "var(--brix-muted)"
+                        }}
+                      >
+                        {c.badge}
+                      </button>
+                    ))}
+                  </div>
+                  <span style={{ fontSize: 11.5, color: "#296ef1", fontWeight: 500, whiteSpace: "nowrap" }}>Gates →</span>
+                </div>
+              </div>
+            </motion.article>
+          );
+        })()}
 
         {/* WIDGET C: macOS / iOS Campus Readiness Activity Rings Widget */}
         <motion.article

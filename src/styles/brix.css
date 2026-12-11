@@ -12494,3 +12494,14 @@ svg.brix-infog-svg,
     border-radius: 26px !important;
   }
 }
+
+
+/* ==========================================================================
+   Dynamic Island: Mobile / Phone Only (<= 768px); Hidden on Desktop
+   ========================================================================== */
+@media (min-width: 769px) {
+  .brix-island-anchor,
+  .brix-island-restore {
+    display: none !important;
+  }
+}
