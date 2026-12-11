@@ -212,44 +212,9 @@ const BID_DEVIATIONS = [
 const DATA_HEALTH_SOURCES = [
   { id: "dh-1", source: "FieldCore Submittals", owner: "M. Reyes", cadence: "Every 4h", lastSync: "18m ago", status: "healthy", anomalies: 0 },
   { id: "dh-2", source: "Chronos Schedule Schedule", owner: "L. Chen", cadence: "Daily 06:00", lastSync: "3h ago", status: "healthy", anomalies: 0 },
-  { id: "dh-3", source: "ModelSync BIM / BIM", owner: "D. Patel", cadence: "Every 6h", lastSync: "19h ago", status: "stale", anomalies: 2 },
-  { id: "dh-4", source: "Brix Commissioning Commissioning", owner: "B. Ragaza", cadence: "Real-time", lastSync: "2m ago", status: "healthy", anomalies: 0 },
-  { id: "dh-5", source: "LedgerFlow ERP / LedgerFlow POs", owner: "K. Morales", cadence: "Daily 02:00", lastSync: "29h ago", status: "stale", anomalies: 1 }
-];
-
-const INITIAL_RELEASES = [
-  {
-    id: "rel-1",
-    date: "2026-12-11",
-    pod: "Supply Chain",
-    bucket: "Shipped This Week",
-    title: "Smart Cash Flow Forecast & One PO Record",
-    outcome: "Finance and procurement teams can map PO milestones to live Procurement Log columns, view unexecuted Supplier TBD reserves, and inspect point-in-time forecast snapshots."
-  },
-  {
-    id: "rel-2",
-    date: "2026-12-11",
-    pod: "Procurement",
-    bucket: "Shipped This Week",
-    title: "Source-Linked Bid Deviation & Fine-Print Guard",
-    outcome: "Automatically flags acoustic, clearance, tariff, and excluded field-service gaps with page-and-clause citations so buyers catch page-27 mistakes in minutes."
-  },
-  {
-    id: "rel-3",
-    date: "2026-12-09",
-    pod: "Supply Chain",
-    bucket: "Shipped This Week",
-    title: "Project-Agnostic Vendor Logs & Owner Sharing",
-    outcome: "Link one master OEM schedule across multiple campuses with per-column transfer rules, and share live read-only P&D views with owner acknowledgement."
-  },
-  {
-    id: "rel-4",
-    date: "2026-12-18",
-    pod: "Last-Mile Delivery",
-    bucket: "Coming Soon",
-    title: "Warehouse Barcode Scanning & Auto Delivery Group Chats",
-    outcome: "Drivers and site logistics teams scan QR/barcodes at Gate B to trigger instant discrepancy threads and update Brix Commissioning delivery readiness."
-  }
+  { id: "dh-3", source: "ModelSync BIM", owner: "D. Patel", cadence: "Every 6h", lastSync: "19h ago", status: "stale", anomalies: 2 },
+  { id: "dh-4", source: "Brix Commissioning", owner: "B. Ragaza", cadence: "Real-time", lastSync: "2m ago", status: "healthy", anomalies: 0 },
+  { id: "dh-5", source: "LedgerFlow ERP POs", owner: "K. Morales", cadence: "Daily 02:00", lastSync: "29h ago", status: "stale", anomalies: 1 }
 ];
 
 export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
@@ -285,15 +250,6 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
   const [activeCitation, setActiveCitation] = useState(BID_DEVIATIONS[0]);
 
   const [dataSources, setDataSources] = useState(DATA_HEALTH_SOURCES);
-  const [releases, setReleases] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(RELEASE_NOTES_KEY) || "null");
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch { }
-    return INITIAL_RELEASES;
-  });
-  const [podFilter, setPodFilter] = useState("All");
-  const [releaseDraft, setReleaseDraft] = useState({ pod: "Supply Chain", bucket: "Shipped This Week", title: "", outcome: "" });
 
   useEffect(() => {
     try { localStorage.setItem(CASH_STORAGE_KEY, JSON.stringify(poLines)); } catch { }
@@ -306,10 +262,6 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
   useEffect(() => {
     try { localStorage.setItem(OWNER_SHARE_KEY, JSON.stringify(ownerShares)); } catch { }
   }, [ownerShares]);
-
-  useEffect(() => {
-    try { localStorage.setItem(RELEASE_NOTES_KEY, JSON.stringify(releases)); } catch { }
-  }, [releases]);
 
   const unconfirmedCount = poLines.filter((l) => !l.confirmed).length;
   const forecastStep = publishedAt ? 3 : unconfirmedCount === 0 ? 3 : 2;
@@ -377,26 +329,6 @@ export default function BrixCashFlowHub({ onNotify, onAskAi, onNavigate }) {
     setNewOwnerOrg("");
     setNewOwnerContact("");
     onNotify?.(`Issued read-only Owner Portal link for ${org}`);
-  }
-
-  function handlePublishRelease(e) {
-    e.preventDefault();
-    const title = sanitizeText(releaseDraft.title, 120);
-    const outcome = sanitizeText(releaseDraft.outcome, 300);
-    if (!title || !outcome) return;
-    setReleases((prev) => [
-      {
-        id: `rel-${Date.now()}`,
-        date: new Date().toISOString().slice(0, 10),
-        pod: releaseDraft.pod,
-        bucket: releaseDraft.bucket,
-        title,
-        outcome
-      },
-      ...prev
-    ]);
-    setReleaseDraft({ pod: "Supply Chain", bucket: "Shipped This Week", title: "", outcome: "" });
-    onNotify?.(`Published release note: ${title}`);
   }
 
   return (

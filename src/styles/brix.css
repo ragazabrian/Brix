@@ -12856,12 +12856,17 @@ svg.brix-infog-svg,
 }
 
 @keyframes brixVeilDrift {
-  0% { transform: translateX(-3%); }
-  100% { transform: translateX(3%); }
+  0% {
+    transform: translateX(-3%);
+  }
+
+  100% {
+    transform: translateX(3%);
+  }
 }
 
-.brix-ios27-weather > *:not(.brix-apple-sky),
-.brix-widget--weather > *:not(.brix-apple-sky) {
+.brix-ios27-weather>*:not(.brix-apple-sky),
+.brix-widget--weather>*:not(.brix-apple-sky) {
   position: relative;
   z-index: 2;
 }
