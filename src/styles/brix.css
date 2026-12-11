@@ -13197,3 +13197,68 @@ svg.brix-infog-svg,
     max-height: 82vh;
   }
 }
+
+
+/* ==========================================================================
+   3D Viewport Reveal / Hide HUD Toggle (Pure Unobstructed 3D Mode)
+   ========================================================================== */
+.brix-3d-hud-toggle {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 12;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.84);
+  color: #1d1d1f;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease, color 160ms ease;
+}
+
+.brix-3d-hud-toggle:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] .brix-3d-hud-toggle {
+  background: rgba(29, 29, 31, 0.82);
+  color: #f5f5f7;
+}
+
+[data-theme="dark"] .brix-3d-hud-toggle:hover {
+  background: rgba(44, 44, 46, 0.96);
+}
+
+.brix-3d-hud-toggle__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #296ef1;
+}
+
+.brix-3d-hud-top,
+.brix-3d-hud-bottom {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brix-3d-hud-top.is-hidden {
+  opacity: 0 !important;
+  transform: translateY(-10px) !important;
+  pointer-events: none !important;
+}
+
+.brix-3d-hud-bottom.is-hidden {
+  opacity: 0 !important;
+  transform: translateY(10px) !important;
+  pointer-events: none !important;
+}

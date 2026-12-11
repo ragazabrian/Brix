@@ -226,9 +226,11 @@ export default function BuildingTwin3D({
   title,
   subtitle,
   onOpenFull,
-  openFullLabel = "Open Full 3D Sites View →"
+  openFullLabel = "Open Full 3D Sites View →",
+  defaultHudVisible = true
 }) {
   const mountRef = useRef(null);
+  const [hudVisible, setHudVisible] = useState(defaultHudVisible);
   const [internalCampusId, setInternalCampusId] = useState(controlledCampusId || "dfw-11");
   const activeCampusId = controlledCampusId || internalCampusId;
   const activeCampus = CAMPUS_PROFILES.find((c) => c.id === activeCampusId) || CAMPUS_PROFILES[0];
@@ -1113,12 +1115,24 @@ export default function BuildingTwin3D({
 
   return (
     <div className="brix-3d-shell">
-      <div className={`brix-3d-stage ${compact ? "is-compact" : ""}`}>
+      <div className={`brix-3d-stage ${compact ? "is-compact" : ""} ${hudVisible ? "" : "is-hud-hidden"}`}>
         <div ref={mountRef} className="brix-3d-canvas" />
 
+        {/* Always-accessible Apple Glass Toggle Pill to Reveal / Hide 3D Overlay UI */}
+        <button
+          type="button"
+          className={`brix-3d-hud-toggle ${hudVisible ? "is-open" : ""}`}
+          onClick={() => setHudVisible((v) => !v)}
+          aria-pressed={hudVisible}
+          aria-label={hudVisible ? "Hide 3D UI overlays" : "Show 3D UI overlays"}
+        >
+          <span className="brix-3d-hud-toggle__dot" aria-hidden="true" />
+          <span>{hudVisible ? "Hide UI" : "Show UI"}</span>
+        </button>
+
         {/* Floating Top Liquid Glass HUD INSIDE the 3D Viewport */}
-        <div className="brix-3d-hud-top">
-          <div className="brix-3d-hud-bar">
+        <div className={`brix-3d-hud-top ${hudVisible ? "" : "is-hidden"}`} aria-hidden={!hudVisible}>
+          <div className="brix-3d-hud-bar" style={{ paddingRight: 96 }}>
             <div className="brix-3d-hud-title">
               <strong>{title || activeCampus.name}</strong>
               <span>{subtitle || activeCampus.spec}</span>
@@ -1235,7 +1249,7 @@ export default function BuildingTwin3D({
         </div>
 
         {/* Floating Bottom Liquid Glass Inspector INSIDE the 3D Viewport */}
-        <div className="brix-3d-hud-bottom">
+        <div className={`brix-3d-hud-bottom ${hudVisible ? "" : "is-hidden"}`} aria-hidden={!hudVisible}>
           {selectedPart && (
             <div className="brix-3d-hud-inspector">
               <div style={{ flex: "1 1 240px", minWidth: 0 }}>

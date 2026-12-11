@@ -704,6 +704,7 @@ export default function AgentsWorkspace({
               theme={theme}
               campusId={active3dCampusId}
               onCampusChange={onCampusChange}
+              defaultHudVisible={false}
               onInspectZone={(code) => {
                 onNotify?.(`Inspecting ${code} in Master P&D Log`);
                 onNavigate?.("supply-chain");
