@@ -65,6 +65,7 @@ import RealQrCode from "./components/RealQrCode.jsx";
 import AgentsWorkspace from "./components/AgentsWorkspace.jsx";
 import ConnectorLogo from "./components/ConnectorLogo.jsx";
 import BrixLiveIsland from "./components/BrixLiveIsland.jsx";
+import CircleFlag, { inferCountryCode } from "./components/CircleFlag.jsx";
 import { useRealTimeClock } from "./hooks/useRealTimeClock.js";
 
 // Route-Level Code-Split Lazy Modules (Each page loads in its own independent JS chunk)
@@ -253,10 +254,14 @@ const CAMPUS_IMAGES = {
 };
 
 const INITIAL_SITES = [
-  { id: "dfw-11", name: "Dallas Hyperscale Campus", loc: "Irving, TX · Phase 2 of 3", stage: "Electrical rough-in", pct: 71, deliv: "6 deliveries today", gates: "Gates A, B, C open", pm: "Brian Ragaza", status: "on-track", image: "./campuses/dallas-campus.jpg" },
-  { id: "iad-08", name: "Ashburn Critical Core", loc: "Ashburn, VA · Phase 2", stage: "Commissioning", pct: 94, deliv: "3 deliveries today", gates: "Gate A open", pm: "Maya Chen", status: "at-risk", image: "./campuses/ashburn-campus.jpg" },
-  { id: "cmh-05", name: "Columbus AI Cluster", loc: "New Albany, OH · Hall C", stage: "Structure & envelope", pct: 38, deliv: "4 deliveries today", gates: "Gates 1, 2 open", pm: "Jordan Reyes", status: "critical", image: "./campuses/columbus-campus.jpg" },
-  { id: "phx-03", name: "Mesa Edge Facility", loc: "Mesa, AZ · Hall B", stage: "Mechanical fit-out", pct: 86, deliv: "2 deliveries today", gates: "Gate North open", pm: "Ana Silva", status: "on-track", image: "./campuses/mesa-campus.jpg" }
+  { id: "dfw-11", country: "US", name: "Dallas Hyperscale Campus", loc: "Irving, TX · Phase 2 of 3", stage: "Electrical rough-in", pct: 71, deliv: "6 deliveries today", gates: "Gates A, B, C open", pm: "Brian Ragaza", status: "on-track", image: "./campuses/dallas-campus.jpg" },
+  { id: "mnl-01", country: "PH", name: "Manila / Laguna Hyperscale", loc: "Santa Rosa, Laguna, PH · Hall 1", stage: "MEP & Switchgear fit-out", pct: 68, deliv: "5 deliveries today", gates: "Gates North, East open", pm: "Brian Ragaza", status: "on-track", image: "./campuses/ashburn-campus.jpg" },
+  { id: "sin-03", country: "SG", name: "Singapore Jurong AI Core", loc: "Jurong West, SG · Block 3", stage: "Liquid cooling L3 Cx", pct: 84, deliv: "4 deliveries today", gates: "Gate 2 open", pm: "Maya Chen", status: "on-track", image: "./campuses/mesa-campus.jpg" },
+  { id: "iad-08", country: "US", name: "Ashburn Critical Core", loc: "Ashburn, VA · Phase 2", stage: "Commissioning", pct: 94, deliv: "3 deliveries today", gates: "Gate A open", pm: "Maya Chen", status: "at-risk", image: "./campuses/ashburn-campus.jpg" },
+  { id: "tyo-04", country: "JP", name: "Tokyo Inzai Cloud Campus", loc: "Inzai, Chiba, JP · Bldg 2", stage: "Seismic base & steel", pct: 59, deliv: "3 deliveries today", gates: "Gate B open", pm: "Kenji Sato", status: "on-track", image: "./campuses/columbus-campus.jpg" },
+  { id: "dxb-02", country: "AE", name: "Dubai South Hyperscale", loc: "Dubai South, UAE · Zone C", stage: "Chiller plant & envelope", pct: 62, deliv: "7 deliveries today", gates: "Gates 1, 3 open", pm: "Tariq Al-Mansoor", status: "on-track", image: "./campuses/mesa-campus.jpg" },
+  { id: "cmh-05", country: "US", name: "Columbus AI Cluster", loc: "New Albany, OH · Hall C", stage: "Structure & envelope", pct: 38, deliv: "4 deliveries today", gates: "Gates 1, 2 open", pm: "Jordan Reyes", status: "critical", image: "./campuses/columbus-campus.jpg" },
+  { id: "phx-03", country: "US", name: "Mesa Edge Facility", loc: "Mesa, AZ · Hall B", stage: "Mechanical fit-out", pct: 86, deliv: "2 deliveries today", gates: "Gate North open", pm: "Ana Silva", status: "on-track", image: "./campuses/mesa-campus.jpg" }
 ];
 
 const INITIAL_MATERIAL_PASSES = [
@@ -1778,20 +1783,26 @@ export default function App() {
                 <button
                   type="button"
                   className="brix-breadcrumb__scope"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
                   onClick={() => setCrumbMenu((m) => (m === "campus" ? null : "campus"))}
                   aria-expanded={crumbMenu === "campus"}
                 >
-                  {projectId === "all" ? "All Campuses" : (PROJECTS.find((p) => p.id === projectId)?.code || projectId)} ▾
+                  <CircleFlag
+                    country={projectId === "all" ? "GLOBAL" : (PROJECTS.find((p) => p.id === projectId)?.country || "US")}
+                    size={15}
+                  />
+                  <span>{projectId === "all" ? "All Campuses" : (PROJECTS.find((p) => p.id === projectId)?.code || projectId)} ▾</span>
                 </button>
                 {crumbMenu === "campus" && (
-                  <div className="brix-breadcrumb__menu brix-breadcrumb__menu--right" role="menu">
+                  <div className="brix-breadcrumb__menu brix-breadcrumb__menu--right" role="menu" style={{ maxHeight: 340, overflowY: "auto" }}>
                     <button
                       type="button"
                       role="menuitem"
                       className={`brix-breadcrumb__menu-item ${projectId === "all" ? "is-active" : ""}`}
                       onClick={() => { setProjectId("all"); setPdPage(1); setCrumbMenu(null); }}
                     >
-                      <span>All Active Campuses</span>
+                      <CircleFlag country="GLOBAL" size={15} />
+                      <span>All Active Campuses ({PROJECTS.length})</span>
                     </button>
                     {PROJECTS.map((p) => (
                       <button
@@ -1801,7 +1812,8 @@ export default function App() {
                         className={`brix-breadcrumb__menu-item ${projectId === p.id ? "is-active" : ""}`}
                         onClick={() => { setProjectId(p.id); setPdPage(1); setCrumbMenu(null); }}
                       >
-                        <span>{p.code} · {p.region}</span>
+                        <CircleFlag country={p.country || "US"} size={15} />
+                        <span>{p.code} · {p.location}</span>
                       </button>
                     ))}
                   </div>
@@ -2106,7 +2118,10 @@ export default function App() {
                     </div>
                     <div>
                       <strong style={{ fontSize: 15 }}>{site.name}</strong>
-                      <div style={{ fontSize: 12, color: "var(--brix-muted)" }}>{site.loc}</div>
+                      <div style={{ fontSize: 12, color: "var(--brix-muted)", display: "inline-flex", alignItems: "center", gap: 6, marginTop: 2 }}>
+                        <CircleFlag country={site.country || inferCountryCode(site.loc || site.name)} size={15} />
+                        <span>{site.loc}</span>
+                      </div>
                     </div>
                     <div>
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>

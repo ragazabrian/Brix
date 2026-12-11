@@ -3,12 +3,22 @@
  */
 
 export const PROJECTS = [
-  { id: "dfw-11", code: "DFW 11.034", name: "Dallas Hyperscale Campus · Bldg 4", mw: "48 MW", location: "Irving, TX", weather: "68°F · Clear", siteReady: "94%" },
-  { id: "iad-08", code: "IAD 08.112", name: "Ashburn Critical Core · Phase 2", mw: "64 MW", location: "Ashburn, VA", weather: "54°F · Breezy", siteReady: "89%" },
-  { id: "phx-03", code: "PHX 03.209", name: "Mesa Edge Facility · Hall B", mw: "36 MW", location: "Mesa, AZ", weather: "79°F · Dry", siteReady: "97%" },
-  { id: "cmh-05", code: "CMH 05.410", name: "Columbus AI Cluster · Hall C", mw: "72 MW", location: "New Albany, OH", weather: "46°F · Overcast", siteReady: "91%" },
-  { id: "atl-02", code: "ATL 02.118", name: "Atlanta Metro Cloud · Wing A", mw: "54 MW", location: "Lithia Springs, GA", weather: "63°F · Clear", siteReady: "93%" },
-  { id: "slc-04", code: "SLC 04.221", name: "Salt Lake Compute Park · Bldg 2", mw: "40 MW", location: "West Jordan, UT", weather: "49°F · Crisp", siteReady: "96%" }
+  { id: "dfw-11", code: "DFW 11.034", country: "US", name: "Dallas Hyperscale Campus · Bldg 4", mw: "48 MW", location: "Irving, TX", weather: "68°F · Clear", siteReady: "94%" },
+  { id: "mnl-01", code: "MNL 01.008", country: "PH", name: "Manila / Laguna Hyperscale · Hall 1", mw: "50 MW", location: "Santa Rosa, Laguna, PH", weather: "86°F · Tropical", siteReady: "92%" },
+  { id: "ceb-02", code: "CEB 02.014", country: "PH", name: "Cebu Visayas Edge Hub · Tower B", mw: "24 MW", location: "Cebu City, PH", weather: "85°F · Coastal", siteReady: "95%" },
+  { id: "sin-03", code: "SIN 03.012", country: "SG", name: "Singapore Jurong AI Core · Block 3", mw: "60 MW", location: "Jurong West, SG", weather: "84°F · Showers", siteReady: "96%" },
+  { id: "iad-08", code: "IAD 08.112", country: "US", name: "Ashburn Critical Core · Phase 2", mw: "64 MW", location: "Ashburn, VA", weather: "54°F · Breezy", siteReady: "89%" },
+  { id: "tyo-04", code: "TYO 04.019", country: "JP", name: "Tokyo Inzai Cloud Campus · Bldg 2", mw: "56 MW", location: "Inzai, Chiba, JP", weather: "54°F · Fair", siteReady: "93%" },
+  { id: "dxb-02", code: "DXB 02.005", country: "AE", name: "Dubai South Hyperscale · Zone C", mw: "68 MW", location: "Dubai South, UAE", weather: "79°F · Clear", siteReady: "91%" },
+  { id: "ruh-01", code: "RUH 01.009", country: "SA", name: "Riyadh Sovereign AI Park · Phase 1", mw: "80 MW", location: "Riyadh, SA", weather: "75°F · Dry", siteReady: "88%" },
+  { id: "fra-05", code: "FRA 05.014", country: "DE", name: "Frankfurt Main Compute · Hall A", mw: "52 MW", location: "Frankfurt, DE", weather: "43°F · Overcast", siteReady: "94%" },
+  { id: "lhr-06", code: "LHR 06.011", country: "GB", name: "London Slough Edge Park · Wing 2", mw: "44 MW", location: "Slough, UK", weather: "46°F · Drizzle", siteReady: "92%" },
+  { id: "bom-02", code: "BOM 02.016", country: "IN", name: "Navi Mumbai Hyperscale · Bldg 3", mw: "70 MW", location: "Navi Mumbai, IN", weather: "84°F · Clear", siteReady: "90%" },
+  { id: "syd-01", code: "SYD 01.007", country: "AU", name: "Sydney West Cloud Hub · Hall 2", mw: "46 MW", location: "Sydney, AU", weather: "77°F · Sunny", siteReady: "95%" },
+  { id: "phx-03", code: "PHX 03.209", country: "US", name: "Mesa Edge Facility · Hall B", mw: "36 MW", location: "Mesa, AZ", weather: "79°F · Dry", siteReady: "97%" },
+  { id: "cmh-05", code: "CMH 05.410", country: "US", name: "Columbus AI Cluster · Hall C", mw: "72 MW", location: "New Albany, OH", weather: "46°F · Overcast", siteReady: "91%" },
+  { id: "atl-02", code: "ATL 02.118", country: "US", name: "Atlanta Metro Cloud · Wing A", mw: "54 MW", location: "Lithia Springs, GA", weather: "63°F · Clear", siteReady: "93%" },
+  { id: "slc-04", code: "SLC 04.221", country: "US", name: "Salt Lake Compute Park · Bldg 2", mw: "40 MW", location: "West Jordan, UT", weather: "49°F · Crisp", siteReady: "96%" }
 ];
 
 const CORE_FLAGSHIP_ITEMS = [

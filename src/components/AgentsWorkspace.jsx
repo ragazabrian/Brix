@@ -7,6 +7,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { BRIX_SPRING, STAGGER_CARD, STAGGER_CONTAINER } from "../utils/brixMotion.js";
 import IosWeatherIcon from "./IosWeatherIcon.jsx";
 import WeatherSkyBackdrop from "./WeatherSkyBackdrop.jsx";
+import CircleFlag from "./CircleFlag.jsx";
 import { useRealTimeClock } from "../hooks/useRealTimeClock.js";
 import { WEATHER_CAMPUSES, useLiveCampusWeather } from "../services/liveWeatherService.js";
 import { getProductImage } from "../utils/productImages.js";
@@ -307,13 +308,14 @@ export default function AgentsWorkspace({
           <div className="brix-weather2col__wrap" style={{ position: "relative", zIndex: 2 }}>
             <div className="brix-weather2col__head">
               <div className="brix-weather2col__loc">
+                <CircleFlag country={activeWeatherCampus.country || "US"} size={18} />
                 <span className="brix-weather2col__city">{activeWeatherCampus.city}</span>
                 <span className="brix-weather2col__meta">
                   {activeWeatherCampus.code} · {liveW.live ? `Live ${liveW.updatedAt || clock.timeShort}` : clock.timeShort}
                 </span>
               </div>
               <div className="brix-weather2col__campuses" role="group" aria-label="Switch campus weather">
-                {WEATHER_CAMPUSES.slice(0, 4).map((c) => {
+                {WEATHER_CAMPUSES.slice(0, 8).map((c) => {
                   const isActiveCampus = c.id === activeWeatherCampus.id;
                   return (
                     <button
@@ -325,7 +327,8 @@ export default function AgentsWorkspace({
                         onCampusChange?.(c.id);
                       }}
                     >
-                      {c.shortCode || c.code.split(" ")[0]}
+                      <CircleFlag country={c.country || "US"} size={12} />
+                      <span>{c.shortCode || c.code.split(" ")[0]}</span>
                     </button>
                   );
                 })}

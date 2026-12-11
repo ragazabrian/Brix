@@ -132,8 +132,10 @@ describe("Brix Security & Data Validation Layer", () => {
 });
 
 describe("Brix Portfolio Data Integrity", () => {
-  it("contains 6 hyperscale campuses and valid OFCI catalog records", () => {
-    expect(PROJECTS.length).toBe(6);
+  it("contains global hyperscale campuses (including Philippines) and valid OFCI catalog records", () => {
+    expect(PROJECTS.length).toBeGreaterThanOrEqual(12);
+    expect(PROJECTS.some((p) => p.country === "PH" && p.code.startsWith("MNL"))).toBe(true);
+    expect(PROJECTS.every((p) => Boolean(p.country && p.location))).toBe(true);
     expect(INITIAL_PD_ITEMS.length).toBeGreaterThanOrEqual(50);
     const ids = new Set(INITIAL_PD_ITEMS.map((i) => i.id));
     expect(ids.size).toBe(INITIAL_PD_ITEMS.length);

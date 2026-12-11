@@ -12,6 +12,7 @@ import {
 import { BRIX_SPRING } from "../utils/brixMotion.js";
 import IosWeatherIcon from "./IosWeatherIcon.jsx";
 import WeatherSkyBackdrop from "./WeatherSkyBackdrop.jsx";
+import CircleFlag from "./CircleFlag.jsx";
 import { isoOffsetDays, useRealTimeClock } from "../hooks/useRealTimeClock.js";
 import { WEATHER_CAMPUSES as CAMPUSES, useLiveCampusWeather } from "../services/liveWeatherService.js";
 
@@ -19,15 +20,19 @@ const CAL_KEY = "brix_ops_calendar_v2";
 
 const HOLIDAYS = [
   { date: "2026-11-26", name: "Thanksgiving Day", region: "US", impact: "Freight & Site Blackout" },
-  { date: "2026-11-30", name: "Bonifacio Day", region: "PH", impact: "PH Engineering Office Closed" },
+  { date: "2026-11-30", name: "Bonifacio Day", region: "PH", impact: "PH Engineering & Site Holiday" },
+  { date: "2026-12-02", name: "UAE National Day", region: "AE", impact: "Dubai South Logistics Pause" },
   { date: "2026-12-08", name: "Feast of the Immaculate Conception", region: "PH", impact: "Special Non-Working Holiday" },
-  { date: "2026-12-24", name: "Christmas Eve (Factory Shutdown)", region: "Global", impact: "OEM Shipping Pause" },
-  { date: "2026-12-25", name: "Christmas Day", region: "Global", impact: "Full Site & Freight Blackout" },
-  { date: "2026-12-30", name: "Rizal Day", region: "PH", impact: "PH Public Holiday" },
-  { date: "2026-12-31", name: "New Year's Eve", region: "Global", impact: "Half-Day Gate Operations" },
-  { date: "2027-01-01", name: "New Year's Day", region: "Global", impact: "Full Site & Customs Closed" },
+  { date: "2026-12-24", name: "Christmas Eve (Factory Shutdown)", region: "GLOBAL", impact: "OEM Shipping Pause" },
+  { date: "2026-12-25", name: "Christmas Day", region: "GLOBAL", impact: "Full Site & Freight Blackout" },
+  { date: "2026-12-26", name: "Boxing Day", region: "GB", impact: "UK & AU Site Holiday" },
+  { date: "2026-12-30", name: "Rizal Day", region: "PH", impact: "PH Regular Public Holiday" },
+  { date: "2026-12-31", name: "New Year's Eve", region: "GLOBAL", impact: "Half-Day Gate Operations" },
+  { date: "2027-01-01", name: "New Year's Day", region: "GLOBAL", impact: "Full Site & Customs Closed" },
+  { date: "2027-01-11", name: "Coming of Age Day", region: "JP", impact: "Japan Freight & Yard Pause" },
   { date: "2027-01-18", name: "Martin Luther King Jr. Day", region: "US", impact: "US Federal / Customs Pause" },
-  { date: "2027-02-06", name: "Lunar New Year (APAC OEMs)", region: "Global", impact: "Asia Supply Tier Lead Buffer" }
+  { date: "2027-01-26", name: "Australia Day", region: "AU", impact: "Sydney Campus Site Holiday" },
+  { date: "2027-02-06", name: "Lunar New Year (APAC OEMs)", region: "SG", impact: "SG / PH / APAC Supply Tier Buffer" }
 ];
 
 function buildInitialEvents() {
@@ -161,7 +166,8 @@ export default function WeatherCalendarHub({ onNotify }) {
                 className={`brix-ios27-pill ${active ? "is-active" : ""}`}
                 onClick={() => setSelectedCampusId(c.id)}
               >
-                <span>{c.code.split(" ")[0]}</span>
+                <CircleFlag country={c.country || "US"} size={14} />
+                <span>{c.shortCode || c.code.split(" ")[0]}</span>
                 <span className="tabular">{w.tempF}°</span>
               </motion.button>
             );
@@ -170,7 +176,10 @@ export default function WeatherCalendarHub({ onNotify }) {
 
         {/* Hero Temp & Location */}
         <div className="brix-ios27-weather__hero">
-          <div className="brix-ios27-weather__loc">{activeCampus.city} · {activeCampus.code}</div>
+          <div className="brix-ios27-weather__loc" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <CircleFlag country={activeCampus.country || "US"} size={20} />
+            <span>{activeCampus.city} · {activeCampus.code}</span>
+          </div>
           <div className="brix-ios27-weather__temp tabular">{activeW.tempF}°</div>
           <div className="brix-ios27-weather__cond">{activeW.cond}</div>
           <div className="brix-ios27-weather__hl tabular" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
@@ -366,22 +375,23 @@ export default function WeatherCalendarHub({ onNotify }) {
           <div style={{ paddingTop: 8, borderTop: "1px solid var(--brix-border)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
               <span style={{ fontSize: 12, color: "var(--brix-muted)" }}>Upcoming Holidays</span>
-              <div style={{ display: "flex", gap: 4 }}>
-                {["All", "US", "PH", "Global"].map((r) => (
+              <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                {["All", "PH", "US", "SG", "JP", "AE", "GLOBAL"].map((r) => (
                   <button
                     key={r}
                     type="button"
                     className={`bg-chip ${holidayRegion === r ? "is-active" : ""}`}
-                    style={{ fontSize: 11, padding: "3px 8px" }}
+                    style={{ fontSize: 11, padding: "3px 8px", display: "inline-flex", alignItems: "center", gap: 4 }}
                     onClick={() => setHolidayRegion(r)}
                   >
-                    {r}
+                    {r !== "All" && <CircleFlag country={r} size={12} />}
+                    <span>{r === "GLOBAL" ? "Global" : r}</span>
                   </button>
                 ))}
               </div>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 160, overflowY: "auto" }}>
-              {filteredHolidays.slice(0, 6).map((h) => (
+              {filteredHolidays.slice(0, 8).map((h) => (
                 <button
                   key={`${h.date}-${h.name}`}
                   type="button"
@@ -389,7 +399,10 @@ export default function WeatherCalendarHub({ onNotify }) {
                   style={{ width: "100%", justifyContent: "space-between", cursor: "pointer", padding: "8px 10px" }}
                   onClick={() => setSelectedDate(h.date)}
                 >
-                  <span style={{ fontSize: 12 }}>{h.name}</span>
+                  <span style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 7 }}>
+                    <CircleFlag country={h.region || "GLOBAL"} size={14} />
+                    <span>{h.name}</span>
+                  </span>
                   <span className="tabular" style={{ fontSize: 11.5, color: "var(--brix-muted)" }}>{h.date}</span>
                 </button>
               ))}
