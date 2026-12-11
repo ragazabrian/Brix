@@ -13262,3 +13262,54 @@ svg.brix-infog-svg,
   transform: translateY(10px) !important;
   pointer-events: none !important;
 }
+
+
+/* ==========================================================================
+   Dark Mode Sovereign Blue Navbar Buttons (Left Rail · Subnav · Tabs · Mobile)
+   ========================================================================== */
+[data-theme="dark"] .brix-rail__btn.is-active,
+[data-theme="dark"] .brix-rail__btn.is-active:hover {
+  background: #296ef1 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .brix-rail__btn.is-active .brix-rail__active-pill,
+[data-theme="dark"] .brix-rail__active-pill {
+  background: #296ef1 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+[data-theme="dark"] .brix-rail__btn:not(.is-active):hover {
+  background: rgba(41, 110, 241, 0.22) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .brix-subnav__item.is-active,
+[data-theme="dark"] .brix-subnav__item.is-active:hover {
+  background: #296ef1 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .brix-subnav__active-pill {
+  background: #296ef1 !important;
+  border-color: transparent !important;
+}
+
+[data-theme="dark"] .brix-subnav__item:not(.is-active):hover {
+  background: rgba(41, 110, 241, 0.18) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .brix-agents-tab.is-active {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .brix-agents-tab__pill {
+  background: #296ef1 !important;
+  border-color: transparent !important;
+}
+
+[data-theme="dark"] .brix-mobile-tab.is-active {
+  color: #3b82f6 !important;
+}
