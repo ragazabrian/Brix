@@ -239,6 +239,61 @@ function StudioAppLogo({ app = "docs", size = 24 }) {
   );
 }
 
+function OfficeMenuBar({ menus, openMenu, setOpenMenu, extra }) {
+  return (
+    <div className="brix-office-menus" role="menubar">
+      {menus.map((menu) => {
+        const isOpen = openMenu === menu.label;
+        return (
+          <div key={menu.label} className="brix-office-menu-wrap">
+            <button
+              type="button"
+              role="menuitem"
+              aria-haspopup="menu"
+              aria-expanded={isOpen}
+              className={`brix-office-menu-btn ${isOpen ? "is-open" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenMenu(isOpen ? null : menu.label);
+              }}
+              onMouseEnter={() => {
+                if (openMenu && openMenu !== menu.label) setOpenMenu(menu.label);
+              }}
+            >
+              {menu.label}
+            </button>
+            {isOpen && (
+              <div className="brix-office-dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                {menu.items.map((item, idx) =>
+                  item.divider ? (
+                    <div key={`div-${idx}`} className="brix-office-dropdown__div" />
+                  ) : (
+                    <button
+                      key={item.label}
+                      type="button"
+                      role="menuitem"
+                      disabled={item.disabled}
+                      className={`brix-office-dropdown__item ${item.danger ? "is-danger" : ""}`}
+                      onClick={() => {
+                        setOpenMenu(null);
+                        item.onClick?.();
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      {item.shortcut && <kbd className="brix-office-dropdown__kbd">{item.shortcut}</kbd>}
+                    </button>
+                  )
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      {extra}
+    </div>
+  );
+}
+
 export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
   const [tab, setTab] = useState("docs"); // "docs" | "sheets" | "slides" | "vault"
 
@@ -295,11 +350,27 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
   const [vaultQuery, setVaultQuery] = useState("");
   const [selectedVaultId, setSelectedVaultId] = useState(null);
   const [docQuery, setDocQuery] = useState("");
+  const [openMenu, setOpenMenu] = useState(null);
+  const [findOpen, setFindOpen] = useState(false);
+  const [findText, setFindText] = useState("");
+  const [replaceText, setReplaceText] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef(null);
   const docImportRef = useRef(null);
   const sheetImportRef = useRef(null);
   const slidesImportRef = useRef(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const close = () => setOpenMenu(null);
+    const onKey = (e) => { if (e.key === "Escape") setOpenMenu(null); };
+    window.addEventListener("click", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("click", close);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [openMenu]);
 
   useEffect(() => { try { localStorage.setItem(DOCS_KEY, JSON.stringify(docs)); } catch { } }, [docs]);
   useEffect(() => { try { localStorage.setItem(SHEETS_KEY, JSON.stringify(workbook)); } catch { } }, [workbook]);
@@ -617,38 +688,145 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                   value={activeDoc.title}
                   onChange={(e) => updateDoc({ title: e.target.value })}
                 />
-                <div className="brix-office-menus">
-                  {["File", "Edit", "View", "Insert", "Format", "Tools"].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      className="brix-office-menu-btn"
-                      onClick={() => {
-                        if (m === "File") {
-                          onDownload?.(`${activeDoc.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.md`, activeDoc.content, "text/markdown");
-                          onNotify?.("Exported document (.md)");
-                        } else if (m === "Edit") {
-                          const copy = { ...activeDoc, id: `doc-${Date.now()}`, title: `${activeDoc.title} (Copy)`, updated: "Just now" };
-                          setDocs((p) => [copy, ...p]);
-                          setActiveDocId(copy.id);
-                          onNotify?.("Duplicated active document");
-                        } else if (m === "View") {
-                          setDocZoom((z) => (z === 100 ? 115 : z === 115 ? 85 : 100));
-                        } else if (m === "Insert") {
-                          insertDocSnippet("\n| Package | Lead Time | Gate Status |\n| --- | --- | --- |\n| 15kV Switchgear | 18 wks | Verified |\n");
-                        } else if (m === "Format") {
-                          setDocFontSize((s) => (s >= 16 ? 13 : s + 1));
-                        } else if (m === "Tools") {
-                          const words = activeDoc.content.trim().split(/\s+/).filter(Boolean).length;
-                          onNotify?.(`Document audit · ${words} words · ${activeDoc.content.length} chars · Zero issues`);
+                <OfficeMenuBar
+                  openMenu={openMenu}
+                  setOpenMenu={setOpenMenu}
+                  extra={<span className="brix-office-saved">{activeDoc.updated}</span>}
+                  menus={[
+                    {
+                      label: "File",
+                      items: [
+                        {
+                          label: "New Document",
+                          shortcut: "⌘N",
+                          onClick: () => {
+                            const created = { id: `doc-${Date.now()}`, title: `Untitled Document ${docs.length + 1}`, updated: "Just now", content: "# Untitled Document\n\nStart writing..." };
+                            setDocs((p) => [created, ...p]);
+                            setActiveDocId(created.id);
+                          }
+                        },
+                        { label: "Import (.md, .txt, .html)", onClick: () => docImportRef.current?.click() },
+                        {
+                          label: "Make a Copy",
+                          onClick: () => {
+                            const copy = { ...activeDoc, id: `doc-${Date.now()}`, title: `${activeDoc.title} (Copy)`, updated: "Just now" };
+                            setDocs((p) => [copy, ...p]);
+                            setActiveDocId(copy.id);
+                            onNotify?.("Duplicated active document");
+                          }
+                        },
+                        { divider: true },
+                        {
+                          label: "Export Markdown (.md)",
+                          onClick: () => {
+                            onDownload?.(`${activeDoc.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.md`, activeDoc.content, "text/markdown");
+                            onNotify?.("Exported document (.md)");
+                          }
+                        },
+                        {
+                          label: "Export Word (.doc)",
+                          onClick: () => {
+                            const docHtml = `<!doctype html><html><head><meta charset="utf-8"><title>${activeDoc.title}</title></head><body style="font-family:Inter,Arial,sans-serif;line-height:1.6;padding:32px;white-space:pre-wrap;">${activeDoc.content.replace(/</g, "&lt;")}</body></html>`;
+                            onDownload?.(`${activeDoc.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.doc`, docHtml, "application/msword");
+                            onNotify?.("Exported Word-compatible document (.doc)");
+                          }
+                        },
+                        { label: "Print / Save as PDF", shortcut: "⌘P", onClick: () => window.print?.() },
+                        { divider: true },
+                        {
+                          label: "Delete Document",
+                          danger: true,
+                          disabled: docs.length <= 1,
+                          onClick: () => {
+                            const remaining = docs.filter((x) => x.id !== activeDoc.id);
+                            if (!remaining.length) return;
+                            setDocs(remaining);
+                            setActiveDocId(remaining[0].id);
+                            onNotify?.(`Deleted "${activeDoc.title}"`);
+                          }
                         }
-                      }}
-                    >
-                      {m}
-                    </button>
-                  ))}
-                  <span className="brix-office-saved">{activeDoc.updated}</span>
-                </div>
+                      ]
+                    },
+                    {
+                      label: "Edit",
+                      items: [
+                        {
+                          label: "Copy Full Document",
+                          shortcut: "⌘C",
+                          onClick: () => {
+                            navigator.clipboard?.writeText(activeDoc.content).catch(() => {});
+                            onNotify?.("Copied document text to clipboard");
+                          }
+                        },
+                        {
+                          label: "Select All Text",
+                          shortcut: "⌘A",
+                          onClick: () => {
+                            setDocPreviewMode(false);
+                            docTextareaRef.current?.focus();
+                            docTextareaRef.current?.select();
+                          }
+                        },
+                        { label: "Find & Replace...", shortcut: "⌘H", onClick: () => setFindOpen(true) },
+                        { divider: true },
+                        {
+                          label: "Clear Document Body",
+                          danger: true,
+                          onClick: () => {
+                            updateDoc({ content: `# ${activeDoc.title}\n\n` });
+                            onNotify?.("Cleared document body");
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      label: "View",
+                      items: [
+                        { label: docPreviewMode ? "Switch to Edit Mode" : "Switch to Preview Mode", onClick: () => setDocPreviewMode((v) => !v) },
+                        { divider: true },
+                        { label: "Zoom 85%", onClick: () => setDocZoom(85) },
+                        { label: "Zoom 100% (Default)", onClick: () => setDocZoom(100) },
+                        { label: "Zoom 115%", onClick: () => setDocZoom(115) }
+                      ]
+                    },
+                    {
+                      label: "Insert",
+                      items: [
+                        { label: "Section Heading (H2)", onClick: () => insertDocSnippet("## New Section Heading") },
+                        { label: "Bullet List Item", onClick: () => insertDocSnippet("- Action item") },
+                        { label: "Interactive Checklist", onClick: () => insertDocSnippet("- [ ] Sign-off task") },
+                        { label: "Milestone Table", onClick: () => insertDocSnippet("| Package | Lead Time | Gate Status |\n| --- | --- | --- |\n| 15kV Switchgear | 18 wks | Verified |") },
+                        { label: "Horizontal Divider", onClick: () => insertDocSnippet("---") },
+                        { label: "Approval Signature Block", onClick: () => insertDocSnippet(`**Approved By:** Brian Jess Ragaza · **Date:** ${new Date().toISOString().slice(0, 10)}`) }
+                      ]
+                    },
+                    {
+                      label: "Format",
+                      items: [
+                        { label: "Bold", shortcut: "⌘B", onClick: () => insertDocSnippet("**Bold text**") },
+                        { label: "Italic", shortcut: "⌘I", onClick: () => insertDocSnippet("_Italic text_") },
+                        { divider: true },
+                        { label: "Increase Font Size", onClick: () => setDocFontSize((s) => Math.min(24, s + 1)) },
+                        { label: "Decrease Font Size", onClick: () => setDocFontSize((s) => Math.max(11, s - 1)) },
+                        { divider: true },
+                        { label: "Align Left", onClick: () => setDocAlign("left") },
+                        { label: "Align Center", onClick: () => setDocAlign("center") }
+                      ]
+                    },
+                    {
+                      label: "Tools",
+                      items: [
+                        {
+                          label: "Word & Character Count",
+                          onClick: () => onNotify?.(`${docWordCount} words · ${activeDoc.content.length} chars · ~${Math.max(1, Math.ceil(docWordCount / 220))} min read`)
+                        },
+                        { label: "Find & Replace...", onClick: () => setFindOpen(true) },
+                        { divider: true },
+                        { label: "Ask Brix AI to Polish Doc", onClick: () => onAskAi?.(`Review and tighten executive memo "${activeDoc.title}"`) }
+                      ]
+                    }
+                  ]}
+                />
               </div>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -692,7 +870,7 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                 className="brix-btn brix-btn--primary brix-btn--sm"
                 onClick={() => {
                   const shareUrl = `https://ragazabrian.github.io/Brix/?doc=${encodeURIComponent(activeDoc.id)}`;
-                  navigator.clipboard?.writeText(shareUrl).catch(() => {});
+                  navigator.clipboard?.writeText(shareUrl).catch(() => { });
                   onNotify?.(`Copied share link for ${activeDoc.title}`);
                 }}
               >
@@ -728,6 +906,44 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
               {docPreviewMode ? "Edit Mode" : "Preview"}
             </button>
           </div>
+
+          {/* Inline Find & Replace Bar (Opened via Edit -> Find & Replace) */}
+          {findOpen && (
+            <div className="brix-office-ribbon" style={{ borderRadius: 14, justifyContent: "space-between" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", flex: 1 }}>
+                <input
+                  type="text"
+                  value={findText}
+                  onChange={(e) => setFindText(e.target.value)}
+                  placeholder="Find..."
+                  style={{ height: 28, padding: "0 10px", borderRadius: 8, border: 0, background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
+                />
+                <input
+                  type="text"
+                  value={replaceText}
+                  onChange={(e) => setReplaceText(e.target.value)}
+                  placeholder="Replace with..."
+                  style={{ height: 28, padding: "0 10px", borderRadius: 8, border: 0, background: "var(--brix-surface)", color: "var(--brix-ink)", font: "inherit", fontSize: 12.5 }}
+                />
+                <button
+                  type="button"
+                  className="brix-btn brix-btn--primary brix-btn--sm"
+                  onClick={() => {
+                    if (!findText) return;
+                    const count = activeDoc.content.split(findText).length - 1;
+                    if (!count) { onNotify?.(`No matches for "${findText}"`); return; }
+                    updateDoc({ content: activeDoc.content.split(findText).join(replaceText) });
+                    onNotify?.(`Replaced ${count} occurrence${count > 1 ? "s" : ""} of "${findText}"`);
+                  }}
+                >
+                  Replace All
+                </button>
+              </div>
+              <button type="button" className="brix-office-rib-btn" onClick={() => setFindOpen(false)} aria-label="Close Find & Replace">
+                <HugeiconsIcon icon={Cancel01Icon} size={12} />
+              </button>
+            </div>
+          )}
 
           {/* Horizontal Inch Ruler */}
           <div className="brix-docs-ruler" aria-hidden="true">
@@ -877,42 +1093,105 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                   onChange={(e) => setSheetTitle(e.target.value)}
                   aria-label="Workbook title"
                 />
-                <div className="brix-office-menus">
-                  {["File", "Home", "Insert", "Formulas", "Data", "Review", "View"].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      className="brix-office-menu-btn"
-                      onClick={() => {
-                        if (m === "File") exportSheetCsv();
-                        else if (m === "Home") setSelCell({ r: 0, c: 0 });
-                        else if (m === "Insert") addSheetRow();
-                        else if (m === "Formulas") {
-                          const rIdx = activeSheet.rows.length;
-                          addSheetRow();
-                          setSelCell({ r: rIdx, c: 0 });
-                          onNotify?.("Inserted formula-ready row · type =SUM(...) or =AVG(...)");
-                        } else if (m === "Data") {
-                          setWorkbook((prev) =>
-                            prev.map((s) =>
-                              s.id === activeSheet.id
-                                ? { ...s, rows: [s.rows[0], ...s.rows.slice(1).sort((a, b) => String(a[0] || "").localeCompare(String(b[0] || "")))] }
-                                : s
-                            )
-                          );
-                          onNotify?.("Sorted active sheet alphabetically by Column A");
-                        } else if (m === "Review") {
-                          onNotify?.(`Sheet audit · ${activeSheet.rows.length} rows × ${activeSheet.cols.length} cols verified`);
-                        } else if (m === "View") {
-                          const idx = workbook.findIndex((s) => s.id === activeSheet.id);
-                          setActiveSheetId(workbook[(idx + 1) % workbook.length].id);
+                <OfficeMenuBar
+                  openMenu={openMenu}
+                  setOpenMenu={setOpenMenu}
+                  menus={[
+                    {
+                      label: "File",
+                      items: [
+                        { label: "New Sheet Tab", onClick: addWorkbookSheet },
+                        { label: "Import CSV / JSON...", onClick: () => sheetImportRef.current?.click() },
+                        { divider: true },
+                        { label: "Export CSV", onClick: exportSheetCsv },
+                        {
+                          label: "Export JSON",
+                          onClick: () => {
+                            onDownload?.(`${activeSheet.name.toLowerCase().replace(/\s+/g, "-")}.json`, JSON.stringify(activeSheet, null, 2), "application/json;charset=utf-8");
+                            onNotify?.(`Exported ${activeSheet.name}.json`);
+                          }
                         }
-                      }}
-                    >
-                      {m}
-                    </button>
-                  ))}
-                </div>
+                      ]
+                    },
+                    {
+                      label: "Home",
+                      items: [
+                        { label: "Toggle Bold Cell", shortcut: "⌘B", onClick: () => setCellBold((p) => ({ ...p, [activeCellRef]: !p[activeCellRef] })) },
+                        { label: "Align Left", onClick: () => setCellAlign((p) => ({ ...p, [activeCellRef]: "left" })) },
+                        { label: "Align Center", onClick: () => setCellAlign((p) => ({ ...p, [activeCellRef]: "center" })) },
+                        { label: "Align Right", onClick: () => setCellAlign((p) => ({ ...p, [activeCellRef]: "right" })) },
+                        { divider: true },
+                        { label: "Clear Selected Cell", onClick: () => updateSheetCell(selCell.r, selCell.c, "") }
+                      ]
+                    },
+                    {
+                      label: "Insert",
+                      items: [
+                        { label: "Insert Row Below", onClick: addSheetRow },
+                        { label: "Insert Column Right", onClick: addSheetColumn },
+                        { label: "New Sheet Tab", onClick: addWorkbookSheet }
+                      ]
+                    },
+                    {
+                      label: "Formulas",
+                      items: [
+                        { label: "Insert =SUM(...)", onClick: () => updateSheetCell(selCell.r, selCell.c, `=SUM(${activeSheet.cols[selCell.c]}2:${activeSheet.cols[selCell.c]}${Math.max(2, selCell.r)})`) },
+                        { label: "Insert =AVG(...)", onClick: () => updateSheetCell(selCell.r, selCell.c, `=AVG(${activeSheet.cols[selCell.c]}2:${activeSheet.cols[selCell.c]}${Math.max(2, selCell.r)})`) },
+                        { label: "Insert =MAX(...)", onClick: () => updateSheetCell(selCell.r, selCell.c, `=MAX(${activeSheet.cols[selCell.c]}2:${activeSheet.cols[selCell.c]}${Math.max(2, selCell.r)})`) },
+                        { label: "Insert =MIN(...)", onClick: () => updateSheetCell(selCell.r, selCell.c, `=MIN(${activeSheet.cols[selCell.c]}2:${activeSheet.cols[selCell.c]}${Math.max(2, selCell.r)})`) }
+                      ]
+                    },
+                    {
+                      label: "Data",
+                      items: [
+                        {
+                          label: "Sort Rows A → Z",
+                          onClick: () => {
+                            setWorkbook((prev) => prev.map((s) => (s.id === activeSheet.id ? { ...s, rows: [s.rows[0], ...s.rows.slice(1).sort((a, b) => String(a[0] || "").localeCompare(String(b[0] || "")))] } : s)));
+                            onNotify?.("Sorted rows A → Z");
+                          }
+                        },
+                        {
+                          label: "Sort Rows Z → A",
+                          onClick: () => {
+                            setWorkbook((prev) => prev.map((s) => (s.id === activeSheet.id ? { ...s, rows: [s.rows[0], ...s.rows.slice(1).sort((a, b) => String(b[0] || "").localeCompare(String(a[0] || "")))] } : s)));
+                            onNotify?.("Sorted rows Z → A");
+                          }
+                        },
+                        { divider: true },
+                        {
+                          label: "Delete Selected Row",
+                          danger: true,
+                          disabled: activeSheet.rows.length <= 2 || selCell.r === 0,
+                          onClick: () => {
+                            setWorkbook((prev) => prev.map((sh) => (sh.id === activeSheet.id ? { ...sh, rows: sh.rows.filter((_, idx) => idx !== selCell.r) } : sh)));
+                            setSelCell((c) => ({ r: Math.max(0, c.r - 1), c: c.c }));
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      label: "Review",
+                      items: [
+                        { label: "Audit Sheet Summary", onClick: () => onNotify?.(`${activeSheet.rows.length} rows × ${activeSheet.cols.length} cols · Sum ${sheetSummary.sum}`) },
+                        { label: "Ask Brix AI to Audit Workbook", onClick: () => onAskAi?.(`Audit spreadsheet "${sheetTitle}" (${activeSheet.name}) for cost variances`) }
+                      ]
+                    },
+                    {
+                      label: "View",
+                      items: [
+                        { label: "Jump to Cell A1", onClick: () => setSelCell({ r: 0, c: 0 }) },
+                        {
+                          label: "Next Sheet Tab",
+                          onClick: () => {
+                            const idx = workbook.findIndex((s) => s.id === activeSheet.id);
+                            setActiveSheetId(workbook[(idx + 1) % workbook.length].id);
+                          }
+                        }
+                      ]
+                    }
+                  ]}
+                />
               </div>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -1111,39 +1390,107 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                   onChange={(e) => setDeckTitle(e.target.value)}
                   aria-label="Presentation deck title"
                 />
-                <div className="brix-office-menus">
-                  {["File", "Edit", "View", "Insert", "Format", "Slide", "Arrange"].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      className="brix-office-menu-btn"
-                      onClick={() => {
-                        if (m === "File") exportSlidesHtml();
-                        else if (m === "Edit") {
-                          const dup = { ...activeSlide, id: `sl-${Date.now()}`, title: `${activeSlide.title} (Copy)` };
-                          setSlides((p) => [...p, dup]);
-                          setActiveSlideIdx(slides.length);
-                          onNotify?.("Duplicated active slide");
-                        } else if (m === "View") setPresenting(true);
-                        else if (m === "Insert") {
-                          updateSlide({ bullets: [...(activeSlide.bullets || []), "New key executive takeaway"] });
-                        } else if (m === "Format") {
-                          const themes = ["obsidian", "cobalt", "light"];
-                          const nextTheme = themes[(themes.indexOf(activeSlide.theme) + 1) % themes.length];
-                          updateSlide({ theme: nextTheme });
-                        } else if (m === "Slide") {
-                          const created = { id: `sl-${Date.now()}`, kicker: "NEW SLIDE", title: "Executive Milestone Update", subtitle: "Click to edit subtitle.", bullets: ["Key point 1", "Key point 2"], notes: "", layout: "bullets", theme: activeSlide.theme };
-                          setSlides((p) => [...p, created]);
-                          setActiveSlideIdx(slides.length);
-                        } else if (m === "Arrange" && slides.length > 1) {
-                          setActiveSlideIdx((i) => (i + 1) % slides.length);
+                <OfficeMenuBar
+                  openMenu={openMenu}
+                  setOpenMenu={setOpenMenu}
+                  menus={[
+                    {
+                      label: "File",
+                      items: [
+                        {
+                          label: "New Slide",
+                          onClick: () => {
+                            const created = { id: `sl-${Date.now()}`, kicker: "NEW SLIDE", title: "Executive Milestone Update", subtitle: "Click to edit subtitle.", bullets: ["Key point 1", "Key point 2"], notes: "", layout: "bullets", theme: activeSlide.theme };
+                            setSlides((p) => [...p, created]);
+                            setActiveSlideIdx(slides.length);
+                          }
+                        },
+                        { label: "Import Deck (.json, .md)...", onClick: () => slidesImportRef.current?.click() },
+                        { divider: true },
+                        { label: "Export HTML Deck", onClick: exportSlidesHtml },
+                        { label: "Export JSON Deck", onClick: exportSlidesJson }
+                      ]
+                    },
+                    {
+                      label: "Edit",
+                      items: [
+                        {
+                          label: "Duplicate Active Slide",
+                          onClick: () => {
+                            const dup = { ...activeSlide, id: `sl-${Date.now()}`, title: `${activeSlide.title} (Copy)` };
+                            setSlides((p) => [...p.slice(0, activeSlideIdx + 1), dup, ...p.slice(activeSlideIdx + 1)]);
+                            setActiveSlideIdx(activeSlideIdx + 1);
+                            onNotify?.("Duplicated active slide");
+                          }
+                        },
+                        {
+                          label: "Delete Active Slide",
+                          danger: true,
+                          disabled: slides.length <= 1,
+                          onClick: () => {
+                            setSlides((p) => p.filter((_, i) => i !== activeSlideIdx));
+                            setActiveSlideIdx((i) => Math.max(0, i - 1));
+                          }
                         }
-                      }}
-                    >
-                      {m}
-                    </button>
-                  ))}
-                </div>
+                      ]
+                    },
+                    {
+                      label: "View",
+                      items: [
+                        { label: "Start Presentation", shortcut: "⌘⏎", onClick: () => setPresenting(true) },
+                        { divider: true },
+                        { label: "Previous Slide", disabled: activeSlideIdx === 0, onClick: () => setActiveSlideIdx((i) => Math.max(0, i - 1)) },
+                        { label: "Next Slide", disabled: activeSlideIdx >= slides.length - 1, onClick: () => setActiveSlideIdx((i) => Math.min(slides.length - 1, i + 1)) }
+                      ]
+                    },
+                    {
+                      label: "Insert",
+                      items: [
+                        { label: "Add Bullet Point", onClick: () => updateSlide({ bullets: [...(activeSlide.bullets || []), "New key executive takeaway"] }) },
+                        {
+                          label: "Add New Slide",
+                          onClick: () => {
+                            const created = { id: `sl-${Date.now()}`, kicker: "NEW SLIDE", title: "Executive Milestone Update", subtitle: "Click to edit subtitle.", bullets: ["Key point 1", "Key point 2"], notes: "", layout: "bullets", theme: activeSlide.theme };
+                            setSlides((p) => [...p, created]);
+                            setActiveSlideIdx(slides.length);
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      label: "Format",
+                      items: [
+                        { label: "Obsidian Dark Theme", onClick: () => updateSlide({ theme: "obsidian" }) },
+                        { label: "Cobalt Blue Theme", onClick: () => updateSlide({ theme: "cobalt" }) },
+                        { label: "Light Editorial Theme", onClick: () => updateSlide({ theme: "light" }) }
+                      ]
+                    },
+                    {
+                      label: "Arrange",
+                      items: [
+                        {
+                          label: "Move Slide Up",
+                          disabled: activeSlideIdx === 0,
+                          onClick: () => {
+                            setSlides((p) => { const n = [...p]; [n[activeSlideIdx - 1], n[activeSlideIdx]] = [n[activeSlideIdx], n[activeSlideIdx - 1]]; return n; });
+                            setActiveSlideIdx((i) => i - 1);
+                          }
+                        },
+                        {
+                          label: "Move Slide Down",
+                          disabled: activeSlideIdx >= slides.length - 1,
+                          onClick: () => {
+                            setSlides((p) => { const n = [...p]; [n[activeSlideIdx + 1], n[activeSlideIdx]] = [n[activeSlideIdx], n[activeSlideIdx + 1]]; return n; });
+                            setActiveSlideIdx((i) => i + 1);
+                          }
+                        },
+                        { divider: true },
+                        { label: "Jump to First Slide", onClick: () => setActiveSlideIdx(0) },
+                        { label: "Jump to Last Slide", onClick: () => setActiveSlideIdx(slides.length - 1) }
+                      ]
+                    }
+                  ]}
+                />
               </div>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -1455,7 +1802,7 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
                     className="brix-btn brix-btn--ghost brix-btn--sm"
                     onClick={() => {
                       const url = `https://ragazabrian.github.io/Brix/?vault=${encodeURIComponent(selectedVaultFile.id)}`;
-                      navigator.clipboard?.writeText(url).catch(() => {});
+                      navigator.clipboard?.writeText(url).catch(() => { });
                       onNotify?.(`Copied secure Vault link for ${selectedVaultFile.name}`);
                     }}
                   >
