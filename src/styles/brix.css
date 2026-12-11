@@ -13503,3 +13503,25 @@ svg.brix-infog-svg,
   padding-top: 6px;
   margin-top: auto;
 }
+
+
+/* ==========================================================================
+   Unified Apple Card & 3D Viewport Corner Radius Consistency (26px)
+   ========================================================================== */
+.brix-card,
+.brix-agent-card,
+.brix-hcard,
+.brix-site-card,
+.brix-office-shell,
+.brix-3d-shell,
+.brix-3d-stage,
+.brix-3d-canvas,
+.brix-3d-canvas canvas {
+  border-radius: 26px !important;
+}
+
+.brix-3d-shell,
+.brix-3d-stage,
+.brix-3d-canvas {
+  overflow: hidden !important;
+}

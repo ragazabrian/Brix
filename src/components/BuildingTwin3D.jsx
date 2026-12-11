@@ -1126,7 +1126,19 @@ export default function BuildingTwin3D({
           aria-pressed={hudVisible}
           aria-label={hudVisible ? "Hide 3D UI overlays" : "Show 3D UI overlays"}
         >
-          <span className="brix-3d-hud-toggle__dot" aria-hidden="true" />
+          {hudVisible ? (
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-5 0-9.27-3.11-11-8a11.08 11.08 0 0 1 4.18-5.36" />
+              <path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c5 0 9.27 3.11 11 8a11.06 11.06 0 0 1-2.16 3.19" />
+              <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+              <line x1="2" y1="2" x2="22" y2="22" />
+            </svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          )}
           <span>{hudVisible ? "Hide UI" : "Show UI"}</span>
         </button>
 
