@@ -244,7 +244,11 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
 
   // 1. DOCS STATE
   const [docs, setDocs] = useState(() => {
-    try { const raw = localStorage.getItem(DOCS_KEY); return raw ? JSON.parse(raw) : INITIAL_DOCS; } catch { return INITIAL_DOCS; }
+    try {
+      const raw = JSON.parse(localStorage.getItem(DOCS_KEY) || "null");
+      if (Array.isArray(raw) && raw.length) return raw;
+    } catch { }
+    return INITIAL_DOCS;
   });
   const [activeDocId, setActiveDocId] = useState("doc-1");
   const [docFontSize, setDocFontSize] = useState(14);
@@ -257,7 +261,11 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
 
   // 2. SHEETS (EXCEL) STATE
   const [workbook, setWorkbook] = useState(() => {
-    try { const raw = localStorage.getItem(SHEETS_KEY); return raw ? JSON.parse(raw) : INITIAL_WORKBOOK; } catch { return INITIAL_WORKBOOK; }
+    try {
+      const raw = JSON.parse(localStorage.getItem(SHEETS_KEY) || "null");
+      if (Array.isArray(raw) && raw.length && Array.isArray(raw[0]?.rows)) return raw;
+    } catch { }
+    return INITIAL_WORKBOOK;
   });
   const [activeSheetId, setActiveSheetId] = useState("sh-1");
   const [selCell, setSelCell] = useState({ r: 1, c: 5 }); // F2 default
@@ -266,14 +274,22 @@ export default function BrixStudioDocs({ onNotify, onDownload, onAskAi }) {
 
   // 3. SLIDES STATE
   const [slides, setSlides] = useState(() => {
-    try { const raw = localStorage.getItem(SLIDES_KEY); return raw ? JSON.parse(raw) : INITIAL_SLIDES; } catch { return INITIAL_SLIDES; }
+    try {
+      const raw = JSON.parse(localStorage.getItem(SLIDES_KEY) || "null");
+      if (Array.isArray(raw) && raw.length) return raw;
+    } catch { }
+    return INITIAL_SLIDES;
   });
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const [presenting, setPresenting] = useState(false);
 
   // 4. VAULT STATE
   const [vaultFiles, setVaultFiles] = useState(() => {
-    try { const raw = localStorage.getItem(VAULT_KEY); return raw ? JSON.parse(raw) : INITIAL_VAULT_FILES; } catch { return INITIAL_VAULT_FILES; }
+    try {
+      const raw = JSON.parse(localStorage.getItem(VAULT_KEY) || "null");
+      if (Array.isArray(raw)) return raw;
+    } catch { }
+    return INITIAL_VAULT_FILES;
   });
   const [branchFilter, setBranchFilter] = useState("All");
   const [vaultQuery, setVaultQuery] = useState("");

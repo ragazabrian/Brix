@@ -102,16 +102,16 @@ function parseMoney(str) {
 }
 
 export default function EditableDatabase({
-  items,
-  visibleItems,
-  filteredCount,
-  safePage,
-  totalPages,
-  pageSize,
-  disciplineFilter,
+  items = [],
+  visibleItems = [],
+  filteredCount = 0,
+  safePage = 1,
+  totalPages = 1,
+  pageSize = 25,
+  disciplineFilter = "All Disciplines",
   setDisciplineFilter,
-  disciplineCategories,
-  statusFilter,
+  disciplineCategories = [],
+  statusFilter = "all",
   setStatusFilter,
   setPdPage,
   simItemId,
@@ -124,9 +124,9 @@ export default function EditableDatabase({
   onBulkDelete,
   onExportCsv,
   onResetFilters,
-  customColumns,
+  customColumns = [],
   onAddColumn,
-  savedTemplates,
+  savedTemplates = [],
   onApplyTemplate,
   onSaveCurrentTemplate,
   onNotify
@@ -200,9 +200,9 @@ export default function EditableDatabase({
   const orderedColumns = useMemo(() => {
     const allMap = new Map();
     BASE_COLUMNS.forEach((c) => allMap.set(c.key, { ...c, isCustom: false }));
-    customColumns.forEach((c) => allMap.set(c.key, { ...c, isCustom: true }));
+    (Array.isArray(customColumns) ? customColumns : []).forEach((c) => allMap.set(c.key, { ...c, isCustom: true }));
     const result = [];
-    colOrder.forEach((k) => {
+    (Array.isArray(colOrder) ? colOrder : []).forEach((k) => {
       if (allMap.has(k)) {
         result.push(allMap.get(k));
         allMap.delete(k);

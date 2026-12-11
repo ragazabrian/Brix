@@ -426,22 +426,28 @@ export default function App() {
   // Hydrate persisted workspace changes
   const savedWs = useMemo(() => loadWorkspace(), []);
 
-  // Live domain state
+  // Live domain state (defensively hydrated against partial/stale localStorage)
   const [pdItems, setPdItems] = useState(() => {
-    const archived = new Set(savedWs.archivedIds || []);
-    const overrides = savedWs.pdOverrides || {};
+    const archived = new Set(Array.isArray(savedWs.archivedIds) ? savedWs.archivedIds : []);
+    const overrides = savedWs.pdOverrides && typeof savedWs.pdOverrides === "object" ? savedWs.pdOverrides : {};
     const base = INITIAL_PD_ITEMS.filter((it) => !archived.has(it.id)).map((it) =>
       overrides[it.id] ? { ...it, ...overrides[it.id] } : it
     );
-    return [...(savedWs.customPdItems || []), ...base];
+    const custom = Array.isArray(savedWs.customPdItems) ? savedWs.customPdItems : [];
+    return [...custom, ...base];
   });
-  const [customPdItems, setCustomPdItems] = useState(() => savedWs.customPdItems || []);
-  const [archivedIds, setArchivedIds] = useState(() => savedWs.archivedIds || []);
-  const [pdOverrides, setPdOverrides] = useState(() => savedWs.pdOverrides || {});
-  const [customColumns, setCustomColumns] = useState(() => savedWs.customColumns || []);
-  const [savedTemplates, setSavedTemplates] = useState(() => savedWs.savedTemplates || []);
+  const [customPdItems, setCustomPdItems] = useState(() => (Array.isArray(savedWs.customPdItems) ? savedWs.customPdItems : []));
+  const [archivedIds, setArchivedIds] = useState(() => (Array.isArray(savedWs.archivedIds) ? savedWs.archivedIds : []));
+  const [pdOverrides, setPdOverrides] = useState(() => (savedWs.pdOverrides && typeof savedWs.pdOverrides === "object" ? savedWs.pdOverrides : {}));
+  const [customColumns, setCustomColumns] = useState(() => (Array.isArray(savedWs.customColumns) ? savedWs.customColumns : []));
+  const [savedTemplates, setSavedTemplates] = useState(() => (Array.isArray(savedWs.savedTemplates) ? savedWs.savedTemplates : []));
 
-  const [sitesList, setSitesList] = useState(() => savedWs.sitesList || INITIAL_SITES);
+  const [sitesList, setSitesList] = useState(() => {
+    if (Array.isArray(savedWs.sitesList) && savedWs.sitesList.length >= INITIAL_SITES.length) {
+      return savedWs.sitesList;
+    }
+    return INITIAL_SITES;
+  });
   const [active3dCampusId, setActive3dCampusId] = useState("dfw-11");
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [whatsNewSeen, setWhatsNewSeen] = useState(() => {
@@ -450,11 +456,11 @@ export default function App() {
   const [addSiteOpen, setAddSiteOpen] = useState(false);
   const [newSite, setNewSite] = useState({ name: "", loc: "", stage: "Site prep & earthwork", pm: "Brian Ragaza" });
 
-  const [vendorChanges, setVendorChanges] = useState(() => savedWs.vendorChanges || VENDOR_LOG_CHANGES);
-  const [deliveries, setDeliveries] = useState(() => savedWs.deliveries || LAST_MILE_DELIVERIES);
-  const [runs, setRuns] = useState(() => savedWs.runs || INITIAL_RUNS);
-  const [connectors, setConnectors] = useState(() => savedWs.connectors || INITIAL_CONNECTORS);
-  const [meetings, setMeetings] = useState(() => savedWs.meetings || MEETINGS);
+  const [vendorChanges, setVendorChanges] = useState(() => (Array.isArray(savedWs.vendorChanges) && savedWs.vendorChanges.length ? savedWs.vendorChanges : VENDOR_LOG_CHANGES));
+  const [deliveries, setDeliveries] = useState(() => (Array.isArray(savedWs.deliveries) && savedWs.deliveries.length ? savedWs.deliveries : LAST_MILE_DELIVERIES));
+  const [runs, setRuns] = useState(() => (Array.isArray(savedWs.runs) && savedWs.runs.length ? savedWs.runs : INITIAL_RUNS));
+  const [connectors, setConnectors] = useState(() => (Array.isArray(savedWs.connectors) && savedWs.connectors.length ? savedWs.connectors : INITIAL_CONNECTORS));
+  const [meetings, setMeetings] = useState(() => (Array.isArray(savedWs.meetings) && savedWs.meetings.length ? savedWs.meetings : MEETINGS));
 
   // Supply Chain filters & pagination
   const [disciplineFilter, setDisciplineFilter] = useState("All Disciplines");
