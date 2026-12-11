@@ -500,6 +500,55 @@ export default function AgentsWorkspace({
           </div>
         </motion.article>
 
+        {/* WIDGET B2: Live Last-Mile Delivery & Gate Tracking Card */}
+        <motion.article
+          variants={STAGGER_CARD}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.985 }}
+          transition={BRIX_SPRING.snappy}
+          className="brix-agent-card brix-hcard"
+          onClick={() => onNavigate?.("last-mile")}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="brix-agent-side-card__head">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <span className="brix-island-dot" style={{ background: "#00c875" }} />
+              <span>Last-Mile Delivery</span>
+            </span>
+            <span className="brix-prov brix-prov--observed tabular">
+              ETA {14 - (clock.now.getMinutes() % 5)}m {String(59 - clock.now.getSeconds()).padStart(2, "0")}s
+            </span>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <img
+              src={getProductImage("MV Switchgear 4000A Busway")}
+              alt="4000A Busway Convoy"
+              loading="lazy"
+              style={{ width: 44, height: 44, borderRadius: 12, objectFit: "cover", flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                Barnhart · 4000A Busway
+              </div>
+              <div style={{ fontSize: 11.5, color: "var(--brix-muted)", marginTop: 2 }}>
+                Irving Hub → DFW Gate A · OTP 482-910
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <div style={{ height: 6, borderRadius: 999, background: "rgba(0, 200, 117, 0.16)", overflow: "hidden" }}>
+              <div style={{ width: "74%", height: "100%", borderRadius: 999, background: "#00c875" }} />
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--brix-muted)" }}>
+              <span>3 Active Convoys · 1 Rerouted</span>
+              <span style={{ color: "#296ef1", fontWeight: 500 }}>Track Gates →</span>
+            </div>
+          </div>
+        </motion.article>
+
         {/* WIDGET C: macOS / iOS Campus Readiness Activity Rings Widget */}
         <motion.article
           variants={STAGGER_CARD}
