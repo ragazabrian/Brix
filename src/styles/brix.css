@@ -11792,7 +11792,7 @@ svg.brix-infog-svg,
 
 
 /* ==========================================================================
-   First-Column 2-Column-Wide Landscape Weather Showcase Widget (1 Row Tall)
+   First-Column 2-Column-Wide Landscape Weather Showcase Widget (Tight & Dense)
    ========================================================================== */
 @media (min-width: 769px) {
   .brix-widget--weather-2col {
@@ -11801,38 +11801,173 @@ svg.brix-infog-svg,
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    padding: 16px 22px !important;
+    padding: 14px 18px !important;
     overflow: hidden !important;
   }
 }
 
+.brix-weather2col__wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  height: 100%;
+  min-width: 0;
+}
+
+.brix-weather2col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brix-weather2col__loc {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brix-weather2col__city {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.brix-weather2col__meta {
+  font-size: 12.5px;
+  opacity: 0.84;
+}
+
+.brix-weather2col__campuses {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.brix-weather2col__chip {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.brix-weather2col__chip:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.brix-weather2col__chip.is-active {
+  background: #ffffff;
+  color: #1d4ed8;
+}
+
 .brix-weather2col__grid {
   display: grid;
-  grid-template-columns: minmax(220px, 0.92fr) minmax(0, 1.45fr);
-  gap: 20px;
-  align-items: center;
-  height: 100%;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
 }
 
 .brix-weather2col__left {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.brix-weather2col__hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brix-weather2col__temp {
+  font-size: 62px;
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+.brix-weather2col__cond {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brix-weather2col__cond-label {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.96;
+  white-space: nowrap;
+}
+
+.brix-weather2col__hl {
+  font-size: 12.5px;
+  opacity: 0.86;
+  white-space: nowrap;
+}
+
+.brix-weather2col__status {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 11.5px;
+  font-weight: 500;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+
+.brix-weather2col__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.brix-weather2col__dot.is-clear {
+  background: #4ade80;
+}
+
+.brix-weather2col__dot.is-hold {
+  background: #fbbf24;
 }
 
 .brix-weather2col__right {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   gap: 8px;
   min-width: 0;
 }
 
+.brix-widget--weather-2col .brix-widget-weather__metrics {
+  gap: 8px;
+}
+
 .brix-widget--weather-2col .brix-widget-weather__strip {
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  padding: 8px 10px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 7px 8px;
   border-radius: 14px;
 }
 
@@ -11843,7 +11978,7 @@ svg.brix-infog-svg,
 }
 
 .brix-widget--weather-2col .brix-widget-weather__metric strong {
-  font-size: 15px;
+  font-size: 15.5px;
 }
 
 .brix-widget--weather-2col .brix-widget-weather__metric small {
@@ -11854,11 +11989,20 @@ svg.brix-infog-svg,
   .brix-widget--weather-2col {
     grid-column: auto !important;
     grid-row: auto !important;
+    padding: 14px 16px !important;
+  }
+
+  .brix-weather2col__head {
+    flex-wrap: wrap;
   }
 
   .brix-weather2col__grid {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
+  }
+
+  .brix-widget--weather-2col .brix-widget-weather__strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 

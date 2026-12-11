@@ -294,53 +294,78 @@ export default function AgentsWorkspace({
           tabIndex={0}
         >
           <WeatherSkyBackdrop sky={liveW.sky || "sun"} />
-          <div className="brix-weather2col__grid" style={{ position: "relative", zIndex: 2 }}>
-            <div className="brix-weather2col__left">
-              <div>
-                <div style={{ fontSize: 19, fontWeight: 500, letterSpacing: "-0.015em" }}>{activeWeatherCampus.city}</div>
-                <div style={{ fontSize: 13, opacity: 0.86, marginTop: 2 }}>
+          <div className="brix-weather2col__wrap" style={{ position: "relative", zIndex: 2 }}>
+            <div className="brix-weather2col__head">
+              <div className="brix-weather2col__loc">
+                <span className="brix-weather2col__city">{activeWeatherCampus.city}</span>
+                <span className="brix-weather2col__meta">
                   {activeWeatherCampus.code} · {liveW.live ? `Live ${liveW.updatedAt || clock.timeShort}` : clock.timeShort}
-                </div>
+                </span>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 8 }}>
-                <div className="tabular" style={{ fontSize: 64, fontWeight: 300, lineHeight: 0.96, letterSpacing: "-0.045em" }}>
-                  {liveW.tempF}°
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <IosWeatherIcon kind={liveW.icon || "sun"} size={42} />
-                  <span style={{ fontSize: 15, fontWeight: 500, opacity: 0.96 }}>{liveW.cond}</span>
-                  <span className="tabular" style={{ fontSize: 13.5, opacity: 0.86 }}>H:{liveW.highF}° &nbsp; L:{liveW.lowF}°</span>
-                </div>
+              <div className="brix-weather2col__campuses" role="group" aria-label="Switch campus weather">
+                {WEATHER_CAMPUSES.slice(0, 4).map((c) => {
+                  const isActiveCampus = c.id === activeWeatherCampus.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className={`brix-weather2col__chip ${isActiveCampus ? "is-active" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onCampusChange?.(c.id);
+                      }}
+                    >
+                      {c.shortCode || c.code.split(" ")[0]}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="brix-weather2col__right">
-              <div className="brix-widget-weather__metrics">
-                <div className="brix-widget-weather__metric">
-                  <span>WIND / CRANE</span>
-                  <strong className="tabular">{liveW.windMph} mph</strong>
-                  <small>{craneClear ? "OSHA Lift Clear" : "High Wind Hold"}</small>
+            <div className="brix-weather2col__grid">
+              <div className="brix-weather2col__left">
+                <div className="brix-weather2col__hero">
+                  <div className="tabular brix-weather2col__temp">{liveW.tempF}°</div>
+                  <div className="brix-weather2col__cond">
+                    <IosWeatherIcon kind={liveW.icon || "sun"} size={40} />
+                    <span className="brix-weather2col__cond-label">{liveW.cond}</span>
+                    <span className="tabular brix-weather2col__hl">H:{liveW.highF}° &nbsp; L:{liveW.lowF}°</span>
+                  </div>
                 </div>
-                <div className="brix-widget-weather__metric">
-                  <span>HUMIDITY</span>
-                  <strong className="tabular">{liveW.humidity}%</strong>
-                  <small>Dew {liveW.dewF ?? 42}°</small>
-                </div>
-                <div className="brix-widget-weather__metric">
-                  <span>PRECIP / POUR</span>
-                  <strong className="tabular">{liveW.precip}%</strong>
-                  <small>{pourClear ? "Pour Clear" : "Pour Hold"}</small>
+                <div className="brix-weather2col__status">
+                  <span className={`brix-weather2col__dot ${craneClear && pourClear ? "is-clear" : "is-hold"}`} />
+                  <span>{craneClear && pourClear ? "Crane & Concrete Clear" : !craneClear ? "High Wind Lift Hold" : "Precip Pour Hold"}</span>
                 </div>
               </div>
 
-              <div className="brix-widget-weather__strip">
-                {(liveW.hourly || []).slice(0, 5).map((h) => (
-                  <div key={h.label} className="brix-widget-weather__col">
-                    <span style={{ fontSize: 12, opacity: 0.88 }}>{h.label}</span>
-                    <IosWeatherIcon kind={h.icon} size={24} />
-                    <span className="tabular" style={{ fontSize: 14.5, fontWeight: 500 }}>{h.temp}°</span>
+              <div className="brix-weather2col__right">
+                <div className="brix-widget-weather__metrics">
+                  <div className="brix-widget-weather__metric">
+                    <span>WIND / CRANE</span>
+                    <strong className="tabular">{liveW.windMph} mph</strong>
+                    <small>{craneClear ? "OSHA Lift Clear" : "High Wind Hold"}</small>
                   </div>
-                ))}
+                  <div className="brix-widget-weather__metric">
+                    <span>HUMIDITY</span>
+                    <strong className="tabular">{liveW.humidity}%</strong>
+                    <small>Dew {liveW.dewF ?? 42}°</small>
+                  </div>
+                  <div className="brix-widget-weather__metric">
+                    <span>PRECIP / POUR</span>
+                    <strong className="tabular">{liveW.precip}%</strong>
+                    <small>{pourClear ? "Pour Clear" : "Pour Hold"}</small>
+                  </div>
+                </div>
+
+                <div className="brix-widget-weather__strip">
+                  {(liveW.hourly || []).slice(0, 6).map((h) => (
+                    <div key={h.label} className="brix-widget-weather__col">
+                      <span style={{ fontSize: 11.5, opacity: 0.88 }}>{h.label}</span>
+                      <IosWeatherIcon kind={h.icon} size={22} />
+                      <span className="tabular" style={{ fontSize: 14, fontWeight: 500 }}>{h.temp}°</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
