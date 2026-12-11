@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, ArrowRight01Icon, Cancel01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { Add01Icon, ArrowRight01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { BRIX_SPRING } from "../utils/brixMotion.js";
 
 const RELEASES_STORAGE_KEY = "brix_pod_releases_v1";
@@ -145,14 +145,9 @@ export default function WhatsNewModal({ open, onClose, onNavigate, onNotify }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="brix-whatsnew-head">
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span className="brix-whatsnew-badge">
-                  <HugeiconsIcon icon={SparklesIcon} size={16} color="#fff" />
-                </span>
-                <div>
-                  <h2 className="brix-whatsnew-title">What&apos;s New</h2>
-                  <p className="brix-whatsnew-sub">Product releases &amp; pod updates across Brix OS</p>
-                </div>
+              <div>
+                <h2 className="brix-whatsnew-title">What&apos;s New</h2>
+                <p className="brix-whatsnew-sub">Product releases &amp; pod updates across Brix OS</p>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <button
