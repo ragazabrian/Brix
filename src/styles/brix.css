@@ -12390,3 +12390,107 @@ svg.brix-infog-svg,
     padding: 22px 18px;
   }
 }
+
+
+/* ==========================================================================
+   Right-Side Brix AI Chat Drawer & Mobile Overlay Fix (Zero Grid Breakage)
+   ========================================================================== */
+@media (min-width: 769px) {
+  .brix-shell.is-ai-docked {
+    grid-template-columns: 52px 232px minmax(0, 1fr) 372px !important;
+  }
+
+  .brix-shell.is-subnav-collapsed.is-ai-docked {
+    grid-template-columns: 52px minmax(0, 1fr) 372px !important;
+  }
+}
+
+.brix-subnav--chat {
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative;
+  height: 100%;
+  width: 100% !important;
+  padding: 16px 14px 14px !important;
+  border-radius: 26px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--brix-surface) !important;
+  overflow: hidden !important;
+  gap: 12px !important;
+}
+
+.brix-subnav--chat .bg-chat-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--brix-surface-2) !important;
+  border-radius: 9999px !important;
+  padding: 6px 6px 6px 14px !important;
+  border: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.brix-subnav--chat .bg-chat-bar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--brix-ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.brix-subnav--chat .bg-chat-action {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--brix-surface);
+  color: var(--brix-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.brix-subnav--chat .bg-chat-action.is-primary,
+.brix-subnav--chat .bg-chat-action.is-listening {
+  background: #296ef1 !important;
+  color: #ffffff !important;
+}
+
+.brix-subnav--chat .bg-chat-msg {
+  border-radius: 20px !important;
+  padding: 11px 14px !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+}
+
+.brix-subnav--chat .bg-chat-msg--user {
+  background: #296ef1 !important;
+  color: #ffffff !important;
+  border-bottom-right-radius: 6px !important;
+}
+
+.brix-subnav--chat .bg-chat-msg--bot {
+  background: var(--brix-surface-2) !important;
+  color: var(--brix-ink) !important;
+  border-bottom-left-radius: 6px !important;
+}
+
+@media (max-width: 768px) {
+  .brix-subnav.brix-subnav--chat {
+    display: flex !important;
+    position: fixed !important;
+    inset: max(12px, env(safe-area-inset-top, 12px)) 10px calc(86px + env(safe-area-inset-bottom, 0px)) 10px !important;
+    width: auto !important;
+    height: auto !important;
+    z-index: 92 !important;
+    border-radius: 26px !important;
+  }
+}
