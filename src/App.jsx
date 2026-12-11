@@ -3760,8 +3760,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Cross-Device Dynamic Island / Live Activity Delivery Pill (iOS, Android, macOS, Windows) */}
-      <BrixLiveIsland onNavigate={setPage} onNotify={notify} />
+      {/* Dynamic Island hidden for now (component preserved in src/components/BrixLiveIsland.jsx) */}
+      {false && <BrixLiveIsland onNavigate={setPage} onNotify={notify} />}
 
       {/* What's New · Product Release Notes Drawer (Launched from Left Nav Rail above Theme Toggle) */}
       <Suspense fallback={null}>
